@@ -116,12 +116,7 @@ class LinkMap {
         Region *commonStorage;
 
         elf_section bss;
-
-        // new data Region info
-        Offset dataRegionOffset;
-        Offset dataSize;
-        Offset dataRegionAlign;
-        deque<Region *> dataRegions;
+        elf_section data;
         
 	// Stub code region
 	Offset stubRegionOffset;

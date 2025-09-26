@@ -36,7 +36,6 @@ using namespace SymtabAPI;
 
 LinkMap::LinkMap() :
     allocatedData(NULL), allocatedSize(0), commonStorage(NULL),
-    dataRegionOffset(0), dataSize(0), dataRegionAlign(0),
     stubRegionOffset(0), stubSize(0),
     codeRegionOffset(0), codeSize(0), codeRegionAlign(0),
     tlsRegionOffset(0), tlsSize(0), tlsRegionAlign(0),
@@ -75,12 +74,12 @@ void LinkMap::printAll(ostream &os, Offset globalOffset) {
         os << endl;
     }
 
-    if( dataRegions.size() > 0 ) {
-        os << "New DATA Region: Offset: 0x" << hex << (globalOffset + dataRegionOffset) << dec
-           << " Size: 0x" << hex << dataSize << dec 
-           << " Alignment: 0x" << hex << dataRegionAlign << dec
+    if( data.regions.size() > 0 ) {
+        os << "New DATA Region: Offset: 0x" << hex << (globalOffset + data.offset) << dec
+           << " Size: 0x" << hex << data.size << dec 
+           << " Alignment: 0x" << hex << data.alignment << dec
            << endl;
-        printRegions(os, dataRegions, globalOffset);
+        printRegions(os, data.regions, globalOffset);
         os << endl;
     }
 

@@ -535,10 +535,10 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                             }
                             break;
                         case Region::RT_DATA:
-                            lmap.dataRegions.push_back(*reg_it);
+                            lmap.data.regions.push_back(*reg_it);
                             // Determine alignment of combined region
-                            if( (*reg_it)->getMemAlignment() > lmap.dataRegionAlign ) {
-                                lmap.dataRegionAlign = (*reg_it)->getMemAlignment();
+                            if( (*reg_it)->getMemAlignment() > lmap.data.alignment ) {
+                                lmap.data.alignment = (*reg_it)->getMemAlignment();
                             }
 
                             break;
@@ -719,17 +719,17 @@ bool emitElfStatic::createLinkMap(Symtab *target,
     lmap.codeSize = currentOffset - lmap.codeRegionOffset;
 
     // Allocate data regions
-    lmap.dataRegionOffset = currentOffset;
-    lmap.dataRegionOffset += computePadding(globalOffset + lmap.dataRegionOffset,
-            lmap.dataRegionAlign);
-    currentOffset = layoutRegions(lmap.dataRegions, lmap.regionAllocs,
-            lmap.dataRegionOffset, globalOffset);
+    lmap.data.offset = currentOffset;
+    lmap.data.offset += computePadding(globalOffset + lmap.data.offset,
+            lmap.data.alignment);
+    currentOffset = layoutRegions(lmap.data.regions, lmap.regionAllocs,
+            lmap.data.offset, globalOffset);
     if( currentOffset == ~0UL ) {
         err = Storage_Allocation_Failure;
         errMsg = "assumption failed while creating link map";
         return false;
     }
-    lmap.dataSize = currentOffset - lmap.dataRegionOffset;
+    lmap.data.size = currentOffset - lmap.data.offset;
 
     /*
      * Find current TLS Regions in target, also check for multiple TLS Regions
@@ -1095,11 +1095,11 @@ bool emitElfStatic::addNewRegions(Symtab *target, Offset globalOffset, LinkMap &
 			  STUB_NAME, Region::RT_TEXTDATA, true, lmap.codeRegionAlign);
     }
 
-    if( lmap.dataSize > 0 ) {
-        target->addRegion(globalOffset + lmap.dataRegionOffset,
-                reinterpret_cast<void *>(&newTargetData[lmap.dataRegionOffset]),
-                static_cast<unsigned int>(lmap.dataSize),
-                DATA_NAME, Region::RT_DATA, true, lmap.dataRegionAlign);
+    if( lmap.data.size > 0 ) {
+        target->addRegion(globalOffset + lmap.data.offset,
+                reinterpret_cast<void *>(&newTargetData[lmap.data.offset]),
+                static_cast<unsigned int>(lmap.data.size),
+                DATA_NAME, Region::RT_DATA, true, lmap.data.alignment);
     }
 
 #if defined(DYNINST_CODEGEN_ARCH_I386) || defined(DYNINST_CODEGEN_ARCH_X86_64)  || defined(DYNINST_CODEGEN_ARCH_POWER)
