@@ -1039,15 +1039,14 @@ Offset emitElfStatic::allocStubRegions(LinkMap &lmap, Offset globalOffset) {
   Offset relStubOffset = lmap.code_stub.offset;
   rewrite_printf("Allocating stub regions for inter-module calls\n");
 
-  for (deque<Region *>::iterator reg_iter = lmap.codeRegions.begin(); reg_iter != lmap.codeRegions.end(); ++reg_iter) {
-    vector<relocationEntry> region_rels = (*reg_iter)->getRelocations();
+  for(Region *reg : lmap.code.regions) {
+    auto const& region_rels = reg->getRelocations();
     rewrite_printf("\t For region %s in %s, %lu relocations, %lu unique symbols so far\n",
-		   (*reg_iter)->getRegionName().c_str(), 
-		   (*reg_iter)->symtab()->name().c_str(),
+		   reg->getRegionName().c_str(),
+		   reg->symtab()->name().c_str(),
 		   region_rels.size(), 
 		   lmap.stubMap.size());
-    for (vector<relocationEntry>::iterator rel_iter = region_rels.begin(); rel_iter != region_rels.end(); ++rel_iter) {
-      relocationEntry &rel = *rel_iter;
+      for(relocationEntry const& rel : region_rels) {
       if (rel.getRelType() != R_PPC64_REL24) continue;
       
       if (lmap.stubMap.find(rel.getDynSym()) == lmap.stubMap.end()) {
