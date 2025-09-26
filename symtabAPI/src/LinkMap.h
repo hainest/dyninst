@@ -61,9 +61,22 @@ struct CtorComp
   }
   
 };
- 
- 
- 
+
+/*
+ * Data and/or code that can be placed into an ELF binary
+ *
+ *  offset: offset in the file
+ *  size: number of bytes in this section
+ *  regions: existing SymtabAPI regions that cover this section
+ *  symbols: collection of symbols for this section (optional)
+ */
+struct elf_section {
+  Offset offset;
+  size_t size;
+  size_t alignment;
+  std::deque<Region *> regions;
+  std::map<Symbol*,Offset> symbols;
+};
 
 /*
  * A data structure that holds all the information necessary to perform a
@@ -101,11 +114,6 @@ class LinkMap {
 
         // Keep track of the dynamically allocated COMMON symbol Region
         Region *commonStorage;
-
-        // new Region info
-        // Offset -> offset in allocatedData
-        // Size -> size of Region
-        // Regions -> existing Regions which make up this Region
 
         // new bss Region info
         Offset bssRegionOffset;
