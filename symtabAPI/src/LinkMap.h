@@ -115,11 +115,7 @@ class LinkMap {
         // Keep track of the dynamically allocated COMMON symbol Region
         Region *commonStorage;
 
-        // new bss Region info
-        Offset bssRegionOffset;
-        Offset bssSize;
-        Offset bssRegionAlign;
-        deque<Region *> bssRegions;
+        elf_section bss;
 
         // new data Region info
         Offset dataRegionOffset;

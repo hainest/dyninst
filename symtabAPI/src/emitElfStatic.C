@@ -543,10 +543,10 @@ bool emitElfStatic::createLinkMap(Symtab *target,
 
                             break;
                         case Region::RT_BSS:
-                            lmap.bssRegions.push_back(*reg_it);
+                            lmap.bss.regions.push_back(*reg_it);
                             // Determine alignment of combined region
-                            if( (*reg_it)->getMemAlignment() > lmap.bssRegionAlign ) {
-                                lmap.bssRegionAlign = (*reg_it)->getMemAlignment();
+                            if( (*reg_it)->getMemAlignment() > lmap.bss.alignment ) {
+                                lmap.bss.alignment = (*reg_it)->getMemAlignment();
                             }
                             break;
                         case Region::RT_TEXTDATA:
@@ -891,8 +891,8 @@ bool emitElfStatic::createLinkMap(Symtab *target,
     if( commonAlignments.size() > 0 ) {
         // The alignment of the COMMON Region could be the alignment
         // for the bss Region
-        if( commonRegionAlign > lmap.bssRegionAlign ) {
-            lmap.bssRegionAlign = commonRegionAlign;
+        if( commonRegionAlign > lmap.bss.alignment ) {
+            lmap.bss.alignment = commonRegionAlign;
         }
 
         // The following approach to laying out the COMMON symbols is greedy and
@@ -900,7 +900,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
         Offset commonOffset = currentOffset;
 
         // Make sure the COMMON Region's alignment is satisfied
-        commonOffset += computePadding(globalOffset + commonOffset, lmap.bssRegionAlign);
+        commonOffset += computePadding(globalOffset + commonOffset, lmap.bss.alignment);
         Offset commonStartOffset = commonOffset;
 
         multimap<Offset, Symbol *>::iterator align_it;
@@ -922,23 +922,23 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                     Region::RT_BSS, commonOffset - commonStartOffset, 0,
                     commonOffset - commonStartOffset,
                     DEFAULT_COM_NAME, NULL, true, false, commonRegionAlign);
-            lmap.bssRegions.push_front(lmap.commonStorage);
+            lmap.bss.regions.push_front(lmap.commonStorage);
         }
     }
 
     // Allocate bss regions
-    lmap.bssRegionOffset = currentOffset;
-    lmap.bssRegionOffset += computePadding(globalOffset + lmap.bssRegionOffset,
-            lmap.bssRegionAlign);
-    currentOffset = layoutRegions(lmap.bssRegions, lmap.regionAllocs,
-            lmap.bssRegionOffset, globalOffset);
+    lmap.bss.offset = currentOffset;
+    lmap.bss.offset += computePadding(globalOffset + lmap.bss.offset,
+            lmap.bss.alignment);
+    currentOffset = layoutRegions(lmap.bss.regions, lmap.regionAllocs,
+            lmap.bss.offset, globalOffset);
     if( currentOffset == ~0UL ) {
         err = Storage_Allocation_Failure;
         errMsg = "assumption failed while creating link map";
         return false;
     }
 
-    lmap.bssSize = currentOffset - lmap.bssRegionOffset;
+    lmap.bss.size = currentOffset - lmap.bss.offset;
 
     // Update all relevant symbols with their offsets in the new target
     for(obj_it = relocatableObjects.begin(); obj_it != relocatableObjects.end(); ++obj_it) {
@@ -1134,11 +1134,11 @@ bool emitElfStatic::addNewRegions(Symtab *target, Offset globalOffset, LinkMap &
                 lmap.dtorRegionAlign);
     }
 
-    if( lmap.bssSize > 0 ) {
-        target->addRegion(globalOffset + lmap.bssRegionOffset,
-                reinterpret_cast<void *>(&newTargetData[lmap.bssRegionOffset]),
-                static_cast<unsigned int>(lmap.bssSize),
-                BSS_NAME, Region::RT_BSS, true, lmap.bssRegionAlign);
+    if( lmap.bss.size > 0 ) {
+        target->addRegion(globalOffset + lmap.bss.offset,
+                reinterpret_cast<void *>(&newTargetData[lmap.bss.offset]),
+                static_cast<unsigned int>(lmap.bss.size),
+                BSS_NAME, Region::RT_BSS, true, lmap.bss.alignment);
     }
 
     return true;
