@@ -651,7 +651,7 @@ bool emitElfStatic::updateTOC(Symtab *, LinkMap &, Offset) {
 
 Offset emitElfStatic::allocStubRegions(LinkMap &lmap, Offset) {
    // Size 0
-   return lmap.stubRegionOffset;
+   return lmap.code_stub.offset;
 }
 
 inline

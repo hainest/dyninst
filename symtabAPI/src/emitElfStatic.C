@@ -693,8 +693,8 @@ bool emitElfStatic::createLinkMap(Symtab *target,
     // Calculate the space necessary for stub code; normally this will be 0,
     // but we may need to add code later on. Make room for it now.
     // Note we use code region alignment here.
-    lmap.stubRegionOffset = currentOffset;
-    lmap.stubRegionOffset += computePadding(globalOffset + lmap.stubRegionOffset,
+    lmap.code_stub.offset = currentOffset;
+    lmap.code_stub.offset += computePadding(globalOffset + lmap.code_stub.offset,
 					    lmap.codeRegionAlign);
     rewrite_printf("Before allocStubRegions, currentOffset is 0x%lx\n", currentOffset);
     currentOffset = allocStubRegions(lmap, globalOffset);
@@ -704,7 +704,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
         errMsg = "assumption failed while creating link map";
         return false;
     }
-    lmap.stubSize = currentOffset - lmap.stubRegionOffset;
+    lmap.code_stub.size = currentOffset - lmap.code_stub.offset;
 
     lmap.codeRegionOffset = currentOffset;
     lmap.codeRegionOffset += computePadding(globalOffset + lmap.codeRegionOffset,
@@ -1088,10 +1088,10 @@ bool emitElfStatic::addNewRegions(Symtab *target, Offset globalOffset, LinkMap &
                 static_cast<unsigned int>(lmap.codeSize),
                 CODE_NAME, Region::RT_TEXTDATA, true, lmap.codeRegionAlign);
     }
-    if (lmap.stubSize > 0) {
-        target->addRegion(globalOffset + lmap.stubRegionOffset,
-			  reinterpret_cast<void *>(&newTargetData[lmap.stubRegionOffset]),
-			  static_cast<unsigned int>(lmap.stubSize),
+    if (lmap.code_stub.size > 0) {
+        target->addRegion(globalOffset + lmap.code_stub.offset,
+			  reinterpret_cast<void *>(&newTargetData[lmap.code_stub.offset]),
+			  static_cast<unsigned int>(lmap.code_stub.size),
 			  STUB_NAME, Region::RT_TEXTDATA, true, lmap.codeRegionAlign);
     }
 

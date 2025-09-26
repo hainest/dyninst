@@ -118,10 +118,9 @@ class LinkMap {
         elf_section bss;
         elf_section data;
         
-	// Stub code region
-	Offset stubRegionOffset;
-	Offset stubSize;
-	std::map<Symbol *, Offset> stubMap;
+        // ppc64 only
+        elf_section code_stub;
+        std::map<Symbol *, Offset> stubMap;
 
         // new code Region info
         Offset codeRegionOffset;

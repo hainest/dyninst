@@ -1036,7 +1036,7 @@ Offset emitElfStatic::allocStubRegions(LinkMap &lmap, Offset globalOffset) {
   // We can't just count relocations because there are TOC setting relocs and we'll massively overapproximate. 
   // Instead, count of type R_PPC64_REL24. Also, unique. 
 
-  Offset relStubOffset = lmap.stubRegionOffset;
+  Offset relStubOffset = lmap.code_stub.offset;
   rewrite_printf("Allocating stub regions for inter-module calls\n");
 
   for (deque<Region *>::iterator reg_iter = lmap.codeRegions.begin(); reg_iter != lmap.codeRegions.end(); ++reg_iter) {
@@ -1058,7 +1058,7 @@ Offset emitElfStatic::allocStubRegions(LinkMap &lmap, Offset globalOffset) {
     }
   }
   rewrite_printf("\t After regions, returning offset 0x%lx = current 0x%lx + stub area 0x%lx\n",
-		 lmap.stubRegionOffset + (16 * lmap.stubMap.size()), lmap.stubRegionOffset, 16*lmap.stubMap.size());
+		 lmap.code_stub.offset + (16 * lmap.stubMap.size()), lmap.code_stub.offset, 16*lmap.stubMap.size());
   return relStubOffset;
 }
 
