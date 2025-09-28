@@ -183,8 +183,8 @@ bool emitElfStatic::archSpecificRelocation(Symtab *, Symtab *, char *targetData,
             case R_386_TLS_GD: // The address is computed when the GOT is built
             case R_386_GOT32: 
             case R_386_TLS_GOTIE:
-                result = lmap.gotSymbols.find(rel.getDynSym());
-                if( result == lmap.gotSymbols.end() ) {
+                result = lmap.got.symbols.find(rel.getDynSym());
+                if( result == lmap.got.symbols.end() ) {
                     errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
                     return false;
                 }
@@ -192,19 +192,19 @@ bool emitElfStatic::archSpecificRelocation(Symtab *, Symtab *, char *targetData,
                 relocation = result->second;
                 break;
             case R_386_GOTOFF:
-                relocation = symbolOffset + addend - (lmap.gotRegionOffset + globalOffset);
+                relocation = symbolOffset + addend - (lmap.got.offset + globalOffset);
                 break;
             case R_386_GOTPC:
-                relocation = globalOffset + lmap.gotRegionOffset + addend - relOffset;
+                relocation = globalOffset + lmap.got.offset + addend - relOffset;
                 break;
             case R_386_TLS_IE:
-                result = lmap.gotSymbols.find(rel.getDynSym());
-                if( result == lmap.gotSymbols.end() ) {
+                result = lmap.got.symbols.find(rel.getDynSym());
+                if( result == lmap.got.symbols.end() ) {
                     errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
                     return false;
                 }
 
-                relocation = result->second + lmap.gotRegionOffset + globalOffset;
+                relocation = result->second + lmap.got.offset + globalOffset;
                 break;
             case R_386_COPY:
             case R_386_RELATIVE:
@@ -282,8 +282,8 @@ bool emitElfStatic::archSpecificRelocation(Symtab *, Symtab *, char *targetData,
                 break;
             case R_X86_64_GOT32: // The address is computed when the GOT is built
                 fieldSize = sizeof(Elf64_Word);
-                result = lmap.gotSymbols.find(rel.getDynSym());
-                if( result == lmap.gotSymbols.end() ) {
+                result = lmap.got.symbols.find(rel.getDynSym());
+                if( result == lmap.got.symbols.end() ) {
                     errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
                     return false;
                 }
@@ -305,13 +305,13 @@ bool emitElfStatic::archSpecificRelocation(Symtab *, Symtab *, char *targetData,
             case R_X86_64_GOTPCREL:
                 fieldSize = sizeof(Elf64_Word);
 
-                result = lmap.gotSymbols.find(rel.getDynSym());
-                if( result == lmap.gotSymbols.end() ) {
+                result = lmap.got.symbols.find(rel.getDynSym());
+                if( result == lmap.got.symbols.end() ) {
                     errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
                     return false;
                 }
 
-                relocation = result->second + lmap.gotRegionOffset + 
+                relocation = result->second + lmap.got.offset +
                     globalOffset + addend - relOffset;
                 break;
             case R_X86_64_DTPOFF32:
@@ -500,8 +500,8 @@ Offset emitElfStatic::getGOTSize(Symtab *, LinkMap &lmap, Offset &layoutStart) {
     }
 
     // According to the ELF abi, entries 0, 1, 2 are reserved in a GOT on x86
-    if( lmap.gotSymbols.size() > 0 ) {
-      size = (lmap.gotSymbols.size()+GOT_RESERVED_SLOTS)*slotSize;
+    if( lmap.got.symbols.size() > 0 ) {
+      size = (lmap.got.symbols.size()+GOT_RESERVED_SLOTS)*slotSize;
     }
 
     return size;
@@ -535,12 +535,12 @@ void emitElfStatic::buildGOT(Symtab *, LinkMap &lmap) {
     // symbol into the table, additionally store the offset in the GOT
     // back into the map
     Offset curOffset = GOT_RESERVED_SLOTS*slotSize;
-    memset(&targetData[lmap.gotRegionOffset], 0, GOT_RESERVED_SLOTS*slotSize);
+    memset(&targetData[lmap.got.offset], 0, GOT_RESERVED_SLOTS*slotSize);
 
     map<Symbol *, Offset>::iterator sym_it;
-    for(sym_it = lmap.gotSymbols.begin(); sym_it != lmap.gotSymbols.end(); ++sym_it) {
+    for(sym_it = lmap.got.symbols.begin(); sym_it != lmap.got.symbols.end(); ++sym_it) {
         Offset value = sym_it->first->getOffset();
-        memcpy(&targetData[lmap.gotRegionOffset + curOffset], &value, slotSize);
+        memcpy(&targetData[lmap.got.offset + curOffset], &value, slotSize);
 
         sym_it->second = curOffset;
 

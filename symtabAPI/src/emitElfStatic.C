@@ -521,9 +521,9 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                         lmap.dtorRegionAlign = (*reg_it)->getMemAlignment();
                     }
 		} else if( isGOTRegion(*reg_it) ) {
-		  lmap.gotRegions.push_back(*reg_it);
-		  if( (*reg_it)->getMemAlignment() > lmap.gotRegionAlign ) {
-		    lmap.gotRegionAlign = (*reg_it)->getMemAlignment();
+		  lmap.got.regions.push_back(*reg_it);
+		  if( (*reg_it)->getMemAlignment() > lmap.got.alignment ) {
+		    lmap.got.alignment = (*reg_it)->getMemAlignment();
 		  }
                 }else{
                     switch((*reg_it)->getRegionType()) {
@@ -579,7 +579,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                       for( rel_it = region_rels.begin(); rel_it != region_rels.end(); ++rel_it) {
                          if(entry*8 == rel_it->rel_addr()) {
                             lmap.gotSymbolTable.push_back(make_pair(rel_it->getDynSym(), rel_it->addend()));
-                            lmap.gotSymbols.insert(make_pair(rel_it->getDynSym(), rel_it->addend()));
+                            lmap.got.symbols.insert(make_pair(rel_it->getDynSym(), rel_it->addend()));
                             relExist = true;
 
                             break;
@@ -596,7 +596,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                                                      soffset);
 
                          lmap.gotSymbolTable.push_back(make_pair(newsym, 0));
-                         lmap.gotSymbols.insert(make_pair(newsym, 0));
+                         lmap.got.symbols.insert(make_pair(newsym, 0));
 
                       }
                    }
@@ -609,7 +609,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
 
 		  if(isGOTRelocation(rel_it->getRelType()) ) {
 		    lmap.gotSymbolTable.push_back(make_pair(rel_it->getDynSym(), rel_it->addend()));
-		    lmap.gotSymbols.insert(make_pair(rel_it->getDynSym(), 0));
+		    lmap.got.symbols.insert(make_pair(rel_it->getDynSym(), 0));
 
 		  }
 
@@ -678,16 +678,16 @@ bool emitElfStatic::createLinkMap(Symtab *target,
 
     // Allocate space for a GOT Region, if necessary
     Offset gotLayoutOffset = 0;
-    lmap.gotSize = getGOTSize(target, lmap, gotLayoutOffset);
-    if( lmap.gotSize > 0 ) {
+    lmap.got.size = getGOTSize(target, lmap, gotLayoutOffset);
+    if( lmap.got.size > 0 ) {
       // We may copy the original GOT over; in this case, we have to be sure we skip it
       // when we lay out new GOT entries. That's the gotLayoutOffset value.
-	lmap.gotRegionAlign = getGOTAlign(lmap);
-        lmap.gotRegionOffset = currentOffset;
-        currentOffset += lmap.gotSize;
-        layoutRegions(lmap.gotRegions, lmap.regionAllocs,
-		      lmap.gotRegionOffset + gotLayoutOffset, globalOffset);
-	calculateTOCs(target, lmap.gotRegions, lmap.gotRegionOffset, gotLayoutOffset, globalOffset);
+	lmap.got.alignment = getGOTAlign(lmap);
+        lmap.got.offset = currentOffset;
+        currentOffset += lmap.got.size;
+        layoutRegions(lmap.got.regions, lmap.regionAllocs,
+		      lmap.got.offset + gotLayoutOffset, globalOffset);
+	calculateTOCs(target, lmap.got.regions, lmap.got.offset, gotLayoutOffset, globalOffset);
     }
 
     // Calculate the space necessary for stub code; normally this will be 0,
@@ -1047,10 +1047,10 @@ bool emitElfStatic::addNewRegions(Symtab *target, Offset globalOffset, LinkMap &
     defined(DYNINST_CODEGEN_ARCH_RISCV64)
     if( lmap.gotSize > 0 ) {
        buildGOT(target, lmap);
-        target->addRegion(globalOffset + lmap.gotRegionOffset,
-                reinterpret_cast<void *>(&newTargetData[lmap.gotRegionOffset]),
-                static_cast<unsigned int>(lmap.gotSize),
-                GOT_NAME, Region::RT_DATA, true, lmap.gotRegionAlign);
+        target->addRegion(globalOffset + lmap.got.offset,
+                reinterpret_cast<void *>(&newTargetData[lmap.got.offset]),
+                static_cast<unsigned int>(lmap.got.size),
+                GOT_NAME, Region::RT_DATA, true, lmap.got.alignment);
     }
 #endif
     if( lmap.pltSize > 0 ) {
@@ -1256,7 +1256,7 @@ bool emitElfStatic::applyRelocations(Symtab *target, vector<Symtab *> &relocatab
                     }
 /*
 		   if((*region_it)->getRegionName().compare(".toc") == 0){
-			Offset regOffset = lmap.gotRegionOffset;
+			Offset regOffset = lmap.got.offset;
                         dest = regOffset + rel_it->rel_addr();
                         relOffset = globalOffset + dest;
 

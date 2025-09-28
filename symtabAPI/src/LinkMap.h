@@ -125,13 +125,8 @@ class LinkMap {
         elf_section code;
         elf_section tls;
 
-        // new GOT Region info
-        Offset gotRegionOffset;
-        Offset gotSize;
-        Offset gotRegionAlign;
-	     vector<pair<Symbol *, Offset> >gotSymbolTable;
-        map <Symbol *, Offset> gotSymbols;
-        deque<Region *> gotRegions;
+        elf_section got;
+	      vector<pair<Symbol *, Offset>> gotSymbolTable;
 
         Symtab *ctorDtorHandler;
 

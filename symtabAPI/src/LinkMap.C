@@ -38,7 +38,6 @@ using namespace SymtabAPI;
 
 LinkMap::LinkMap() :
     allocatedData(NULL), allocatedSize(0), commonStorage(NULL),
-    gotRegionOffset(0), gotSize(0), gotRegionAlign(0),
     ctorDtorHandler(NULL), ctorRegionOffset(0), ctorSize(0),
     ctorRegionAlign(0), originalCtorRegion(NULL), dtorRegionOffset(0),
     dtorSize(0), dtorRegionAlign(0), originalDtorRegion(NULL),
@@ -108,16 +107,16 @@ void LinkMap::printAll(ostream &os, Offset globalOffset) {
         os << endl;
     }
 
-    if( gotSize > 0 ) {
-        os << "New GOT Region: Offset: 0x" << hex << (globalOffset + gotRegionOffset) << dec
-           << " Size: 0x" << hex << gotSize << dec 
-           << " Alignment: 0x" << hex << gotRegionAlign << dec
+    if( got.size > 0 ) {
+        os << "New GOT Region: Offset: 0x" << hex << (globalOffset + got.offset) << dec
+           << " Size: 0x" << hex << got.size << dec
+           << " Alignment: 0x" << hex << got.alignment << dec
            << endl;
 
         // Print out GOT entries in order
         map<Offset, Symbol *> gotByEntry;
         map<Symbol *, Offset>::iterator sym_it;
-        for(sym_it = gotSymbols.begin(); sym_it != gotSymbols.end(); ++sym_it) {
+        for(sym_it = got.symbols.begin(); sym_it != got.symbols.end(); ++sym_it) {
             gotByEntry.insert(make_pair(sym_it->second, sym_it->first));
         }
 

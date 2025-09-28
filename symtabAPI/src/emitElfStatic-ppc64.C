@@ -490,8 +490,8 @@ case R_PPC_REL14_BRNTAKEN:/*  13*/
 	branch_pred = 0;
       	break;
 case R_PPC_GOT16:/*           14*/
-        result = lmap.gotSymbols.find(rel.getDynSym());
-        if( result == lmap.gotSymbols.end() ) {
+        result = lmap.got.symbols.find(rel.getDynSym());
+        if( result == lmap.got.symbols.end() ) {
             errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
             return false;
         }
@@ -501,8 +501,8 @@ case R_PPC_GOT16:/*           14*/
       	relocation_pos = 16;
         break;
 case R_PPC_GOT16_LO:/*        15*/
-        result = lmap.gotSymbols.find(rel.getDynSym());
-        if( result == lmap.gotSymbols.end() ) {
+        result = lmap.got.symbols.find(rel.getDynSym());
+        if( result == lmap.got.symbols.end() ) {
             errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
             return false;
         }
@@ -512,8 +512,8 @@ case R_PPC_GOT16_LO:/*        15*/
       	relocation_pos = 0;
         break;
 case R_PPC_GOT16_HI:/*        16*/
-        result = lmap.gotSymbols.find(rel.getDynSym());
-        if( result == lmap.gotSymbols.end() ) {
+        result = lmap.got.symbols.find(rel.getDynSym());
+        if( result == lmap.got.symbols.end() ) {
             errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
             return false;
         }
@@ -523,8 +523,8 @@ case R_PPC_GOT16_HI:/*        16*/
       	relocation_pos = 0;
         break;
 case R_PPC_GOT16_HA:/*        17*/
-        result = lmap.gotSymbols.find(rel.getDynSym());
-        if( result == lmap.gotSymbols.end() ) {
+        result = lmap.got.symbols.find(rel.getDynSym());
+        if( result == lmap.got.symbols.end() ) {
             errMsg = "Expected GOT symbol does not exist in GOT symbol mapping";
             return false;
         }
@@ -796,7 +796,7 @@ void emitElfStatic::buildGOT(Symtab * /*target*/, LinkMap &lmap) {
     // For each GOT symbol, allocate an entry and copy the value of the
     // symbol into the table, additionally store the offset in the GOT
     // back into the map
-    memset(&targetData[lmap.gotRegionOffset], 0, GOT_RESERVED_SLOTS*slotSize);
+    memset(&targetData[lmap.got.offset], 0, GOT_RESERVED_SLOTS*slotSize);
     curOffset += GOT_RESERVED_SLOTS*slotSize;
 
     rewrite_printf("Copied GOT_RESERVED_SLOTS %lu, curOffset 0x%lx\n",
@@ -807,17 +807,17 @@ void emitElfStatic::buildGOT(Symtab * /*target*/, LinkMap &lmap) {
 
     for(sym_it = lmap.gotSymbolTable.begin(); sym_it != lmap.gotSymbolTable.end(); ++sym_it) {
         Offset value = sym_it->first->getOffset()+sym_it->second;
-        memcpy(&targetData[lmap.gotRegionOffset + curOffset], &value, slotSize);
+        memcpy(&targetData[lmap.got.offset + curOffset], &value, slotSize);
 
         sym_it->second = curOffset;
 	rewrite_printf(" Building GOT at 0x%lx is 0x%lx name %s Offset 0x%lx addend 0x%lx addr 0x%lx \n", 
 		       curOffset, value,  
 		       sym_it->first->getPrettyName().c_str(),  sym_it->first->getOffset(), 
-		       sym_it->second, lmap.gotRegionOffset + curOffset);
+		       sym_it->second, lmap.got.offset + curOffset);
         curOffset += slotSize;
     }
-    rewrite_printf("curOffset is 0x%lx, calculated GOT size is 0x%lx\n", curOffset, lmap.gotSize);
-    assert(curOffset == lmap.gotSize);
+    rewrite_printf("curOffset is 0x%lx, calculated GOT size is 0x%lx\n", curOffset, lmap.got.size);
+    assert(curOffset == lmap.got.size);
 }
 
 /*
@@ -987,7 +987,7 @@ bool emitElfStatic::updateTOC(Symtab *file, LinkMap &lmap, Offset globalOffset) 
 
   rewrite_printf("Updating TOC in %s\n", file->name().c_str());
 
-  Address GOTbase = lmap.gotRegionOffset;
+  Address GOTbase = lmap.got.offset;
 
   Address oldTOC = file->getTOCoffset((Offset) 0);
   Address newTOC = GOTbase + 0x8000 + globalOffset; // Convention is to use +8k to split the 
