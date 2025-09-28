@@ -123,13 +123,7 @@ class LinkMap {
         std::map<Symbol *, Offset> stubMap;
 
         elf_section code;
-        
-        // new TLS Region info
-        Offset tlsRegionOffset;
-        Offset tlsSize;
-        Offset tlsRegionAlign;
-        deque<Region *> tlsRegions;
-        vector<Symbol *> tlsSymbols;
+        elf_section tls;
 
         // new GOT Region info
         Offset gotRegionOffset;

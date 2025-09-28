@@ -500,10 +500,10 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                     switch((*reg_it)->getRegionType()) {
                         case Region::RT_DATA:
                         case Region::RT_BSS:
-                            lmap.tlsRegions.push_back(*reg_it);
+                            lmap.tls.regions.push_back(*reg_it);
                             // Determine alignment of combined region
-                            if( (*reg_it)->getMemAlignment() > lmap.tlsRegionAlign ) {
-                                lmap.tlsRegionAlign = (*reg_it)->getMemAlignment();
+                            if( (*reg_it)->getMemAlignment() > lmap.tls.alignment ) {
+                                lmap.tls.alignment = (*reg_it)->getMemAlignment();
                             }
                             break;
                         default:
@@ -634,7 +634,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                         commonRegionAlign = (*sym_it)->getOffset();
                     }
                 }else if( (*sym_it)->getType() == Symbol::ST_TLS ) {
-                    lmap.tlsSymbols.push_back(*sym_it);
+                    lmap.tls.symbols.emplace(*sym_it, (*sym_it)->getOffset());
                 }
             }
         }
@@ -739,7 +739,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
      * Find current constructor Regions and destructor Regions.
      */
     Region *dataTLS = NULL, *bssTLS = NULL;
-    lmap.tlsSize = 0;
+    lmap.tls.size = 0;
 
     vector<Region *> regions;
     if( !target->getAllRegions(regions) ) {
@@ -758,9 +758,9 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                     return false;
                 }
                 dataTLS = *reg_it;
-                lmap.tlsSize += dataTLS->getMemSize();
-                if( dataTLS->getMemAlignment() > lmap.tlsRegionAlign ) {
-                    lmap.tlsRegionAlign = dataTLS->getMemAlignment();
+                lmap.tls.size += dataTLS->getMemSize();
+                if( dataTLS->getMemAlignment() > lmap.tls.alignment ) {
+                    lmap.tls.alignment = dataTLS->getMemAlignment();
                 }
             }else if( (*reg_it)->getRegionType() == Region::RT_BSS ) {
                 if( bssTLS != NULL ) {
@@ -769,9 +769,9 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                     return false;
                 }
                 bssTLS = *reg_it;
-                lmap.tlsSize += bssTLS->getMemSize();
-                if( bssTLS->getMemAlignment() > lmap.tlsRegionAlign ) {
-                    lmap.tlsRegionAlign = bssTLS->getMemAlignment();
+                lmap.tls.size += bssTLS->getMemSize();
+                if( bssTLS->getMemAlignment() > lmap.tls.alignment ) {
+                    lmap.tls.alignment = bssTLS->getMemAlignment();
                 }
             }
         }else if( isConstructorRegion(*reg_it) ) {
@@ -782,14 +782,14 @@ bool emitElfStatic::createLinkMap(Symtab *target,
     }
 #if defined(DYNINST_CODEGEN_ARCH_I386) || defined(DYNINST_CODEGEN_ARCH_X86_64) || defined(DYNINST_CODEGEN_ARCH_POWER)
     // Allocate the new TLS region, if necessary
-    if( lmap.tlsRegions.size() > 0 ) {
-        lmap.tlsRegionOffset = currentOffset;
+    if( lmap.tls.regions.size() > 0 ) {
+        lmap.tls.offset = currentOffset;
 
-        lmap.tlsRegionOffset += computePadding(lmap.tlsRegionOffset + globalOffset,
-                lmap.tlsRegionAlign);
+        lmap.tls.offset += computePadding(lmap.tls.offset + globalOffset,
+                lmap.tls.alignment);
         currentOffset = layoutTLSImage(globalOffset, dataTLS, bssTLS, lmap);
 
-        if( currentOffset == lmap.tlsRegionOffset ) {
+        if( currentOffset == lmap.tls.offset ) {
             err = Storage_Allocation_Failure;
             errMsg = "failed to create TLS initialization image";
             return false;
@@ -803,10 +803,10 @@ bool emitElfStatic::createLinkMap(Symtab *target,
          *  are used.
          */
         if( dataTLS != NULL ) {
-            lmap.tlsSize -= dataTLS->getMemSize();
+            lmap.tls.size -= dataTLS->getMemSize();
         }
 
-        lmap.tlsSize += currentOffset - lmap.tlsRegionOffset;
+        lmap.tls.size += currentOffset - lmap.tls.offset;
 
         // Adjust offsets for all existing TLS symbols, as their offset
         // in the TLS block could have changed
@@ -824,8 +824,8 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                         Offset symbolOffset = (*sym_it)->getOffset();
                         lmap.origSymbols.push_back(make_pair(*sym_it, symbolOffset));
 
-                        symbolOffset += regionOffset - lmap.tlsRegionOffset;
-                        symbolOffset = adjustTLSOffset(symbolOffset, lmap.tlsSize);
+                        symbolOffset += regionOffset - lmap.tls.offset;
+                        symbolOffset = adjustTLSOffset(symbolOffset, lmap.tls.size);
 
                         (*sym_it)->setOffset(symbolOffset);
                     }
@@ -834,7 +834,7 @@ bool emitElfStatic::createLinkMap(Symtab *target,
         }
 
         cleanupTLSRegionOffsets(lmap.regionAllocs, dataTLS, bssTLS);
-        if( bssTLS != NULL ) lmap.tlsSize -= bssTLS->getMemSize();
+        if( bssTLS != NULL ) lmap.tls.size -= bssTLS->getMemSize();
 
         hasRewrittenTLS_ = true;
     }else{
@@ -848,14 +848,14 @@ bool emitElfStatic::createLinkMap(Symtab *target,
                     Offset symbolOffset = (*sym_it)->getOffset();
                     lmap.origSymbols.push_back(make_pair(*sym_it, symbolOffset));
 
-                    symbolOffset = adjustTLSOffset(symbolOffset, lmap.tlsSize);
+                    symbolOffset = adjustTLSOffset(symbolOffset, lmap.tls.size);
                     (*sym_it)->setOffset(symbolOffset);
                 }
             }
         }
 
         // The size of the original TLS image is no longer needed
-        lmap.tlsSize = 0;
+        lmap.tls.size = 0;
     }
 
 #endif
@@ -1401,19 +1401,19 @@ Offset emitElfStatic::tlsLayoutVariant1(Offset globalOffset, Region *dataTLS, Re
     // The original init. image needs to remain in the image 1 slot because
     // the TLS data references are relative to that position
     if( dataTLS != NULL ) {
-	    lmap.tlsRegions.push_front(dataTLS);
+	    lmap.tls.regions.push_front(dataTLS);
     }
     deque<Region *> tlsRegionsVar;
 
     deque<Region *>::iterator copyReg_it;
-    for(copyReg_it = lmap.tlsRegions.begin(); copyReg_it != lmap.tlsRegions.end(); ++copyReg_it) {
+    for(copyReg_it = lmap.tls.regions.begin(); copyReg_it != lmap.tls.regions.end(); ++copyReg_it) {
          tlsRegionsVar.push_front(*copyReg_it);
     }
 
     // Create the image, note new BSS regions are expanded
-    Offset endOffset = layoutRegions(lmap.tlsRegions,
-            lmap.regionAllocs, lmap.tlsRegionOffset, globalOffset);
-    if( endOffset == ~0UL ) return lmap.tlsRegionOffset;
+    Offset endOffset = layoutRegions(lmap.tls.regions,
+            lmap.regionAllocs, lmap.tls.offset, globalOffset);
+    if( endOffset == ~0UL ) return lmap.tls.offset;
 
     // This is necessary so the offsets of existing TLS symbols can be updated
     // in a uniform, architecture independent way
@@ -1426,22 +1426,25 @@ Offset emitElfStatic::tlsLayoutVariant1(Offset globalOffset, Region *dataTLS, Re
     }
 
     // Update the symbols with their offsets relative to the TCB address
-    vector<Symbol *>::iterator sym_it;
-    for(sym_it = lmap.tlsSymbols.begin(); sym_it != lmap.tlsSymbols.end(); ++sym_it) {
-        map<Region *, LinkMap::AllocPair>::iterator result;
-        result = lmap.regionAllocs.find((*sym_it)->getRegion());
+    for(auto sym_itr = lmap.tls.symbols.begin(); sym_itr != lmap.tls.symbols.end(); ++sym_itr) {
+        auto *symbol = sym_itr->first;
+
+        auto reg_itr = lmap.regionAllocs.find(symbol->getRegion());
+
         // It is a programming error if the region for the symbol
         // was not passed to this function
-        if( result == lmap.regionAllocs.end() ) {
-            endOffset = lmap.tlsRegionOffset;
+        if( reg_itr == lmap.regionAllocs.end() ) {
+            endOffset = lmap.tls.offset;
             break;
         }
 
-        Offset regionOffset = result->second.second;
-        Offset symbolOffset = (*sym_it)->getOffset();
-        lmap.origSymbols.push_back(make_pair((*sym_it), symbolOffset));
-        symbolOffset += (regionOffset - lmap.tlsRegionOffset);
-        (*sym_it)->setOffset(symbolOffset);
+        Offset regionOffset = reg_itr->second.second;
+        lmap.origSymbols.push_back(*sym_itr);
+
+        auto symbolOffset = sym_itr->second;
+        symbolOffset += (regionOffset - lmap.tls.offset);
+        symbol->setOffset(symbolOffset);
+        sym_itr->second = symbolOffset;
     }
 
     return endOffset;
@@ -1453,14 +1456,14 @@ Offset emitElfStatic::tlsLayoutVariant2(Offset globalOffset, Region *dataTLS, Re
     // The original init. image needs to remain in the image 1 slot because
     // the TLS data references are relative to that position
     unsigned long tlsBssSize = 0;
-    if( dataTLS != NULL ) lmap.tlsRegions.push_back(dataTLS);
+    if( dataTLS != NULL ) lmap.tls.regions.push_back(dataTLS);
     if( bssTLS != NULL ) tlsBssSize = bssTLS->getMemSize();
 
     // Create the image, note new BSS regions are expanded
-    Offset endOffset = layoutRegions(lmap.tlsRegions,
-            lmap.regionAllocs, lmap.tlsRegionOffset, globalOffset);
-    if( endOffset == ~0UL ) return lmap.tlsRegionOffset;
-    Offset adjustedEnd = endOffset - lmap.tlsRegionOffset;
+    Offset endOffset = layoutRegions(lmap.tls.regions,
+            lmap.regionAllocs, lmap.tls.offset, globalOffset);
+    if( endOffset == ~0UL ) return lmap.tls.offset;
+    Offset adjustedEnd = endOffset - lmap.tls.offset;
 
     // This is necessary so the offsets of existing TLS symbols can be updated
     // in a uniform, architecture independent way
@@ -1473,24 +1476,24 @@ Offset emitElfStatic::tlsLayoutVariant2(Offset globalOffset, Region *dataTLS, Re
     }
 
     // Update the symbols with their offsets relative to the TCB address
-    vector<Symbol *>::iterator sym_it;
-    for(sym_it = lmap.tlsSymbols.begin(); sym_it != lmap.tlsSymbols.end(); ++sym_it) {
-        map<Region *, LinkMap::AllocPair>::iterator result;
-        result = lmap.regionAllocs.find((*sym_it)->getRegion());
+    for(auto sym_itr = lmap.tls.symbols.begin(); sym_itr != lmap.tls.symbols.end(); ++sym_itr) {
+        auto *symbol = sym_itr->first;
+        auto reg_itr = lmap.regionAllocs.find(symbol->getRegion());
 
         // It is a programming error if the region for the symbol
         // was not passed to this function
-        if( result == lmap.regionAllocs.end() ) {
-            endOffset = lmap.tlsRegionOffset;
+        if( reg_itr == lmap.regionAllocs.end() ) {
+            endOffset = lmap.tls.offset;
             break;
         }
 
-        Offset regionOffset = result->second.second;
-        Offset symbolOffset = (*sym_it)->getOffset();
-        lmap.origSymbols.push_back(make_pair((*sym_it), symbolOffset));
+        Offset regionOffset = reg_itr->second.second;
+        lmap.origSymbols.push_back(*sym_itr);
 
-        symbolOffset += (regionOffset - lmap.tlsRegionOffset) - (adjustedEnd + tlsBssSize);
-        (*sym_it)->setOffset(symbolOffset);
+        auto symbolOffset = sym_itr->second;
+        symbolOffset += (regionOffset - lmap.tls.offset) - (adjustedEnd + tlsBssSize);
+        symbol->setOffset(symbolOffset);
+        sym_itr->second = symbolOffset;
     }
 
     return endOffset;

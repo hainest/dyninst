@@ -29,6 +29,8 @@
  */
 
 #include "LinkMap.h"
+
+#include <algorithm>
 #include <iostream>
 
 using namespace Dyninst;
@@ -36,7 +38,6 @@ using namespace SymtabAPI;
 
 LinkMap::LinkMap() :
     allocatedData(NULL), allocatedSize(0), commonStorage(NULL),
-    tlsRegionOffset(0), tlsSize(0), tlsRegionAlign(0),
     gotRegionOffset(0), gotSize(0), gotRegionAlign(0),
     ctorDtorHandler(NULL), ctorRegionOffset(0), ctorSize(0),
     ctorRegionAlign(0), originalCtorRegion(NULL), dtorRegionOffset(0),
@@ -81,29 +82,29 @@ void LinkMap::printAll(ostream &os, Offset globalOffset) {
         os << endl;
     }
 
-    if( tlsRegions.size() > 0 ) {
-        os << "New TLS Region: Offset: 0x" << hex << (globalOffset + tlsRegionOffset) << dec
-           << " Size: 0x" << hex << tlsSize << dec 
-           << " Alignment: 0x" << hex << tlsRegionAlign << dec
+    if( tls.regions.size() > 0 ) {
+        os << "New TLS Region: Offset: 0x" << hex << (globalOffset + tls.offset) << dec
+           << " Size: 0x" << hex << tls.size << dec
+           << " Alignment: 0x" << hex << tls.alignment << dec
            << endl;
-        printRegions(os, tlsRegions, globalOffset);
+        printRegions(os, tls.regions, globalOffset);
 
         os << endl;
 
         // Print each symbol ordered by its offset from the TCB
-        map<Offset, Symbol *> off2Sym;
-        vector<Symbol *>::iterator sym_it;
-        for(sym_it = tlsSymbols.begin(); sym_it != tlsSymbols.end(); ++sym_it) {
-            off2Sym.insert(make_pair((*sym_it)->getOffset(), *sym_it));
+        using val_t = std::pair<Symbol*,Offset>; //decltype(tls.symbols)::value_type;
+        std::vector<val_t> sorted_syms(tls.symbols.begin(), tls.symbols.end());
+        auto cmp = [](val_t const& lhs, val_t const& rhs){
+          // Sort by offset
+          return lhs.second < rhs.second;
+        };
+        std::sort(sorted_syms.begin(), sorted_syms.end(), cmp);
+        for(auto const& s : sorted_syms) {
+          auto const* sym = s.first;
+          auto const offset = s.second;
+          os << "\tSymbol: " << sym->getMangledName()
+             << " Offset: 0x" << hex << offset << '\n';
         }
-
-        map<Offset, Symbol *>::iterator off_it;
-        for(off_it = off2Sym.begin(); off_it != off2Sym.end(); ++off_it) {
-            os << "\tSymbol: " << off_it->second->getMangledName() 
-               << " Offset: 0x" << hex << off_it->first << dec 
-               << endl;
-        }
-
         os << endl;
     }
 
