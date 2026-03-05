@@ -128,7 +128,7 @@ std::vector<rv64i_tests> make_tests64() {
     },
 
     // --- B-type branches ---
-    { // beq t1, zero, 12
+    { // beq t1, zero, 12 (aka, beqz t1, 12)
       {0x63,0x06,0x03,0x00},
       di::opcode_test{riscv64_op_beq, "beq", "beq t1, zero, 0xc"},
       di::register_rw_test{ reg_set{t1, zero, pc}, reg_set{pc} },
@@ -166,7 +166,7 @@ std::vector<rv64i_tests> make_tests64() {
     },
 
     // --- Jalr (I-type) ---
-    { // jalr s11, t6, 0x10
+    { // jalr s11, t6, 0x10 (aka jalr s11, 0x10(t6))
       {0xe7,0x8d,0x0f,0x01},
       di::opcode_test{riscv64_op_jalr, "jalr", "jalr s11, t6, 0x10"},
       di::register_rw_test{ reg_set{t6}, reg_set{s11, pc} },
