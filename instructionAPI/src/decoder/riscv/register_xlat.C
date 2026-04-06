@@ -2,6 +2,8 @@
 #include "registers/abstract_regs.h"
 #include "registers/riscv64_regs.h"
 
+#include <iostream>
+
 namespace Dyninst {
 namespace InstructionAPI {
 namespace riscv {
@@ -106,7 +108,10 @@ namespace riscv {
         case RISCV_REG_F30_D: return riscv64::f30_64;
         case RISCV_REG_F31_F: return riscv64::f31_32;
         case RISCV_REG_F31_D: return riscv64::f31_64;
-        default: return InvalidReg;
+        default: {
+          std::cerr << "Unknown Capstone register '" << static_cast<int>(cap_reg) << "\n";
+          return InvalidReg;
+        }
       }
     }
     return InvalidReg;

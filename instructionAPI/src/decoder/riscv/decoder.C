@@ -158,6 +158,7 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
   for (auto &operand : operands) {
     switch (operand.type) {
     case RISCV_OP_REG:
+    case RISCV_OP_CSR:
       decode_reg(operand, !is_encoded);
       break;
     case RISCV_OP_IMM:
@@ -167,7 +168,6 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
       decode_mem(insn, operand, !is_encoded);
       break;
     case RISCV_OP_FP:
-    case RISCV_OP_CSR:
       decode_printf("Unhandled operand type\n");
       return;
     case RISCV_OP_INVALID:
@@ -181,6 +181,7 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
   for (auto &operand : encoded_operands) {
     switch (operand.type) {
     case RISCV_OP_REG:
+    case RISCV_OP_CSR:
       decode_reg(operand, is_encoded);
       break;
     case RISCV_OP_IMM:
@@ -190,7 +191,6 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
       decode_mem(insn, operand, is_encoded);
       break;
     case RISCV_OP_FP:
-    case RISCV_OP_CSR:
       decode_printf("Unhandled operand type\n");
       return;
     case RISCV_OP_INVALID:

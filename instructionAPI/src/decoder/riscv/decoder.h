@@ -65,6 +65,7 @@ private:
   void decode_reg(cs_riscv_op const &operand, bool is_encoded);
   void decode_imm(cs_riscv_op const &operand, bool is_encoded);
   void decode_mem(const Instruction &insn, cs_riscv_op const &operand, bool is_encoded);
+  void decode_fp(cs_riscv_op const &operand, bool is_encoded);
   void add_branch_insn_successors(const Instruction &,
                                   const std::vector<cs_riscv_op> &);
   void add_pc_operands(const Instruction &);
