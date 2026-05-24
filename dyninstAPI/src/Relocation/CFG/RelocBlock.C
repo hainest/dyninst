@@ -167,7 +167,7 @@ void RelocBlock::getPredecessors(RelocGraph *cfg) {
 // 2) In-edges that aren't from RelocBlocks; if it's from a RelocBlock we assume we'll
 //    get it in out-edge construction. 
 
-void RelocBlock::processEdge(EdgeDirection e, edge_instance *edge, RelocGraph *cfg) {
+void RelocBlock::processEdge(EdgeDirection e, Dyninst::DyninstAPI::patch_edge *edge, RelocGraph *cfg) {
    ParseAPI::EdgeTypeEnum type = edge->type();
    // Maybe we want exception edges too?
    if (edge->isReturn()) return;
