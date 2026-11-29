@@ -45,7 +45,7 @@
 #include "dyninstAPI/src/Relocation/DynObject.h"
 #include "PCProcess.h"
 
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
   namespace DyninstAPI {
@@ -142,7 +142,7 @@ struct edgeStub {
 
 class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
     friend class mapped_module; // for findFunction
-    friend class func_instance;
+    friend class patch_function;
     friend class Dyninst::DyninstAPI::patch_edge;
     friend class DynCFGMaker;
  private:
@@ -218,13 +218,13 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
 
     mapped_module *getDefaultModule();
 
-    func_instance *findFuncByEntry(const Address addr);
-    func_instance *findFuncByEntry(const Dyninst::DyninstAPI::patch_block *blk);
+    patch_function *findFuncByEntry(const Address addr);
+    patch_function *findFuncByEntry(const Dyninst::DyninstAPI::patch_block *blk);
 
     bool getInfHeapList(std::vector<heapDescriptor> &infHeaps);
     void getInferiorHeaps(vector<pair<string, Address> > &infHeaps);
 
-    bool findFuncsByAddr(const Address addr, std::set<func_instance *> &funcs);
+    bool findFuncsByAddr(const Address addr, std::set<patch_function *> &funcs);
     bool findBlocksByAddr(const Address addr, std::set<Dyninst::DyninstAPI::patch_block *> &blocks);
     Dyninst::DyninstAPI::patch_block *findBlockByEntry(const Address addr);
     Dyninst::DyninstAPI::patch_block *findOneBlockByAddr(const Address addr);
@@ -235,7 +235,7 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
 
     // Try to avoid using these if you can, since they'll trigger
     // parsing and allocation.
-    bool getAllFunctions(std::vector<func_instance *> &funcs);
+    bool getAllFunctions(std::vector<patch_function *> &funcs);
     bool getAllVariables(std::vector<int_variable *> &vars);
 
     const std::vector<mapped_module *> &getModules();
@@ -254,7 +254,7 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
     void addProtectedPage(Address pageAddr); // adds to protPages_
     void removeProtectedPage(Address pageAddr);
     void removeEmptyPages();
-    void remove(func_instance *func);
+    void remove(patch_function *func);
     void remove(instPoint *p);
     void splitBlock(Dyninst::DyninstAPI::patch_block *first, Dyninst::DyninstAPI::patch_block *second);
     bool findBlocksByRange(Address startAddr,
@@ -262,7 +262,7 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
                           std::list<Dyninst::DyninstAPI::patch_block*> &pageBlocks);
     void findFuncsByRange(Address startAddr,
                           Address endAddr,
-                          std::set<func_instance*> &pageFuncs);
+                          std::set<patch_function*> &pageFuncs);
     void addEmulInsn(Address insnAddr, Register effective_addr);
     bool isEmulInsn(Address insnAddr);
     Register getEmulInsnReg(Address insnAddr);
@@ -270,7 +270,7 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
     int codeByteUpdates() { return codeByteUpdates_; }
 
     void replacePLTStub(SymtabAPI::Symbol *PLTsym, 
-                        func_instance *func, 
+                        patch_function *func, 
                         Address newAddr);
 private:
     // helper functions
@@ -289,10 +289,10 @@ public:
     // Mangled: multiple modules with static/private functions and
     // we've lost the module name.
 
-    const std::vector<func_instance *> *findFuncVectorByPretty(const std::string &funcname);
-    const std::vector<func_instance *> *findFuncVectorByMangled(const std::string &funcname);
+    const std::vector<patch_function *> *findFuncVectorByPretty(const std::string &funcname);
+    const std::vector<patch_function *> *findFuncVectorByMangled(const std::string &funcname);
 
-    bool findFuncsByAddr(std::vector<func_instance *> &funcs);
+    bool findFuncsByAddr(std::vector<patch_function *> &funcs);
     bool findBlocksByAddr(std::vector<Dyninst::DyninstAPI::patch_block *> &blocks);
 
     const std::vector<int_variable *> *findVarVectorByPretty(const std::string &varname);
@@ -304,7 +304,7 @@ public:
 	void setDirty(){ dirty_=true;}
 	bool isDirty() { return dirty_; }
 
-    func_instance *findFunction(ParseAPI::Function *img_func);
+    patch_function *findFunction(ParseAPI::Function *img_func);
 
     int_variable *findVariable(image_variable *img_var);
 
@@ -313,15 +313,15 @@ public:
     Dyninst::DyninstAPI::patch_edge *findEdge(ParseAPI::Edge *, Dyninst::DyninstAPI::patch_block *src = NULL, Dyninst::DyninstAPI::patch_block *trg = NULL);
 
     // Find the global constructor and destructor functions in stripped, static binaries
-    func_instance *findGlobalFunc(const std::string &handler);
+    patch_function *findGlobalFunc(const std::string &handler);
 
     // We store callee names at the mapped_object level for
     // efficiency
     std::string getCalleeName(Dyninst::DyninstAPI::patch_block *);
     void setCalleeName(Dyninst::DyninstAPI::patch_block *, std::string name);
 
-    void setCallee(const Dyninst::DyninstAPI::patch_block *, func_instance *);
-    func_instance *getCallee(const Dyninst::DyninstAPI::patch_block *) const;
+    void setCallee(const Dyninst::DyninstAPI::patch_block *, patch_function *);
+    patch_function *getCallee(const Dyninst::DyninstAPI::patch_block *) const;
 
     void destroy(PatchAPI::PatchFunction *f);
     void destroy(PatchAPI::PatchBlock *b);
@@ -350,7 +350,7 @@ public:
     void set_short_name();
 
     std::vector<mapped_module *> everyModule;
-    typedef std::unordered_map<std::string, std::vector<func_instance *> *> func_index_t;
+    typedef std::unordered_map<std::string, std::vector<patch_function *> *> func_index_t;
     typedef std::unordered_map<std::string, std::vector<int_variable *> *> var_index_t;
     
     std::unordered_map<const image_variable *, int_variable *> everyUniqueVariable;
@@ -360,7 +360,7 @@ public:
     var_index_t allVarsByPrettyName;
 
     // And those call...
-    void addFunction(func_instance *func);
+    void addFunction(patch_function *func);
     void addVariable(int_variable *var);
 
     // Add a name after-the-fact
@@ -368,7 +368,7 @@ public:
         mangledName = 1,
         prettyName = 2,
         typedName = 4 } nameType_t;
-    void addFunctionName(func_instance *func, const std::string newName, 
+    void addFunctionName(patch_function *func, const std::string newName, 
                          func_index_t &index);
 
     bool dirty_; // marks the shared object as dirty
@@ -399,7 +399,7 @@ public:
     bool memoryImg_;
 
     std::map<Dyninst::DyninstAPI::patch_block *, std::string> calleeNames_;
-    std::map<const Dyninst::DyninstAPI::patch_block *, func_instance *> callees_;
+    std::map<const Dyninst::DyninstAPI::patch_block *, patch_function *> callees_;
 
 };
 

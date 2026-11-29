@@ -42,7 +42,7 @@
 
 #include <vector>
 
-class func_instance;
+class patch_function;
 class image_variable;
 
 /*
@@ -56,7 +56,7 @@ namespace Dyninst { namespace DyninstAPI {
   public:
     virtual ~EmitterPowerPC() = default;
 
-    bool clobberAllFuncCall(registerSpace *rs, func_instance *callee) override;
+    bool clobberAllFuncCall(registerSpace *rs, patch_function *callee) override;
 
     codeBufIndex_t emitA(opCode op, Dyninst::Register src1, long dst, codeGen &gen,
                          Dyninst::DyninstAPI::RegControl rc) override;
@@ -75,11 +75,11 @@ namespace Dyninst { namespace DyninstAPI {
     bool emitBTSaves(baseTramp *, codeGen &) override;
 
     Register emitCall(opCode, codeGen &, const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> &,
-                      func_instance *) override;
+                      patch_function *) override;
 
     bool emitCallRelative(Register, Address, Register, codeGen &) override;
 
-    Register emitCallReplacement(opCode, codeGen &, func_instance *);
+    Register emitCallReplacement(opCode, codeGen &, patch_function *);
 
     void emitCallWithSaves(codeGen &gen, Address dest, bool saveToc, bool saveLR, bool saveR12);
 
@@ -176,12 +176,12 @@ namespace Dyninst { namespace DyninstAPI {
     void emitVstore(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Address dst,
                     codeGen &gen, int size = 4, AddressSpace *proc = NULL) override;
 
-    Address getInterModuleFuncAddr(func_instance *func, codeGen &gen) override;
+    Address getInterModuleFuncAddr(patch_function *func, codeGen &gen) override;
 
     Address getInterModuleVarAddr(const image_variable *var, codeGen &gen) override;
 
   protected:
-    virtual bool emitCallInstruction(codeGen &, func_instance *, bool, Address);
+    virtual bool emitCallInstruction(codeGen &, patch_function *, bool, Address);
 
   private:
     // clobberAllFuncCall can be expensive, so don't re-analyze functions

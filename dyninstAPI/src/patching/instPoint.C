@@ -47,7 +47,7 @@
 using namespace Dyninst::InstructionAPI;
 using namespace Dyninst::ParseAPI;
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/mapped_object.h"
 #include "dyninstAPI/src/emitter.h"
 #if defined(DYNINST_CODEGEN_ARCH_X86_64)
@@ -58,35 +58,35 @@ using namespace Dyninst::ParseAPI;
 using namespace Dyninst;
 using namespace PatchAPI;
 
-instPoint *instPoint::funcEntry(func_instance *f) {
+instPoint *instPoint::funcEntry(patch_function *f) {
   return f->funcEntryPoint(true);
 }
 
-instPoint *instPoint::funcExit(func_instance *f, Dyninst::DyninstAPI::patch_block *b) {
+instPoint *instPoint::funcExit(patch_function *f, Dyninst::DyninstAPI::patch_block *b) {
   return f->funcExitPoint(b, true);
 }
 
-instPoint *instPoint::blockEntry(func_instance *f, Dyninst::DyninstAPI::patch_block *b) {
+instPoint *instPoint::blockEntry(patch_function *f, Dyninst::DyninstAPI::patch_block *b) {
   return f->blockEntryPoint(b, true);
 }
 
-instPoint *instPoint::blockExit(func_instance *f, Dyninst::DyninstAPI::patch_block *b) {
+instPoint *instPoint::blockExit(patch_function *f, Dyninst::DyninstAPI::patch_block *b) {
   return f->blockExitPoint(b, true);
 }
 
-instPoint *instPoint::preCall(func_instance *f, Dyninst::DyninstAPI::patch_block *b) {
+instPoint *instPoint::preCall(patch_function *f, Dyninst::DyninstAPI::patch_block *b) {
   return f->preCallPoint(b, true);
 }
 
-instPoint *instPoint::postCall(func_instance *f, Dyninst::DyninstAPI::patch_block *b) {
+instPoint *instPoint::postCall(patch_function *f, Dyninst::DyninstAPI::patch_block *b) {
   return f->postCallPoint(b, true);
 }
 
-instPoint *instPoint::edge(func_instance *f, Dyninst::DyninstAPI::patch_edge *e) {
+instPoint *instPoint::edge(patch_function *f, Dyninst::DyninstAPI::patch_edge *e) {
   return f->edgePoint(e, true);
 }
 
-instPoint *instPoint::preInsn(func_instance *f,
+instPoint *instPoint::preInsn(patch_function *f,
                               Dyninst::DyninstAPI::patch_block *b,
                               Address a,
                               Instruction insn,
@@ -94,7 +94,7 @@ instPoint *instPoint::preInsn(func_instance *f,
   return f->preInsnPoint(b, a, insn, trusted, true);
 }
 
-instPoint *instPoint::postInsn(func_instance *f,
+instPoint *instPoint::postInsn(patch_function *f,
                                Dyninst::DyninstAPI::patch_block *b,
                                Address a,
                                Instruction insn,
@@ -104,14 +104,14 @@ instPoint *instPoint::postInsn(func_instance *f,
 
 instPoint::instPoint(Type t, 
                      PatchMgrPtr mgr,
-                     func_instance *f) :
+                     patch_function *f) :
    Point(t, mgr, f),
    baseTramp_(NULL) {
 }
 
 instPoint::instPoint(Type          t,
                      PatchMgrPtr   mgr,
-                     func_instance *f,
+                     patch_function *f,
                      Dyninst::DyninstAPI::patch_block *b) :
   Point(t, mgr, f, b),
   baseTramp_(NULL) {
@@ -120,7 +120,7 @@ instPoint::instPoint(Type          t,
 instPoint::instPoint(Type          t,
                      PatchMgrPtr   mgr,
                      Dyninst::DyninstAPI::patch_block *b,
-                     func_instance *f) :
+                     patch_function *f) :
   Point(t, mgr, b, f),
   baseTramp_(NULL) {
 }
@@ -130,7 +130,7 @@ instPoint::instPoint(Type t,
                      Dyninst::DyninstAPI::patch_block *b,
                      Address a,
                      Instruction i,
-                     func_instance *f) :
+                     patch_function *f) :
   Point(t, mgr, b, a, i, f),
   baseTramp_(NULL) {
 }
@@ -138,7 +138,7 @@ instPoint::instPoint(Type t,
 instPoint::instPoint(Type          t,
                      PatchMgrPtr   mgr,
                      Dyninst::DyninstAPI::patch_edge *e,
-                     func_instance *f) :
+                     patch_function *f) :
   Point(t, mgr, e, f),
   baseTramp_(NULL) {
 }
@@ -182,7 +182,7 @@ std::pair<instPoint *, instPoint *> instPoint::getInstpointPair(instPoint *i) {
 
 instPoint *instPoint::fork(instPoint *parent, AddressSpace *child) {
    // Return the equivalent instPoint within the child process
-  func_instance *f = parent->func() ? child->findFunction(parent->func()->ifunc()) : NULL;
+  patch_function *f = parent->func() ? child->findFunction(parent->func()->ifunc()) : NULL;
   Dyninst::DyninstAPI::patch_block *b = parent->block() ? child->findBlock(parent->block()->llb()) : NULL;
   Dyninst::DyninstAPI::patch_edge *e = parent->edge() ? child->findEdge(parent->edge()->edge()) : NULL;
    Instruction i = parent->insn_;
@@ -269,7 +269,7 @@ AddressSpace *instPoint::proc() const {
    assert(0); return NULL;
 }
 
-func_instance *instPoint::func() const {
+patch_function *instPoint::func() const {
   return SCAST_FI(the_func_);
 }
 

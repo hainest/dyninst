@@ -35,7 +35,7 @@
 #include "dyninstAPI/src/debug.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "arch-regs-x86.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/mapped_object.h"
 #include "registerSpace/registerSpace.h"
 #include "emitter.h"

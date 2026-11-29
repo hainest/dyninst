@@ -31,7 +31,7 @@
 #include "addressSpace.h"
 #include "codeRange.h"
 #include "dynproc/dynProcess.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "binaryEdit.h"
 #include "trampolines/baseTramp.h"
 #include "common/src/dyninst_filesystem.h"
@@ -118,10 +118,10 @@ PCProcess *AddressSpace::proc() {
 BinaryEdit *AddressSpace::edit() {
     return dynamic_cast<BinaryEdit *>(this);
 }
-Address AddressSpace::getTOCoffsetInfo(func_instance *func) {
+Address AddressSpace::getTOCoffsetInfo(patch_function *func) {
   // Symtab has this information on a per-Function basis. It's
   // kinda nontrivial to get a Function object out of a 
-  // func_instance; instead we use its entry address which
+  // patch_function; instead we use its entry address which
   // is what all the TOC data structures are written in terms of
   // anyway
 
@@ -204,23 +204,23 @@ void AddressSpace::copyAddressSpace(AddressSpace *parent) {
       Dyninst::DyninstAPI::patch_block *newB = findBlock(SCAST_BI(iter->first)->llb());
       for (std::map<PatchFunction*, PatchFunction*>::iterator iter2 = iter->second.begin();
             iter2 != iter->second.end(); ++iter2) {
-        func_instance *context = (SCAST_FI(iter2->first) == NULL) ? NULL : findFunction(SCAST_FI(iter2->first)->ifunc());
-        func_instance *target = (SCAST_FI(iter2->second) == NULL) ? NULL : findFunction(SCAST_FI(iter2->second)->ifunc());
+        patch_function *context = (SCAST_FI(iter2->first) == NULL) ? NULL : findFunction(SCAST_FI(iter2->first)->ifunc());
+        patch_function *target = (SCAST_FI(iter2->second) == NULL) ? NULL : findFunction(SCAST_FI(iter2->second)->ifunc());
         cmm[newB][context] = target;
        }
     }
 
     PatchAPI::FuncModMap& frm = parent->mgr()->instrumenter()->funcRepMap();
     for (PatchAPI::FuncModMap::iterator iter = frm.begin(); iter != frm.end(); ++iter) {
-      func_instance *from = findFunction(SCAST_FI(iter->first)->ifunc());
-      func_instance *to = findFunction(SCAST_FI(iter->second)->ifunc());
+      patch_function *from = findFunction(SCAST_FI(iter->first)->ifunc());
+      patch_function *to = findFunction(SCAST_FI(iter->second)->ifunc());
       frm[from] = to;
     }
 
     PatchAPI::FuncWrapMap& fwm = parent->mgr()->instrumenter()->funcWrapMap();
     for (PatchAPI::FuncWrapMap::iterator iter = fwm.begin(); iter != fwm.end(); ++iter) {
-      func_instance *from = findFunction(SCAST_FI(iter->first)->ifunc());
-      func_instance *to = findFunction(SCAST_FI(iter->second.first)->ifunc());
+      patch_function *from = findFunction(SCAST_FI(iter->first)->ifunc());
+      patch_function *to = findFunction(SCAST_FI(iter->second.first)->ifunc());
       fwm[from] = std::make_pair(to, iter->second.second);
     }
 }
@@ -653,7 +653,7 @@ bool AddressSpace::inferiorExpandBlock(heapItem *h,
 /////////////////////////////////////////
 
 bool AddressSpace::findFuncsByAll(const std::string &funcname,
-                                  std::vector<func_instance *> &res,
+                                  std::vector<patch_function *> &res,
                                   const std::string &libname) { // = "", btw
     
    unsigned starting_entries = res.size(); // We'll return true if we find something
@@ -661,7 +661,7 @@ bool AddressSpace::findFuncsByAll(const std::string &funcname,
       if (libname == "" ||
           mapped_objects[i]->fileName() == libname.c_str() ||
           mapped_objects[i]->fullName() == libname.c_str()) {
-         const std::vector<func_instance *> *pretty = mapped_objects[i]->findFuncVectorByPretty(funcname);
+         const std::vector<patch_function *> *pretty = mapped_objects[i]->findFuncVectorByPretty(funcname);
          if (pretty) {
             // We stop at first match...
             for (unsigned pm = 0; pm < pretty->size(); pm++) {
@@ -669,7 +669,7 @@ bool AddressSpace::findFuncsByAll(const std::string &funcname,
             }
          }
          else {
-            const std::vector<func_instance *> *mangled = mapped_objects[i]->findFuncVectorByMangled(funcname);
+            const std::vector<patch_function *> *mangled = mapped_objects[i]->findFuncVectorByMangled(funcname);
             if (mangled) {
                for (unsigned mm = 0; mm < mangled->size(); mm++) {
                   res.push_back((*mangled)[mm]);
@@ -684,7 +684,7 @@ bool AddressSpace::findFuncsByAll(const std::string &funcname,
 
 
 bool AddressSpace::findFuncsByPretty(const std::string &funcname,
-                                     std::vector<func_instance *> &res,
+                                     std::vector<patch_function *> &res,
                                      const std::string &libname) { // = "", btw
 
    unsigned starting_entries = res.size(); // We'll return true if we find something
@@ -693,7 +693,7 @@ bool AddressSpace::findFuncsByPretty(const std::string &funcname,
       if (libname == "" ||
           mapped_objects[i]->fileName() == libname.c_str() ||
           mapped_objects[i]->fullName() == libname.c_str()) {
-         const std::vector<func_instance *> *pretty = mapped_objects[i]->findFuncVectorByPretty(funcname);
+         const std::vector<patch_function *> *pretty = mapped_objects[i]->findFuncVectorByPretty(funcname);
          if (pretty) {
             // We stop at first match...
             for (unsigned pm = 0; pm < pretty->size(); pm++) {
@@ -707,7 +707,7 @@ bool AddressSpace::findFuncsByPretty(const std::string &funcname,
 
 
 bool AddressSpace::findFuncsByMangled(const std::string &funcname,
-                                      std::vector<func_instance *> &res,
+                                      std::vector<patch_function *> &res,
                                       const std::string &libname) { // = "", btw
    unsigned starting_entries = res.size(); // We'll return true if we find something
 
@@ -715,7 +715,7 @@ bool AddressSpace::findFuncsByMangled(const std::string &funcname,
       if (libname == "" ||
           mapped_objects[i]->fileName() == libname.c_str() ||
           mapped_objects[i]->fullName() == libname.c_str()) {
-         const std::vector<func_instance *> *mangled = 
+         const std::vector<patch_function *> *mangled = 
             mapped_objects[i]->findFuncVectorByMangled(funcname);
          if (mangled) {
             for (unsigned mm = 0; mm < mangled->size(); mm++) {
@@ -727,13 +727,13 @@ bool AddressSpace::findFuncsByMangled(const std::string &funcname,
    return res.size() != starting_entries;
 }
 
-func_instance *AddressSpace::findOnlyOneFunction(const string &name,
+patch_function *AddressSpace::findOnlyOneFunction(const string &name,
                                                  const string &lib,
                                                  bool /*search_rt_lib*/) 
 {
    assert(mapped_objects.size());
 
-   std::vector<func_instance *> allFuncs;
+   std::vector<patch_function *> allFuncs;
 
    if (!findFuncsByAll(name.c_str(), allFuncs, lib.c_str()))
       return NULL;
@@ -855,7 +855,7 @@ mapped_object *AddressSpace::findObject(const ParseAPI::CodeObject *co) const {
    return obj;
 }
 
-func_instance *AddressSpace::findFunction(parse_func *ifunc) {
+patch_function *AddressSpace::findFunction(parse_func *ifunc) {
    assert(ifunc);
 
    return findObject(ifunc->obj())->findFunction(ifunc);
@@ -938,7 +938,7 @@ mapped_object *AddressSpace::findObject(fileDescriptor desc) const
 // getAllFunctions: returns a vector of all functions defined in the
 // a.out and in the shared objects
 
-void AddressSpace::getAllFunctions(std::vector<func_instance *> &funcs) {
+void AddressSpace::getAllFunctions(std::vector<patch_function *> &funcs) {
    for (unsigned i = 0; i < mapped_objects.size(); i++) {
       mapped_objects[i]->getAllFunctions(funcs);
    }
@@ -1327,7 +1327,7 @@ void trampTrapMappings::allocateTable()
    }
 }
 
-bool AddressSpace::findFuncsByAddr(Address addr, std::set<func_instance*> &funcs, bool includeReloc)
+bool AddressSpace::findFuncsByAddr(Address addr, std::set<patch_function*> &funcs, bool includeReloc)
 {
    if (includeReloc) {
       RelocInfo ri;
@@ -1378,7 +1378,7 @@ bool AddressSpace::findBlocksByAddr(Address addr, std::set<Dyninst::DyninstAPI::
    return false;
 }
 
-func_instance *AddressSpace::findFuncByEntry(const Dyninst::DyninstAPI::patch_block *block) {
+patch_function *AddressSpace::findFuncByEntry(const Dyninst::DyninstAPI::patch_block *block) {
    mapped_object *obj = findObject(block->start());
    if (!obj) return NULL;
    return obj->findFuncByEntry(block);
@@ -1390,15 +1390,15 @@ Dyninst::DyninstAPI::patch_block *AddressSpace::findBlockByEntry(Address a) {
    return obj->findBlockByEntry(a);
 }
 
-func_instance *AddressSpace::findOneFuncByAddr(Address addr) {
-   std::set<func_instance *> funcs;
+patch_function *AddressSpace::findOneFuncByAddr(Address addr) {
+   std::set<patch_function *> funcs;
    if (!findFuncsByAddr(addr, funcs)) return NULL;
    if (funcs.empty()) return NULL;
    if (funcs.size() == 1) return *(funcs.begin());
    // Arbitrarily pick one...
    Address last = 0;
-   func_instance *ret = NULL;
-   for (std::set<func_instance *>::iterator iter = funcs.begin();
+   patch_function *ret = NULL;
+   for (std::set<patch_function *>::iterator iter = funcs.begin();
         iter != funcs.end(); ++iter) {
       if (ret == NULL ||
           ((*iter)->entryBlock()->start() > last)) {
@@ -1409,12 +1409,12 @@ func_instance *AddressSpace::findOneFuncByAddr(Address addr) {
    return ret;
 }
 
-func_instance *AddressSpace::findFuncByEntry(Address addr) {
-   std::set<func_instance *> funcs;
+patch_function *AddressSpace::findFuncByEntry(Address addr) {
+   std::set<patch_function *> funcs;
    if (!findFuncsByAddr(addr, funcs)) return NULL;
    if (funcs.empty()) return NULL;
 
-   for (std::set<func_instance *>::iterator iter = funcs.begin();
+   for (std::set<patch_function *>::iterator iter = funcs.begin();
         iter != funcs.end(); ++iter) {
       if ((*iter)->entryBlock()->start() == addr) {
          return *iter;
@@ -1439,7 +1439,7 @@ bool AddressSpace::needsPIC(int_variable *v)
    return needsPIC(v->mod()->proc());
 }
 
-bool AddressSpace::needsPIC(func_instance *f)
+bool AddressSpace::needsPIC(patch_function *f)
 {
    return needsPIC(f->proc());
 }
@@ -1472,7 +1472,7 @@ bool AddressSpace::sameRegion(Address addr1, Address addr2)
 }
 ////////////////////////////////////////////////////////////////////////////////////////
 
-void AddressSpace::modifyCall(Dyninst::DyninstAPI::patch_block *block, func_instance *newFunc, func_instance *context) {
+void AddressSpace::modifyCall(Dyninst::DyninstAPI::patch_block *block, patch_function *newFunc, patch_function *context) {
    // Just register it for later code generation
    //callModifications_[block][context] = newFunc;
    mgr()->instrumenter()->modifyCall(block, newFunc, context);
@@ -1480,13 +1480,13 @@ void AddressSpace::modifyCall(Dyninst::DyninstAPI::patch_block *block, func_inst
    else addModifiedBlock(block);
 }
 
-void AddressSpace::replaceFunction(func_instance *oldfunc, func_instance *newfunc) {
+void AddressSpace::replaceFunction(patch_function *oldfunc, patch_function *newfunc) {
    mgr()->instrumenter()->replaceFunction(oldfunc, newfunc);
    addModifiedFunction(oldfunc);
 }
 
-bool AddressSpace::wrapFunction(func_instance *original, 
-                                func_instance *wrapper,
+bool AddressSpace::wrapFunction(patch_function *original, 
+                                patch_function *wrapper,
                                 SymtabAPI::Symbol *clone) {
    if (!original) return false;
    if (!wrapper) return false;
@@ -1516,7 +1516,7 @@ bool AddressSpace::wrapFunction(func_instance *original,
    return true;
 }
 
-void AddressSpace::wrapFunctionPostPatch(func_instance *func, Dyninst::SymtabAPI::Symbol *clone) {
+void AddressSpace::wrapFunctionPostPatch(patch_function *func, Dyninst::SymtabAPI::Symbol *clone) {
    if (edit()) {
       func->addSymbolsForCopy();
    }
@@ -1534,13 +1534,13 @@ void AddressSpace::wrapFunctionPostPatch(func_instance *func, Dyninst::SymtabAPI
    }
 }
 
-void AddressSpace::removeCall(Dyninst::DyninstAPI::patch_block *block, func_instance *context) {
+void AddressSpace::removeCall(Dyninst::DyninstAPI::patch_block *block, patch_function *context) {
   mgr()->instrumenter()->removeCall(block, context);
   if (context) addModifiedFunction(context);
   else addModifiedBlock(block);
 }
 
-void AddressSpace::revertCall(Dyninst::DyninstAPI::patch_block *block, func_instance *context) {
+void AddressSpace::revertCall(Dyninst::DyninstAPI::patch_block *block, patch_function *context) {
   /*
    if (callModifications_.find(block) != callModifications_.end()) {
       callModifications_[block].erase(context);
@@ -1551,26 +1551,26 @@ void AddressSpace::revertCall(Dyninst::DyninstAPI::patch_block *block, func_inst
   else addModifiedBlock(block);
 }
 
-void AddressSpace::revertReplacedFunction(func_instance *oldfunc) {
+void AddressSpace::revertReplacedFunction(patch_function *oldfunc) {
   //functionReplacements_.erase(oldfunc);
   mgr()->instrumenter()->revertReplacedFunction(oldfunc);
   addModifiedFunction(oldfunc);
 }
 
-void AddressSpace::revertWrapFunction(func_instance *wrappedfunc) {
+void AddressSpace::revertWrapFunction(patch_function *wrappedfunc) {
    // Undo the instrumentation component
    mgr()->instrumenter()->revertWrappedFunction(wrappedfunc);
    addModifiedFunction(wrappedfunc);
    wrappedFunctionWorklist_.erase(wrappedfunc);
 }
 
-const func_instance *AddressSpace::isFunctionReplacement(func_instance *func) const
+const patch_function *AddressSpace::isFunctionReplacement(patch_function *func) const
 {
     PatchAPI::FuncModMap repFuncs = mgr_->instrumenter()->funcRepMap();
     PatchAPI::FuncModMap::const_iterator frit = repFuncs.begin();
     for (; frit != repFuncs.end(); frit++) {
         if (func == frit->second) {
-            return static_cast<const func_instance*>(frit->first);
+            return static_cast<const patch_function*>(frit->first);
         }
     }
     return NULL;
@@ -1602,7 +1602,7 @@ bool AddressSpace::relocate() {
         FuncSet overlappingFuncs;
         for (FuncSet::iterator iter2 = modFuncs.begin(); iter2 != modFuncs.end(); ++iter2) {
            // Check whether any blocks in the function are are members of any other functions
-            func_instance* curFunc = *iter2;
+            patch_function* curFunc = *iter2;
             for (auto iter3 = curFunc->blocks().begin(); iter3 != curFunc->blocks().end(); ++iter3) {
                 Dyninst::DyninstAPI::patch_block* curBlock = SCAST_BI(*iter3);
                 curBlock->getFuncs(std::inserter(overlappingFuncs,overlappingFuncs.begin()));
@@ -1619,7 +1619,7 @@ bool AddressSpace::relocate() {
          // Need special hanlding for them
          FuncSet actualModFuncs;
          for (auto fit = modFuncs.begin(); fit != modFuncs.end(); ++fit) {
-             func_instance* funct = *fit;
+             patch_function* funct = *fit;
              if (funct->getPowerPreambleFunc() != NULL) {
                  relocation_cerr << "Ignore function " << funct->name() << " at " << hex << funct->entryBlock()->GetBlockStartingAddress() << " as it has the power preabmle" << endl;
                  continue;
@@ -1646,7 +1646,7 @@ bool AddressSpace::relocate() {
 
   modifiedFunctions_.clear();
 
-  for (std::map<func_instance *, Dyninst::SymtabAPI::Symbol *>::iterator foo = wrappedFunctionWorklist_.begin();
+  for (std::map<patch_function *, Dyninst::SymtabAPI::Symbol *>::iterator foo = wrappedFunctionWorklist_.begin();
        foo != wrappedFunctionWorklist_.end(); ++foo) {
       wrapFunctionPostPatch(foo->first, foo->second);
   }
@@ -1733,7 +1733,7 @@ bool AddressSpace::relocateInt(FuncSet::const_iterator begin, FuncSet::const_ite
 
           Address orig = 0;
           Dyninst::DyninstAPI::patch_block *block = NULL;
-          func_instance *func = NULL;
+          patch_function *func = NULL;
           unsigned offset = 0;
 
           // Fill in the above
@@ -1930,7 +1930,7 @@ bool AddressSpace::patchCode(CodeMover::Ptr cm,
 
 void AddressSpace::getRelocAddrs(Address orig, 
                                  Dyninst::DyninstAPI::patch_block *block,
-                                 func_instance *func,
+                                 patch_function *func,
                                  std::list<Address> &relocs,
                                  bool getInstrumentationAddrs) const {
   springboard_cerr << "getRelocAddrs for orig addr " << hex << orig << " /w/ block start " << block->start() << dec << endl;
@@ -1956,7 +1956,7 @@ void AddressSpace::getRelocAddrs(Address orig,
 
 bool AddressSpace::getAddrInfo(Address relocAddr,
                                Address &origAddr,
-                               vector<func_instance *> &origFuncs,
+                               vector<patch_function *> &origFuncs,
                                baseTramp *&baseT) 
 {
    CodeTracker::RelocInfo ri;
@@ -1973,7 +1973,7 @@ bool AddressSpace::getAddrInfo(Address relocAddr,
       return true;
    }      
    
-   std::set<func_instance *> tmpFuncs;
+   std::set<patch_function *> tmpFuncs;
    if (findFuncsByAddr(relocAddr, tmpFuncs)) {
       origAddr = relocAddr;
       origFuncs.insert(origFuncs.end(), tmpFuncs.begin(), tmpFuncs.end());
@@ -2015,7 +2015,7 @@ bool AddressSpace::inEmulatedCode(Address addr) {
   return false;
 }
 
-void AddressSpace::addModifiedFunction(func_instance *func) {
+void AddressSpace::addModifiedFunction(patch_function *func) {
   assert(func->obj());
 
   modifiedFunctions_[func->obj()].insert(func);
@@ -2024,16 +2024,16 @@ void AddressSpace::addModifiedFunction(func_instance *func) {
 void AddressSpace::addModifiedBlock(Dyninst::DyninstAPI::patch_block *block) {
    // TODO someday this will decouple from functions. Until
    // then...
-   std::list<func_instance *> tmp;
+   std::list<patch_function *> tmp;
    block->getFuncs(std::back_inserter(tmp));
-   for (std::list<func_instance *>::iterator iter = tmp.begin();
+   for (std::list<patch_function *>::iterator iter = tmp.begin();
         iter != tmp.end(); ++iter) {
       addModifiedFunction(*iter);
    }
 }
 
 
-void AddressSpace::addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *callFunc,
+void AddressSpace::addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, patch_function *callFunc,
                                    Address padStart, unsigned size) {
   // We want to register these in terms of a Dyninst::DyninstAPI::patch_block that the pad ends, but
   // the CFG can change out from under us; therefore, for lookup we use an instPoint
@@ -2049,7 +2049,7 @@ void AddressSpace::addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, 
               callBlock->start(), callBlock->end(), padStart);
 
    forwardDefensiveMap_[callBlock->last()][callFunc].insert(std::make_pair(padStart, size));
-   std::pair<func_instance*,Address> padContext;
+   std::pair<patch_function*,Address> padContext;
    padContext.first = callFunc;
    padContext.second = callBlock->last();
    reverseDefensiveMap_.insert(padStart, padStart+size, padContext);
@@ -2081,12 +2081,12 @@ void updateSrcListAndVisited(ParseAPI::Edge* e,
 // create stub edge set which is: all edges such that: 
 //     e->trg() in owBlocks and e->src() not in delBlocks, 
 //     in which case, choose stub from among e->src()->sources()
-std::map<func_instance*,vector<edgeStub> > 
+std::map<patch_function*,vector<edgeStub> > 
 AddressSpace::getStubs(const std::list<Dyninst::DyninstAPI::patch_block *> &owBlocks,
                        const std::set<Dyninst::DyninstAPI::patch_block*> &delBlocks,
-                       const std::list<func_instance*> &deadFuncs)
+                       const std::list<patch_function*> &deadFuncs)
 {
-    std::map<func_instance*,vector<edgeStub> > stubs;
+    std::map<patch_function*,vector<edgeStub> > stubs;
     std::set<ParseAPI::Edge*> stubEdges;
     std::set<ParseAPI::Edge*> visited;
 
@@ -2096,9 +2096,9 @@ AddressSpace::getStubs(const std::list<Dyninst::DyninstAPI::patch_block *> &owBl
     {
         // if the overwritten block is in a dead func, we won't find a stub
         bool inDeadFunc = false;
-        set<func_instance*> bFuncs;
+        set<patch_function*> bFuncs;
         (*bit)->getFuncs(std::inserter(bFuncs,bFuncs.end()));
-        for (list<func_instance*>::const_iterator dfit = deadFuncs.begin();
+        for (list<patch_function*>::const_iterator dfit = deadFuncs.begin();
              dfit != deadFuncs.end(); dfit++) 
         {
            if (bFuncs.end() != bFuncs.find(*dfit)) {
@@ -2119,7 +2119,7 @@ AddressSpace::getStubs(const std::list<Dyninst::DyninstAPI::patch_block *> &owBl
         const Block::edgelist & sourceEdges = curImgBlock->sources();
 
         // search for stubs in all functions containing the overwritten block
-        for (set<func_instance*>::iterator fit = bFuncs.begin();
+        for (set<patch_function*>::iterator fit = bFuncs.begin();
              !foundStub && fit != bFuncs.end();
              fit++)
         {

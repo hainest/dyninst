@@ -34,7 +34,7 @@
 #include "registerSpace/registerSpace.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "dyninstAPI/src/inst-power.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "codegen/emitters/PowerPC/generators.h"
 #include <execinfo.h>
 #include <stdio.h>
@@ -293,7 +293,7 @@ bool insnCodeGen::generateBranchCTR(codeGen &gen,
 
 #include "addressSpace.h"
 #include "patching/instPoint.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 instPoint * GetInstPointPower(codeGen & gen, Dyninst::Address from) {
     // If this point is straight availible from the generator, return it
     instPoint *point = gen.point();
@@ -306,7 +306,7 @@ instPoint * GetInstPointPower(codeGen & gen, Dyninst::Address from) {
     AddressSpace * curAddressSpace = gen.addrSpace();
 
     // Find the func instance
-    std::set<func_instance *> funcList;
+    std::set<patch_function *> funcList;
     curAddressSpace->findFuncsByAddr(from, funcList);
 
     for (auto i :  funcList)

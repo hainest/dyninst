@@ -41,9 +41,9 @@ namespace Dyninst { namespace DyninstAPI {
 
   class EmitterAarch64Stat : public EmitterAarch64 {
   public:
-    bool emitPLTCall(func_instance *dest, codeGen &gen) override;
+    bool emitPLTCall(patch_function *dest, codeGen &gen) override;
 
-    bool emitPLTJump(func_instance *dest, codeGen &gen) override;
+    bool emitPLTJump(patch_function *dest, codeGen &gen) override;
   };
 
 }}

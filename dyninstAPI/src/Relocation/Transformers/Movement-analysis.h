@@ -100,7 +100,7 @@ class PCSensitiveTransformer : public Transformer {
      Sens_(0), extSens_(0), intSens_(0), thunk_(0), overApprox_(0), adhoc(as) {}
   virtual ~PCSensitiveTransformer() {}
 
-  static void invalidateCache(func_instance *);
+  static void invalidateCache(patch_function *);
   static void invalidateCache(const Dyninst::DyninstAPI::patch_block *);
 
  private:
@@ -108,7 +108,7 @@ class PCSensitiveTransformer : public Transformer {
 
   bool isPCSensitive(InstructionAPI::Instruction insn,
 					 Address addr,
-					 const func_instance *func,
+					 const patch_function *func,
 					 const Dyninst::DyninstAPI::patch_block *block,
 					 AssignList &sensitiveAssignment);
   Graph::Ptr forwardSlice(Assignment::Ptr ptr,

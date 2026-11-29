@@ -48,7 +48,7 @@
 #include "Relocation/DynPointMaker.h"
 #include "Relocation/DynCommon.h"
 
-class func_instance;
+class patch_function;
 class baseTramp;
 
 class instPoint;
@@ -69,33 +69,33 @@ using Dyninst::PatchAPI::PatchMgrPtr;
 #include "InstructionDecoder.h"
 
 class instPoint : public Dyninst::PatchAPI::Point {
-  friend class func_instance;
+  friend class patch_function;
   friend class patch_block;
   friend class Dyninst::DyninstAPI::patch_edge;
   friend class DynPointMaker;
   public:
 
     // The compleat list of instPoint creation methods
-    static instPoint *funcEntry(func_instance *);
-    static instPoint *funcExit(func_instance *, Dyninst::DyninstAPI::patch_block *exitPoint);
+    static instPoint *funcEntry(patch_function *);
+    static instPoint *funcExit(patch_function *, Dyninst::DyninstAPI::patch_block *exitPoint);
     // Now with added context!
     // We can restrict instrumentation to a particular instance of a block, edge,
     // or instruction by additionally specifying a function for context.
-    static instPoint *blockEntry(func_instance *, Dyninst::DyninstAPI::patch_block *);
-    static instPoint *blockExit(func_instance *, Dyninst::DyninstAPI::patch_block *);
-    static instPoint *edge(func_instance *, Dyninst::DyninstAPI::patch_edge *);
-    static instPoint *preInsn(func_instance *,
+    static instPoint *blockEntry(patch_function *, Dyninst::DyninstAPI::patch_block *);
+    static instPoint *blockExit(patch_function *, Dyninst::DyninstAPI::patch_block *);
+    static instPoint *edge(patch_function *, Dyninst::DyninstAPI::patch_edge *);
+    static instPoint *preInsn(patch_function *,
                               Dyninst::DyninstAPI::patch_block *,
                               Dyninst::Address,
                               InstructionAPI::Instruction = InstructionAPI::Instruction(),
                               bool trusted = false);
-    static instPoint *postInsn(func_instance *,
+    static instPoint *postInsn(patch_function *,
                                Dyninst::DyninstAPI::patch_block *, Dyninst::Address,
                                InstructionAPI::Instruction = InstructionAPI::Instruction(),
                                bool trusted = false);
-    static instPoint *preCall(func_instance *,
+    static instPoint *preCall(patch_function *,
                               Dyninst::DyninstAPI::patch_block *);
-    static instPoint *postCall(func_instance *,
+    static instPoint *postCall(patch_function *,
                                Dyninst::DyninstAPI::patch_block *);
 
     static std::pair<instPoint *, instPoint *> getInstpointPair(instPoint *);
@@ -103,20 +103,20 @@ class instPoint : public Dyninst::PatchAPI::Point {
     ~instPoint();
 
   private:
-    instPoint(Type, PatchMgrPtr, func_instance *);
+    instPoint(Type, PatchMgrPtr, patch_function *);
     // Call/exit site
-    instPoint(Type, PatchMgrPtr, func_instance *, Dyninst::DyninstAPI::patch_block *);
+    instPoint(Type, PatchMgrPtr, patch_function *, Dyninst::DyninstAPI::patch_block *);
     // (possibly func context) block
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, func_instance *);
+    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, patch_function *);
     // Insn
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, Dyninst::Address, InstructionAPI::Instruction, func_instance *);
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_edge *, func_instance *);
+    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, Dyninst::Address, InstructionAPI::Instruction, patch_function *);
+    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_edge *, patch_function *);
 
   public:
     baseTramp *tramp();
 
     AddressSpace *proc() const;
-    func_instance *func() const;
+    patch_function *func() const;
     Dyninst::DyninstAPI::patch_block *block() const;
     Dyninst::DyninstAPI::patch_edge *edge() const;
 

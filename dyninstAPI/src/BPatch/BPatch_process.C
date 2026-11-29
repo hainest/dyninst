@@ -33,7 +33,7 @@
 #include <string>
 
 #include "patching/instPoint.h"
-#include "patching/function.h" // func_instance
+#include "patching/patch_function.h" // patch_function
 #include "codeRange.h"
 #include "dynproc/dynProcess.h"
 #include "dynproc/dynThread.h"
@@ -1132,7 +1132,7 @@ void BPatch_process::triggerThreadCreate(PCThread *thread) {
  *    callback is triggered for every stopThread snippet instance.
  */
 bool BPatch_process::triggerStopThread(instPoint *intPoint,
-         func_instance *intFunc, int cb_ID, void *retVal)
+         patch_function *intFunc, int cb_ID, void *retVal)
 {
     // find the BPatch_point corresponding to the instrumentation point
     BPatch_function *bpFunc = findOrCreateBPFunc(intFunc, NULL);
@@ -1169,7 +1169,7 @@ bool BPatch_process::triggerStopThread(instPoint *intPoint,
  *
  */
 bool BPatch_process::triggerSignalHandlerCB(instPoint *intPoint,
-        func_instance *intFunc, long signum, BPatch_Vector<Address> *handlers)
+        patch_function *intFunc, long signum, BPatch_Vector<Address> *handlers)
 {
     // find the BPatch_point corresponding to the exception-raising instruction
     BPatch_function *bpFunc = findOrCreateBPFunc(intFunc, NULL);
@@ -1396,7 +1396,7 @@ unsigned char * BPatch_process::makeShadowPage(Dyninst::Address pageAddr)
 }
 
 // is the first instruction: [00 00] add byte ptr ds:[eax],al ? 
-static bool hasWeirdEntryBytes(func_instance *func)
+static bool hasWeirdEntryBytes(patch_function *func)
 {
     using namespace SymtabAPI;
     Symtab *sym = func->obj()->parse_img()->getObject();
@@ -1439,13 +1439,13 @@ void BPatch_process::overwriteAnalysisUpdate
     /*2. remove dead code from the analysis */
 
     std::set<Dyninst::DyninstAPI::patch_block*> delBlocks;
-    std::map<func_instance*,set<Dyninst::DyninstAPI::patch_block*> > elimMap;
-    std::list<func_instance*> deadFuncs; 
-    std::map<func_instance*,Dyninst::DyninstAPI::patch_block*> newFuncEntries;
+    std::map<patch_function*,set<Dyninst::DyninstAPI::patch_block*> > elimMap;
+    std::list<patch_function*> deadFuncs; 
+    std::map<patch_function*,Dyninst::DyninstAPI::patch_block*> newFuncEntries;
 
     // remove instrumentation from affected funcs
     beginInsertionSet();
-    for(std::map<func_instance*,set<Dyninst::DyninstAPI::patch_block*> >::iterator fIter = elimMap.begin();
+    for(std::map<patch_function*,set<Dyninst::DyninstAPI::patch_block*> >::iterator fIter = elimMap.begin();
         fIter != elimMap.end();
         fIter++)
     {
@@ -1455,7 +1455,7 @@ void BPatch_process::overwriteAnalysisUpdate
     }
 
     //remove instrumentation from dead functions
-    for(std::list<func_instance*>::iterator fit = deadFuncs.begin();
+    for(std::list<patch_function*>::iterator fit = deadFuncs.begin();
         fit != deadFuncs.end();
         fit++)
     {
@@ -1471,12 +1471,12 @@ void BPatch_process::overwriteAnalysisUpdate
     // create stub edge set which is: all edges such that:
     //     e->trg() in owBBIs and
     //     while e->src() in delBlocks choose stub from among e->src()->sources()
-    std::map<func_instance*,vector<edgeStub> > stubs =
+    std::map<patch_function*,vector<edgeStub> > stubs =
        llproc->getStubs(owBBIs,delBlocks,deadFuncs);
 
     // get stubs for dead funcs
     map<Address,vector<Dyninst::DyninstAPI::patch_block*> > deadFuncCallers;
-    for(std::list<func_instance*>::iterator fit = deadFuncs.begin();
+    for(std::list<patch_function*>::iterator fit = deadFuncs.begin();
         fit != deadFuncs.end();
         fit++)
     {
@@ -1490,7 +1490,7 @@ void BPatch_process::overwriteAnalysisUpdate
           vector<Dyninst::DyninstAPI::patch_block*>::iterator sit = deadFuncCallers[funcAddr].begin();
           for ( ; sit != deadFuncCallers[funcAddr].end(); sit++) {
              (*sit)->llb()->setUnresolvedCF(true);
-             vector<func_instance*> cfuncs;
+             vector<patch_function*> cfuncs;
              (*sit)->getFuncs(std::back_inserter(cfuncs));
              for (unsigned i=0; i < cfuncs.size(); i++) {
                 cfuncs[i]->ifunc()->setPrevBlocksUnresolvedCF(0); // force rebuild of unresolved list
@@ -1505,7 +1505,7 @@ void BPatch_process::overwriteAnalysisUpdate
     // set new entry points for functions with NewF blocks, the active blocks
     // in newFuncEntries serve as suggested entry points, but will not be 
     // chosen if there are other blocks in the function with no incoming edges
-    for (map<func_instance*,Dyninst::DyninstAPI::patch_block*>::iterator nit = newFuncEntries.begin();
+    for (map<patch_function*,Dyninst::DyninstAPI::patch_block*>::iterator nit = newFuncEntries.begin();
          nit != newFuncEntries.end();
          nit++)
     {
@@ -1529,7 +1529,7 @@ void BPatch_process::overwriteAnalysisUpdate
     // delete completely dead functions // 
 
     // save deadFunc block addresses in deadBlocks
-    for(std::list<func_instance*>::iterator fit = deadFuncs.begin();
+    for(std::list<patch_function*>::iterator fit = deadFuncs.begin();
         fit != deadFuncs.end();
         fit++)
     {
@@ -1544,7 +1544,7 @@ void BPatch_process::overwriteAnalysisUpdate
     // now actually delete the dead functions and redirect call edges to sink 
     // block (if there already is an edge to the sink block, redirect 
     // doesn't duplicate the edge)
-    for(std::list<func_instance*>::iterator fit = deadFuncs.begin();
+    for(std::list<patch_function*>::iterator fit = deadFuncs.begin();
         fit != deadFuncs.end();
         fit++)
     {
@@ -1609,7 +1609,7 @@ void BPatch_process::overwriteAnalysisUpdate
     }
 
     //3. parse new code, one overwritten function at a time
-    for(std::map<func_instance*,set<Dyninst::DyninstAPI::patch_block*> >::iterator
+    for(std::map<patch_function*,set<Dyninst::DyninstAPI::patch_block*> >::iterator
         fit = elimMap.begin();
         fit != elimMap.end();
         fit++)
@@ -1631,7 +1631,7 @@ void BPatch_process::overwriteAnalysisUpdate
     }
 
     // do a consistency check
-    for(std::map<func_instance*,set<Dyninst::DyninstAPI::patch_block*> >::iterator
+    for(std::map<patch_function*,set<Dyninst::DyninstAPI::patch_block*> >::iterator
         fit = elimMap.begin();
         fit != elimMap.end();
         fit++) 

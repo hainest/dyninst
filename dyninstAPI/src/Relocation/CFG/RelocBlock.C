@@ -68,7 +68,7 @@ using namespace InstructionAPI;
 
 int RelocBlock::RelocBlockID = 0;
 
-RelocBlock *RelocBlock::createReloc(Dyninst::DyninstAPI::patch_block *block, func_instance *func) {
+RelocBlock *RelocBlock::createReloc(Dyninst::DyninstAPI::patch_block *block, patch_function *func) {
   if (!block) return NULL;
 
   relocation_cerr << "Creating new RelocBlock" << endl;
@@ -104,7 +104,7 @@ RelocBlock *RelocBlock::createReloc(Dyninst::DyninstAPI::patch_block *block, fun
   return newRelocBlock;
 }
   
-RelocBlock *RelocBlock::createInst(instPoint *p, Address a, Dyninst::DyninstAPI::patch_block *block, func_instance *f) {
+RelocBlock *RelocBlock::createInst(instPoint *p, Address a, Dyninst::DyninstAPI::patch_block *block, patch_function *f) {
   if (!p) return NULL;
   if (p->empty()) return NULL;
 
@@ -115,7 +115,7 @@ RelocBlock *RelocBlock::createInst(instPoint *p, Address a, Dyninst::DyninstAPI:
   return newRelocBlock;
 }
 
-RelocBlock *RelocBlock::createStub(Dyninst::DyninstAPI::patch_block *block, func_instance *f) {
+RelocBlock *RelocBlock::createStub(Dyninst::DyninstAPI::patch_block *block, patch_function *f) {
    RelocBlock *newRelocBlock = new RelocBlock(block->start(), block, f);
    newRelocBlock->createCFWidget();
    newRelocBlock->type_ = Stub; 
@@ -214,7 +214,7 @@ void RelocBlock::processEdge(EdgeDirection e, Dyninst::DyninstAPI::patch_edge *e
    else {
       Dyninst::DyninstAPI::patch_block *block = (e == OutEdge) ? edge->trg() : edge->src();
 
-      func_instance *f = NULL;
+      patch_function *f = NULL;
       // Let's determine the function. If this is an interprocedural edge,
       // then block must be an entry block and we use its function. Otherwise
       // we use ours.

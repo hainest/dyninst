@@ -35,7 +35,7 @@
 
 #define BPATCH_FILE
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "debug.h"
 #include "addressSpace.h"
 #include "dynproc/dynProcess.h"
@@ -343,7 +343,7 @@ bool BPatch_module::getProcedures(BPatch_Vector<BPatch_function*> &funcs,
        func_map.size() != mod->getFuncVectorSize() || 
        mod->obj()->isExploratoryModeOn())
    {
-      const std::vector<func_instance*> &funcs_ = mod->getAllFunctions();
+      const std::vector<patch_function*> &funcs_ = mod->getAllFunctions();
       for (unsigned i=0; i<funcs_.size(); i++) {
          if (!func_map.count(funcs_[i])) {
             addSpace->findOrCreateBPFunc(funcs_[i], this); // adds func to func_map
@@ -354,7 +354,7 @@ bool BPatch_module::getProcedures(BPatch_Vector<BPatch_function*> &funcs,
 
    BPatch_funcMap::iterator i = func_map.begin();
    for (; i != func_map.end(); i++) {
-      func_instance *fi = static_cast<func_instance *>(i->first);
+      patch_function *fi = static_cast<patch_function *>(i->first);
       if (incUninstrumentable || fi->isInstrumentable()) {
          funcs.push_back((*i).second);
       }
@@ -368,7 +368,7 @@ bool BPatch_module::getProcedures(BPatch_Vector<BPatch_function*> &funcs,
  * Returns a vector of BPatch_function* with the same name that is provided or
  * NULL if no function with that name is in the module.  This function
  * searches the BPatch_function vector of the module followed by
- * the func_instance of the module.  If a func_instance is found
+ * the patch_function of the module.  If a patch_function is found
  * a BPatch_function is created and added to the BPatch_function vector of
  * the module.
  * name The name of function to look up.
@@ -396,7 +396,7 @@ BPatch_module::findFunction(const char *name,
    // Do we want regex?
    if (dont_use_regex 
          ||  (NULL == strpbrk(name, REGEX_CHARSET))) {
-      std::vector<func_instance *> int_funcs;
+      std::vector<patch_function *> int_funcs;
       if (mod->findFuncVectorByPretty(name, int_funcs)) {
          for (unsigned piter = 0; piter < int_funcs.size(); piter++) {
             if (incUninstrumentable || int_funcs[piter]->isInstrumentable()) 
@@ -450,10 +450,10 @@ BPatch_module::findFunction(const char *name,
       // point, so it might as well be top-level. This is also an
       // excellent candidate for a "value-added" library.
 
-      const std::vector<func_instance *> &int_funcs = mod->getAllFunctions();
+      const std::vector<patch_function *> &int_funcs = mod->getAllFunctions();
 
       for (unsigned ai = 0; ai < int_funcs.size(); ai++) {
-         func_instance *func = int_funcs[ai];
+         patch_function *func = int_funcs[ai];
          // If it matches, push onto the vector
          // Check all pretty names (and then all mangled names if there is no match)
          bool found_match = false;
@@ -528,12 +528,12 @@ BPatch_module::findFunctionByAddress(void *addr, BPatch_Vector<BPatch_function *
    }
 
    BPatch_function *bpfunc = NULL;
-   std::set<func_instance *> ifuncs;
+   std::set<patch_function *> ifuncs;
    mod->findFuncsByAddr((Address) addr, ifuncs);
 
-   for (std::set<func_instance *>::iterator iter = ifuncs.begin(); 
+   for (std::set<patch_function *>::iterator iter = ifuncs.begin(); 
        iter != ifuncs.end(); ++iter) {
-        func_instance *pdfunc = *iter; 
+        patch_function *pdfunc = *iter; 
         if (incUninstrumentable || pdfunc->isInstrumentable()) {
            bpfunc = addSpace->findOrCreateBPFunc(pdfunc, this);
           if (bpfunc) {
@@ -558,7 +558,7 @@ BPatch_function * BPatch_module::findFunctionByMangled(const char *mangled_name,
 
    BPatch_function *bpfunc = NULL;
 
-   std::vector<func_instance *> int_funcs;
+   std::vector<patch_function *> int_funcs;
    std::string mangled_str(mangled_name);
 
    if (!mod->findFuncVectorByMangled(mangled_str,
@@ -570,7 +570,7 @@ BPatch_function * BPatch_module::findFunctionByMangled(const char *mangled_name,
             FILE__, __LINE__, mangled_name);
    }
 
-   func_instance *pdfunc = int_funcs[0];
+   patch_function *pdfunc = int_funcs[0];
 
    if (incUninstrumentable || pdfunc->isInstrumentable()) {
       bpfunc = addSpace->findOrCreateBPFunc(pdfunc, this);
@@ -587,7 +587,7 @@ bool BPatch_module::dumpMangled(char * prefix)
 
 bool BPatch_module::remove(BPatch_function *bpfunc)
 {
-    func_instance *func = bpfunc->lowlevel_func();
+    patch_function *func = bpfunc->lowlevel_func();
 
     bool foundIt = false;
     BPatch_funcMap::iterator fmap_iter = func_map.find(func);
@@ -923,7 +923,7 @@ bool BPatch_module::findPoints(Dyninst::Address addr,
    Dyninst::DyninstAPI::patch_block *blk = obj->findOneBlockByAddr(addr);
    if (!blk) return false;
 
-   std::vector<func_instance *> funcs;
+   std::vector<patch_function *> funcs;
    blk->getFuncs(std::back_inserter(funcs));
    for (unsigned i = 0; i < funcs.size(); ++i) {
       // Check module ownership

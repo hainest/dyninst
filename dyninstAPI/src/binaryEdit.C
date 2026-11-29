@@ -37,7 +37,7 @@
 #include "debug.h"
 #include "os.h"
 #include "patching/instPoint.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "Object.h"
 #include "ASTs/ast.h"
 #include "addressSpace.h"
@@ -752,7 +752,7 @@ void BinaryEdit::buildDyninstSymbols(std::vector<Symbol *> &newSyms,
    for (CodeTrackers::iterator i = relocatedCode_.begin();
         i != relocatedCode_.end(); ++i) {
       Relocation::CodeTracker *CT = *i;
-      func_instance *currFunc = NULL;
+      patch_function *currFunc = NULL;
       Address start = 0;
       unsigned size = 0;
       
@@ -760,7 +760,7 @@ void BinaryEdit::buildDyninstSymbols(std::vector<Symbol *> &newSyms,
            iter != CT->trackers().end(); ++iter) {
          const Relocation::TrackerElement *tracker = *iter;
          
-         func_instance *tfunc = tracker->func();
+         patch_function *tfunc = tracker->func();
          
          if (currFunc != tfunc) {
             // Starting a new function
@@ -827,11 +827,11 @@ vector<BinaryEdit *> &BinaryEdit::rtLibrary()
    return rtlib;
 }
 
-func_instance *BinaryEdit::findOnlyOneFunction(const std::string &name,
+patch_function *BinaryEdit::findOnlyOneFunction(const std::string &name,
                                               const std::string &libname,
                                               bool search_rt_lib)
 {
-   func_instance *f = AddressSpace::findOnlyOneFunction(name, libname, search_rt_lib);
+   patch_function *f = AddressSpace::findOnlyOneFunction(name, libname, search_rt_lib);
    if (!f && search_rt_lib) {
       std::vector<BinaryEdit *>::iterator rtlib_it;
       for(rtlib_it = rtlib.begin(); rtlib_it != rtlib.end(); ++rtlib_it) {
@@ -880,7 +880,7 @@ bool BinaryEdit::replaceTrapHandler() {
     vector<string> sigaction_names;
     OS::get_sigaction_names(sigaction_names);
 
-    std::vector<func_instance *> allFuncs;
+    std::vector<patch_function *> allFuncs;
     getAllFunctions(allFuncs);
     
     bool replaced = false;
@@ -889,12 +889,12 @@ bool BinaryEdit::replaceTrapHandler() {
         // find replacement function
         std::stringstream repname;
         repname << "dyn_" << sigaction_names[nidx];
-        func_instance *repfunc = findOnlyOneFunction(repname.str().c_str());
+        patch_function *repfunc = findOnlyOneFunction(repname.str().c_str());
         assert(repfunc);
     
         // replace all callsites to current sigaction function
         for (unsigned i = 0; i < allFuncs.size(); i++) {
-            func_instance *func = allFuncs[i];        
+            patch_function *func = allFuncs[i];        
             assert(func);
 
             for (PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
@@ -980,7 +980,7 @@ namespace {
   char const *SYMTAB_IREL_END("__SYMTABAPI_IREL_END__");
 }
 
-static void add_handler(instPoint *pt, func_instance *add_me) {
+static void add_handler(instPoint *pt, patch_function *add_me) {
   using codeGenASTPtr = Dyninst::DyninstAPI::codeGenASTPtr;
   using functionCallAST = Dyninst::DyninstAPI::functionCallAST;
   std::vector<codeGenASTPtr> args;
@@ -990,7 +990,7 @@ static void add_handler(instPoint *pt, func_instance *add_me) {
   instrumentation->disableRecursiveGuard();
 }
 
-static bool update_irel(func_instance *, BinaryEdit *);
+static bool update_irel(patch_function *, BinaryEdit *);
 
 bool BinaryEdit::doStaticBinarySpecialCases() {
 
@@ -1028,7 +1028,7 @@ bool BinaryEdit::doStaticBinarySpecialCases() {
    * __libc_start_main, so now the only place where we are guaranteed that the
    * global constructors have all been called is at the beginning of 'main'.
    */
-  func_instance *dyninstCtorHandler = findOnlyOneFunction(DYNINST_CTOR_HANDLER);
+  patch_function *dyninstCtorHandler = findOnlyOneFunction(DYNINST_CTOR_HANDLER);
   if (!dyninstCtorHandler) {
     logLine("failed to find Dyninst constructor handler\n");
     return false;
@@ -1063,7 +1063,7 @@ bool BinaryEdit::doStaticBinarySpecialCases() {
    * This is a fragile solution as there is no requirement that a symbol for
    * `exit` is exported. If we can't find it, we'll just fail here.
    */
-  func_instance *dyninstDtorHandler = findOnlyOneFunction(DYNINST_DTOR_HANDLER);
+  patch_function *dyninstDtorHandler = findOnlyOneFunction(DYNINST_DTOR_HANDLER);
   if (!dyninstDtorHandler) {
     logLine("failed to find Dyninst destructor handler\n");
     return false;
@@ -1175,8 +1175,8 @@ bool BinaryEdit::doStaticBinarySpecialCases() {
   return true;
 }
 
-static bool replaceHandler(func_instance *origHandler,
-                           func_instance *newHandler, int_symbol *sym,
+static bool replaceHandler(patch_function *origHandler,
+                           patch_function *newHandler, int_symbol *sym,
                            char const *name) {
 
   // Add instrumentation to replace the function
@@ -1207,7 +1207,7 @@ static bool replaceHandler(func_instance *origHandler,
   return true;
 }
 
-static bool update_irel(func_instance *globalHandler, BinaryEdit *be) {
+static bool update_irel(patch_function *globalHandler, BinaryEdit *be) {
   auto find_sym_info = [be](char const *name) {
     int_symbol sym{};
     for (BinaryEdit *lib : be->rtLibrary()) {
@@ -1224,7 +1224,7 @@ static bool update_irel(func_instance *globalHandler, BinaryEdit *be) {
     name_tup{DYNINST_IREL_END, SYMTAB_IREL_END}
   };
 
-  func_instance *dyninstHandler = be->findOnlyOneFunction(DYNINST_IREL_HANDLER);
+  patch_function *dyninstHandler = be->findOnlyOneFunction(DYNINST_IREL_HANDLER);
 
   for (auto &s : sym_names) {
     auto dyn_name = std::get<0>(s);

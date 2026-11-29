@@ -10,7 +10,7 @@
 namespace Dyninst { namespace DyninstAPI {
 
   // It seems like we should be able to do a better job...
-  bool EmitterPowerPC32Stat::emitCallInstruction(codeGen &gen, func_instance *callee,
+  bool EmitterPowerPC32Stat::emitCallInstruction(codeGen &gen, patch_function *callee,
                                                  bool /* setTOC */, Address) {
     // 32 - No TOC
     // if inter module, gen PIC code
@@ -21,17 +21,17 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  Register EmitterPowerPC32Stat::emitCallReplacement(opCode, codeGen &, func_instance *) {
+  Register EmitterPowerPC32Stat::emitCallReplacement(opCode, codeGen &, patch_function *) {
     assert(0 && "emitCallReplacement not implemented for binary rewriter");
     return {};
   }
 
   // TODO 32/64-bit?
-  bool EmitterPowerPC32Stat::emitPLTCall(func_instance *callee, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitPLTCall(patch_function *callee, codeGen &gen) {
     return emitPLTCommon(callee, true, gen);
   }
 
-  bool EmitterPowerPC32Stat::emitPLTCommon(func_instance *callee, bool call, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitPLTCommon(patch_function *callee, bool call, codeGen &gen) {
     Dyninst::Register scratchReg = gen.rs()->getScratchRegister(gen);
     if(scratchReg == Null_Register) {
       return false;
@@ -81,7 +81,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterPowerPC32Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitPLTJump(patch_function *callee, codeGen &gen) {
     return emitPLTCommon(callee, false, gen);
   }
 

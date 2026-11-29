@@ -9,7 +9,7 @@
 #include "codegen/RegControl.h"
 #include "common/src/bitmath.h"
 #include "debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "image.h"
 #include "inst-x86.h"
 #include "parsing/parse_func.h"
@@ -331,7 +331,7 @@ namespace Dyninst { namespace DyninstAPI {
     return;
   }
 
-  Address Emitterx86::getInterModuleFuncAddr(func_instance *func, codeGen &gen) {
+  Address Emitterx86::getInterModuleFuncAddr(patch_function *func, codeGen &gen) {
     AddressSpace *addrSpace = gen.addrSpace();
     BinaryEdit *binEdit = addrSpace->edit();
     Address relocation_address;

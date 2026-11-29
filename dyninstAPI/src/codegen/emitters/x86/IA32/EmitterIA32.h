@@ -47,7 +47,7 @@ namespace Dyninst { namespace DyninstAPI {
 
     virtual ~EmitterIA32() = default;
 
-    bool clobberAllFuncCall(registerSpace *rs, func_instance *callee) override;
+    bool clobberAllFuncCall(registerSpace *rs, patch_function *callee) override;
 
     void emitAddSignedImm(Address addr, int imm, codeGen &gen) override;
 
@@ -60,12 +60,12 @@ namespace Dyninst { namespace DyninstAPI {
     bool emitBTSaves(baseTramp *bt, codeGen &gen) override;
 
     virtual Register emitCall(opCode op, codeGen &gen, const std::vector<codeGenASTPtr> &operands,
-                              func_instance *callee) override;
+                              patch_function *callee) override;
 
-    bool emitCallCleanup(codeGen &gen, func_instance *target, int frame_size,
+    bool emitCallCleanup(codeGen &gen, patch_function *target, int frame_size,
                          std::vector<Register> &extra_saves);
 
-    int emitCallParams(codeGen &gen, const std::vector<codeGenASTPtr> &operands, func_instance *target,
+    int emitCallParams(codeGen &gen, const std::vector<codeGenASTPtr> &operands, patch_function *target,
                        std::vector<Register> &extra_saves);
 
     bool emitCallRelative(Register, Address, Register, codeGen &) override;

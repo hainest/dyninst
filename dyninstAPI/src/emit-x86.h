@@ -106,11 +106,11 @@ public:
 
     void emitStoreShared(Register source, const image_variable *var, bool is_local,int size, codeGen &gen);
 
-    bool clobberAllFuncCall(registerSpace *rs, func_instance *callee);
+    bool clobberAllFuncCall(registerSpace *rs, patch_function *callee);
     // See comment on 32-bit emitCall
     virtual Register emitCall(opCode op, codeGen &gen,
                               const std::vector<codeGenASTPtr> &operands,
-                              func_instance *callee);
+                              patch_function *callee);
     void emitGetRetVal(Register dest, bool addr_of, codeGen &gen);
     void emitGetRetAddr(Register dest, codeGen &gen);
     void emitGetParam(Register dest, Register param_num, instPoint::Type pt_type, opCode op, bool addr_of, codeGen &gen);
@@ -139,7 +139,7 @@ public:
     bool emitXorRegSegReg(Register dest, Register base, int disp, codeGen& gen);
 
  protected:
-    virtual bool emitCallInstruction(codeGen &gen, func_instance *target, Register ret) = 0;
+    virtual bool emitCallInstruction(codeGen &gen, patch_function *target, Register ret) = 0;
 
  private:
     // clobberAllFuncCall can be expensive, so don't re-analyze functions
@@ -150,17 +150,17 @@ class EmitterAMD64Dyn : public EmitterAMD64 {
  public:
     ~EmitterAMD64Dyn() {}
 
-    bool emitCallInstruction(codeGen &gen, func_instance *target, Register ret);
+    bool emitCallInstruction(codeGen &gen, patch_function *target, Register ret);
 };
 
 class EmitterAMD64Stat : public EmitterAMD64 {
  public:
     ~EmitterAMD64Stat() {}
     
-    virtual bool emitPLTCall(func_instance *dest, codeGen &gen);
-    virtual bool emitPLTJump(func_instance *dest, codeGen &gen);
+    virtual bool emitPLTCall(patch_function *dest, codeGen &gen);
+    virtual bool emitPLTJump(patch_function *dest, codeGen &gen);
 
-    bool emitCallInstruction(codeGen &gen, func_instance *target, Register ret);
+    bool emitCallInstruction(codeGen &gen, patch_function *target, Register ret);
 };
 
 #endif

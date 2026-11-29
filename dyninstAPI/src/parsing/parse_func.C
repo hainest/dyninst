@@ -1,4 +1,4 @@
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "image.h"
 #include "InstructionDecoder.h"
 #include "parsing/parse_func.h"

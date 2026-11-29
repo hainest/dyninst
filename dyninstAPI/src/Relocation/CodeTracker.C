@@ -30,7 +30,7 @@
 
 #include "CodeTracker.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "patching/patch_block.h"
 
@@ -61,7 +61,7 @@ CodeTracker *CodeTracker::fork(CodeTracker *parent,
       TrackerElement *pE = *iter;
       TrackerElement *cE = NULL;
       Dyninst::DyninstAPI::patch_block *cB = child->findBlock(pE->block()->llb());
-      func_instance *cF = (pE->func() ? child->findFunction(pE->func()->ifunc()) : NULL);
+      patch_function *cF = (pE->func() ? child->findFunction(pE->func()->ifunc()) : NULL);
       switch (pE->type()) {
          case TrackerElement::original:
             cE = new OriginalTracker(pE->orig(), cB, cF);
@@ -91,7 +91,7 @@ CodeTracker *CodeTracker::fork(CodeTracker *parent,
 
 bool CodeTracker::origToReloc(Address origAddr,
                               Dyninst::DyninstAPI::patch_block *block,
-                              func_instance *func,
+                              patch_function *func,
                               RelocatedElements &reloc) const {
    ForwardMap::const_iterator iter = origToReloc_.find(block->start());
    if (iter == origToReloc_.end()) return false;

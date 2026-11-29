@@ -31,7 +31,7 @@
 #include "dynproc/dynProcess.h"
 #include "dynproc/frame.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "symtabAPI/h/Symtab.h"
 using namespace SymtabAPI;
@@ -42,7 +42,7 @@ using namespace SymtabAPI;
 // specified by entry and base_addr.  If it has been bound, then the callee
 // function is returned in "target_pdf", else it returns false.
 bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &entry,
-                             func_instance *&target_pdf, Address base_addr)
+                             patch_function *&target_pdf, Address base_addr)
 {
 	if (isTerminated()) return false;
 
@@ -77,13 +77,13 @@ bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &entry,
 }
 
 bool PCProcess::bindPLTEntry(const SymtabAPI::relocationEntry &, Address,
-                             func_instance *, Address) {
+                             patch_function *, Address) {
     assert(0); //Not implemented
     assert(0 && "TODO!");
     return false;
 }
 
-bool writeFunctionPtr(AddressSpace *p, Address addr, func_instance *f) {
+bool writeFunctionPtr(AddressSpace *p, Address addr, patch_function *f) {
     Address val_to_write = f->addr();
     return p->writeDataSpace((void *) addr, sizeof(Address), &val_to_write);
     return false;

@@ -1,14 +1,14 @@
 #include "arch-regs-x86.h"
 #include "EmitterIA32Stat.h"
 #include "encoding-x86.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "inst-x86.h"
 #include "registerSpace/RealRegister.h"
 #include "registerSpace/registerSpace.h"
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterIA32Stat::emitCallInstruction(codeGen &gen, func_instance *callee, Register ret) {
+  bool EmitterIA32Stat::emitCallInstruction(codeGen &gen, patch_function *callee, Register ret) {
     AddressSpace *addrSpace = gen.addrSpace();
     Address dest;
 
@@ -26,9 +26,9 @@ namespace Dyninst { namespace DyninstAPI {
     gen.rs()->noteVirtualInReal(placeholder1, RealRegister(REGNUM_ECX));
     gen.rs()->noteVirtualInReal(placeholder2, RealRegister(REGNUM_EDX));
 
-    // find func_instance reference in address space
+    // find patch_function reference in address space
     // (refresh func_map)
-    std::vector<func_instance *> funcs;
+    std::vector<patch_function *> funcs;
     addrSpace->findFuncsByAll(callee->prettyName(), funcs);
 
     // test to see if callee is in a shared module
@@ -45,7 +45,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterIA32Stat::emitPLTCall(func_instance *callee, codeGen &gen) {
+  bool EmitterIA32Stat::emitPLTCall(patch_function *callee, codeGen &gen) {
     // create or retrieve jump slot
     Address dest = getInterModuleFuncAddr(callee, gen);
     // load register with address from jump slot
@@ -55,7 +55,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterIA32Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
+  bool EmitterIA32Stat::emitPLTJump(patch_function *callee, codeGen &gen) {
     // create or retrieve jump slot
     Address dest = getInterModuleFuncAddr(callee, gen);
     // load register with address from jump slot

@@ -40,7 +40,7 @@
 #include "dyntypes.h"
 #include "BPatch_enums.h"
 #include "BPatch_callbacks.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_process.h"
 
 class BPatch_module;
@@ -126,7 +126,7 @@ public:
     void addReplacedFuncs(std::vector<std::pair<BPatch_function*,BPatch_function*> > &repFs);
 
     void getCallBlocks(Dyninst::Address retAddr, 
-                       func_instance *retFunc,
+                       patch_function *retFunc,
                        Dyninst::DyninstAPI::patch_block *retBlock,
                        pair<ParseAPI::Block*, Dyninst::Address> & returningCallB, // output
                        set<ParseAPI::Block*> & callBlocks); // output

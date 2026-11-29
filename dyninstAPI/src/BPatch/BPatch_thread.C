@@ -35,7 +35,7 @@
 #include "BPatch_libInfo.h"
 #include "BPatch_function.h"
 #include "BPatch_libInfo.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_statement.h"
 
 #include "dynproc/dynThread.h"
@@ -127,7 +127,7 @@ Dyninst::LWP BPatch_thread::getLWP()
 }
 
 BPatch_function *BPatch_thread::getInitialFunc() {
-   func_instance *ifunc = llthread->getStartFunc();
+   patch_function *ifunc = llthread->getStartFunc();
    if (!ifunc) return NULL;
    return proc->findOrCreateBPFunc(ifunc, NULL);
 }

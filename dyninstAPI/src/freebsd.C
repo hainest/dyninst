@@ -35,7 +35,7 @@
 #include "binaryEdit.h"
 #include "dynproc/dynProcess.h"
 #include "image.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
 #include "os.h"
@@ -149,7 +149,7 @@ bool BinaryEdit::archSpecificMultithreadCapable() {
     if( mobj->isStaticExec() ) {
         int numSymsFound = 0;
         for(int i = 0; i < NUM_PTHREAD_SYMS; ++i) {
-            const std::vector<func_instance *> *tmpFuncs = 
+            const std::vector<patch_function *> *tmpFuncs = 
                 mobj->findFuncVectorByPretty(pthreadSyms[i]);
             if( tmpFuncs != NULL && tmpFuncs->size() ) numSymsFound++;
         }
@@ -240,7 +240,7 @@ Address PCProcess::getTOCoffsetInfo(Address) {
     return 0;
 }
 
-Address PCProcess::getTOCoffsetInfo(func_instance *) {
+Address PCProcess::getTOCoffsetInfo(patch_function *) {
     assert(!"This function is unimplemented");
     return 0;
 }
@@ -282,5 +282,5 @@ bool OS_disconnect(BPatch_remoteHost &/*remote*/)
     return true;
 }
 
-bool PCProcess::bindPLTEntry(Dyninst::SymtabAPI::relocationEntry const&, Address, func_instance*, Address) { return false; }
+bool PCProcess::bindPLTEntry(Dyninst::SymtabAPI::relocationEntry const&, Address, patch_function*, Address) { return false; }
 /* END unimplemented functions */

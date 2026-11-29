@@ -44,7 +44,7 @@
 #include "instructionAPI/h/MultiRegister.h"
 
 #include "StackMod.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dataflowAPI/h/stackanalysis.h"
 
 using namespace std;

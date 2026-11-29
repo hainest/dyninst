@@ -42,7 +42,7 @@
 #include "dyntypes.h"
 #include "dyninst_visibility.h"
 
-class func_instance;
+class patch_function;
 class AddressSpace;
 class BPatch_edge;
 
@@ -72,7 +72,7 @@ class DYNINST_EXPORT BPatch_flowGraph
   friend class BPatch_edge;
   friend class BPatch_function;
   friend class dominatorCFG;
-  friend class func_instance; // This is illegal here... keeps us from having to
+  friend class patch_function; // This is illegal here... keeps us from having to
                             // have a public constructor...  PDSEP
   friend void dfsCreateLoopHierarchy(BPatch_loopTreeNode * parent,
                                      BPatch_Vector<BPatch_basicBlockLoop *> &loops,
@@ -80,7 +80,7 @@ class DYNINST_EXPORT BPatch_flowGraph
  
   BPatch_flowGraph (BPatch_function *func, bool &valid); 
 
-  func_instance *ll_func() const;
+  patch_function *ll_func() const;
   bool isValid_;
 
   std::map<const Dyninst::DyninstAPI::patch_block *, BPatch_basicBlock *> blockMap_;

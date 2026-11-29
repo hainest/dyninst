@@ -31,22 +31,22 @@
 #ifndef DYNINST_DYNINSTAPI_FUNCTION_CACHE_H
 #define DYNINST_DYNINSTAPI_FUNCTION_CACHE_H
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include <vector>
 
 namespace Dyninst { namespace DyninstAPI {
 
   class function_cache final {
-    std::vector<func_instance*> funcs;
+    std::vector<patch_function*> funcs;
   public:
     function_cache() {
       funcs.reserve(10);
     }
-    bool contains(func_instance *f) const {
+    bool contains(patch_function *f) const {
       return std::find(funcs.begin(), funcs.end(), f) != funcs.end();
     }
-    void insert(func_instance *f) {
+    void insert(patch_function *f) {
       funcs.push_back(f);
     }
   };

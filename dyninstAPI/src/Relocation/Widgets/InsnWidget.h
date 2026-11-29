@@ -35,7 +35,7 @@
 #include "Widget.h"
 
 class patch_block;
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
 namespace Relocation {

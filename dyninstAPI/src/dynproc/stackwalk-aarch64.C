@@ -31,7 +31,7 @@
 #include "debug.h"
 #include "dynproc/dynProcess.h"
 #include "trampolines/baseTramp.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "frameChecker.h"
 #include "inst-aarch64.h"
 
@@ -131,7 +131,7 @@ using namespace Stackwalker;
 FrameFuncHelper::alloc_frame_t DynFrameHelper::allocatesFrame(Address addr)
 {
     FrameFuncHelper::alloc_frame_t result;
-    func_instance *func = proc_->findOneFuncByAddr(addr);
+    patch_function *func = proc_->findOneFuncByAddr(addr);
 
     result.first = FrameFuncHelper::unknown_t; // frame type
     result.second = FrameFuncHelper::unknown_s; // frame state

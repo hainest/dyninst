@@ -1,7 +1,7 @@
 #include "Symtab.h"
 #include "binaryEdit.h"
 #include "dynproc/dynProcess.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "parsing/parse_func.h"
 #include "patching/patch_block.h"
 #include "patching/patch_edge.h"
@@ -11,9 +11,9 @@ namespace st = Dyninst::SymtabAPI;
 
 namespace Dyninst { namespace DyninstAPI {
 
-  func_instance *patch_block::callee(std::string const &target_name) {
+  patch_function *patch_block::callee(std::string const &target_name) {
     if (dynamic_cast<PCProcess *>(proc())) {
-      std::vector<func_instance *> pdfv;
+      std::vector<patch_function *> pdfv;
       if (proc()->findFuncsByMangled(target_name, pdfv)) {
         obj()->setCallee(this, pdfv[0]);
         updateCallTarget(pdfv[0]);
@@ -21,7 +21,7 @@ namespace Dyninst { namespace DyninstAPI {
       }
     }
     if (auto *bedit = dynamic_cast<BinaryEdit *>(proc())) {
-      std::vector<func_instance *> pdfv;
+      std::vector<patch_function *> pdfv;
       if (bedit->findFuncsByMangled(target_name, pdfv)) {
         obj()->setCallee(this, pdfv[0]);
         updateCallTarget(pdfv[0]);
@@ -41,16 +41,16 @@ namespace Dyninst { namespace DyninstAPI {
   // callee: finds the function called by the instruction corresponding
   // to the instPoint "instr". If the function call has been bound to an
   // address, then the callee function is returned in "target" and the
-  // instPoint "callee" data member is set to pt to callee's func_instance.
+  // instPoint "callee" data member is set to pt to callee's patch_function.
   // If the function has not yet been bound, then "target" is set to the
-  // func_instance associated with the name of the target function (this is
+  // patch_function associated with the name of the target function (this is
   // obtained by the PLT and relocation entries in the image), and the instPoint
   // callee is not set.  If the callee function cannot be found, (ex. function
   // pointers, or other indirect calls), it returns NULL.
   // Returns NULL on error (ex. process doesn't contain this instPoint).
-  func_instance *patch_block::callee() {
+  patch_function *patch_block::callee() {
     // pre-computed callee via PLT
-    func_instance *ret = obj()->getCallee(this);
+    patch_function *ret = obj()->getCallee(this);
     if (ret)
       return ret;
 
@@ -61,7 +61,7 @@ namespace Dyninst { namespace DyninstAPI {
     }
 
     if (!tEdge->sinkEdge()) {
-      func_instance *tmp = obj()->findFuncByEntry(tEdge->trg());
+      patch_function *tmp = obj()->findFuncByEntry(tEdge->trg());
       if (tmp && !(tmp->ifunc()->isPLTFunction())) {
         return tmp;
       }
@@ -87,7 +87,7 @@ namespace Dyninst { namespace DyninstAPI {
       // check to see if this function has been bound yet...if the
       // PLT entry for this function has been modified by the runtime
       // linker
-      func_instance *target_pdf = 0;
+      patch_function *target_pdf = 0;
       if (proc()->hasBeenBound(function_binding, target_pdf, base_addr)) {
         updateCallTarget(target_pdf);
         obj()->setCalleeName(this, target_pdf->symTabName());
@@ -100,7 +100,7 @@ namespace Dyninst { namespace DyninstAPI {
        * Sometimes, the PLT address and the CFG target aren't the same
        * (e.g., Intel's CET causes this), so we just look up by name.
        */
-      func_instance *f = obj()->findFuncByEntry(tEdge->trg());
+      patch_function *f = obj()->findFuncByEntry(tEdge->trg());
       if (!f)
         return nullptr;
       return callee(f->get_name());

@@ -37,7 +37,7 @@
 #include "dyninstAPI/src/mapped_object.h"
 #include "dyninstAPI/src/mapped_module.h"
 #include "dyninstAPI/src/image.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/h/BPatch_function.h"
 #include "dyninstAPI/src/debug.h"
 #include "dyninstAPI/src/addressSpace.h"
@@ -163,8 +163,8 @@ mapped_object *mapped_object::createMappedObject(fileDescriptor &desc,
   for( ; fit != allFuncs.end(); ++fit) {
       parse_func * f = (parse_func*)*fit;
       if (f->getNoPowerPreambleFunc() != NULL) {
-          func_instance * preambleFunc = obj->findFunction(f);
-          func_instance * noPreambleFunc = obj->findFunction(f->getNoPowerPreambleFunc());
+          patch_function * preambleFunc = obj->findFunction(f);
+          patch_function * noPreambleFunc = obj->findFunction(f->getNoPowerPreambleFunc());
           preambleFunc->setNoPowerPreambleFunc(noPreambleFunc);
           noPreambleFunc->setPowerPreambleFunc(preambleFunc);
           if (obj->getTOCBaseAddress() == 0 && f->getPowerTOCBaseAddress() > 0) {
@@ -374,7 +374,7 @@ void mapped_object::set_short_name() {
    }
 }
 
-const std::vector<func_instance *> *mapped_object::findFuncVectorByPretty(const std::string &funcname)
+const std::vector<patch_function *> *mapped_object::findFuncVectorByPretty(const std::string &funcname)
 {
    if (funcname.empty()) return NULL;
    // First, check the underlying image.
@@ -389,7 +389,7 @@ const std::vector<func_instance *> *mapped_object::findFuncVectorByPretty(const 
    if (iter != allFunctionsByPrettyName.end() && iter->second != nullptr) {
       // Okay, we've pulled in some of the functions before (this can happen as a
       // side effect of adding functions). But did we get them all?
-      std::vector<func_instance *> *map_funcs = iter->second;
+      std::vector<patch_function *> *map_funcs = iter->second;
       if (map_funcs->size() == img_funcs->size()) {
          // We're allocating at the lower level....
          delete img_funcs;
@@ -409,7 +409,7 @@ const std::vector<func_instance *> *mapped_object::findFuncVectorByPretty(const 
    return allFunctionsByPrettyName[funcname];
 }
 
-const std::vector <func_instance *> *mapped_object::findFuncVectorByMangled(const std::string &funcname)
+const std::vector <patch_function *> *mapped_object::findFuncVectorByMangled(const std::string &funcname)
 {
     if (funcname.empty()) return NULL;
 
@@ -425,7 +425,7 @@ const std::vector <func_instance *> *mapped_object::findFuncVectorByMangled(cons
     if (iter != allFunctionsByMangledName.end() && iter->second != nullptr) {
         // Okay, we've pulled in some of the functions before (this can happen as a
         // side effect of adding functions). But did we get them all?
-       std::vector<func_instance *> *map_funcs = iter->second;
+       std::vector<patch_function *> *map_funcs = iter->second;
        if (map_funcs->size() == img_funcs->size()) {
           // We're allocating at the lower level...
           delete img_funcs;
@@ -577,7 +577,7 @@ bool mapped_object::findBlocksByAddr(const Address addr, std::set<Dyninst::Dynin
     return !return_blocks.empty();
 }
 
-bool mapped_object::findFuncsByAddr(const Address addr, std::set<func_instance *> &return_funcs)
+bool mapped_object::findFuncsByAddr(const Address addr, std::set<patch_function *> &return_funcs)
 {
     bool ret = false;
     // Quick and dirty implementation
@@ -591,10 +591,10 @@ bool mapped_object::findFuncsByAddr(const Address addr, std::set<func_instance *
     return ret;
 }
 
-func_instance *mapped_object::findFuncByEntry(const Address addr) {
-   std::set<func_instance *> found_funcs;
+patch_function *mapped_object::findFuncByEntry(const Address addr) {
+   std::set<patch_function *> found_funcs;
    if (!findFuncsByAddr(addr, found_funcs)) return NULL;
-   for (std::set<func_instance *>::iterator iter = found_funcs.begin();
+   for (std::set<patch_function *>::iterator iter = found_funcs.begin();
         iter != found_funcs.end(); ++iter) {
       if ((*iter)->entryBlock()->start() == addr) return *iter;
    }
@@ -615,7 +615,7 @@ const std::vector<mapped_module *> &mapped_object::getModules() {
     return everyModule;
 }
 
-bool mapped_object::getAllFunctions(std::vector<func_instance *> &return_funcs) {
+bool mapped_object::getAllFunctions(std::vector<patch_function *> &return_funcs) {
     unsigned start = return_funcs.size();
 
     const CodeObject::funclist &img_funcs = parse_img()->getAllFunctions();
@@ -644,21 +644,21 @@ bool mapped_object::getAllVariables(std::vector<int_variable *> &vars) {
     return vars.size() > start;
 }
 
-func_instance *mapped_object::findFunction(ParseAPI::Function *papi_func) {
+patch_function *mapped_object::findFunction(ParseAPI::Function *papi_func) {
   return SCAST_FI(getFunc(papi_func));
 }
 
-void mapped_object::addFunctionName(func_instance *func,
+void mapped_object::addFunctionName(patch_function *func,
                                     const std::string newName,
                                     func_index_t &index) {
-   std::vector<func_instance *> *funcsByName = NULL;
+   std::vector<patch_function *> *funcsByName = NULL;
    
    auto iter = index.find(newName); 
    if (iter != index.end()) {
       funcsByName = iter->second;
    }
    else {
-      funcsByName = new std::vector<func_instance *>;
+      funcsByName = new std::vector<patch_function *>;
       index[newName] = funcsByName;
    }
 
@@ -673,7 +673,7 @@ void mapped_object::addFunctionName(func_instance *func,
 
 
 
-void mapped_object::addFunction(func_instance *func) {
+void mapped_object::addFunction(patch_function *func) {
     // Possibly multiple demangled (pretty) names...
     // And multiple functions (different addr) with the same pretty
     // name. So we have a many::many mapping...
@@ -1023,7 +1023,7 @@ bool mapped_object::findBlocksByRange(Address startAddr,
 
 void mapped_object::findFuncsByRange(Address startAddr,
                                       Address endAddr,
-                                      std::set<func_instance*> &pageFuncs)
+                                      std::set<patch_function*> &pageFuncs)
 {
    std::list<Dyninst::DyninstAPI::patch_block *> bbls;
    findBlocksByRange(startAddr, endAddr, bbls);
@@ -1225,7 +1225,7 @@ bool mapped_object::parseNewEdges(const std::vector<edgeStub> &stubs)
 
     // build list of potentially modified functions
     vector<ParseAPI::Function*> modIFuncs;
-    vector<func_instance*> modFuncs;
+    vector<patch_function*> modFuncs;
     for(unsigned sidx=0; sidx < stubs.size(); sidx++) {
         if (stubs[sidx].src != NULL) {
             stubs[sidx].src->llb()->getFuncs(modIFuncs);
@@ -1234,7 +1234,7 @@ bool mapped_object::parseNewEdges(const std::vector<edgeStub> &stubs)
 
     for (unsigned fidx=0; fidx < modIFuncs.size(); fidx++)
     {
-       func_instance *func = findFunction(modIFuncs[fidx]);
+       patch_function *func = findFunction(modIFuncs[fidx]);
        modFuncs.push_back(func);
 
        //func->ifunc()->invalidateCache();//KEVINTEST: used to call this, which might have been important
@@ -1683,7 +1683,7 @@ bool mapped_object::updateCodeBytesIfNeeded(Address entry)
     return true;
 }
 
-void mapped_object::remove(func_instance *func) {
+void mapped_object::remove(patch_function *func) {
     
     // clear out module- and BPatch-level data structures 
     BPatch_addressSpace* bpAS = (BPatch_addressSpace*)proc()->up_ptr();
@@ -1693,7 +1693,7 @@ void mapped_object::remove(func_instance *func) {
     bpmod->remove(bpfunc);
     func->mod()->remove(func);
 
-    // remove from func_instance vector
+    // remove from patch_function vector
     funcs_.erase(func->ifunc());
 
     // remove symtab names
@@ -1703,7 +1703,7 @@ void mapped_object::remove(func_instance *func) {
        auto map_iter = allFunctionsByMangledName.find(*name_iter);
        if (map_iter == allFunctionsByMangledName.end()) continue;
        
-       std::vector<func_instance *> &name_vec = *(map_iter->second);
+       std::vector<patch_function *> &name_vec = *(map_iter->second);
        for (unsigned i = 0; i < name_vec.size(); ++i) {
           if (name_vec[i] == func) {
              name_vec[i] = name_vec.back();
@@ -1724,7 +1724,7 @@ void mapped_object::remove(func_instance *func) {
        auto map_iter = allFunctionsByPrettyName.find(*name_iter);
        if (map_iter == allFunctionsByPrettyName.end()) continue;
        
-       std::vector<func_instance *> &name_vec = *(map_iter->second);
+       std::vector<patch_function *> &name_vec = *(map_iter->second);
        for (unsigned i = 0; i < name_vec.size(); ++i) {
           if (name_vec[i] == func) {
              name_vec[i] = name_vec.back();
@@ -1967,26 +1967,26 @@ void mapped_object::splitBlock(Dyninst::DyninstAPI::patch_block * b1,
     }
 }
 
-func_instance *mapped_object::findFuncByEntry(const Dyninst::DyninstAPI::patch_block *blk) {
+patch_function *mapped_object::findFuncByEntry(const Dyninst::DyninstAPI::patch_block *blk) {
   parse_block *llb = SCAST_PB(blk->llb());
   parse_func* f = llb->getEntryFunc();
   if (!f) return NULL;
   return findFunction(f);
 }
 
-func_instance *mapped_object::getCallee(const Dyninst::DyninstAPI::patch_block *b) const {
-   std::map<const Dyninst::DyninstAPI::patch_block *, func_instance *>::const_iterator iter = callees_.find(b);
+patch_function *mapped_object::getCallee(const Dyninst::DyninstAPI::patch_block *b) const {
+   std::map<const Dyninst::DyninstAPI::patch_block *, patch_function *>::const_iterator iter = callees_.find(b);
    if (iter == callees_.end()) return NULL;
    return iter->second;
 }
 
-void mapped_object::setCallee(const Dyninst::DyninstAPI::patch_block *b, func_instance *f) {
+void mapped_object::setCallee(const Dyninst::DyninstAPI::patch_block *b, patch_function *f) {
    callees_[b] = f;
 }
 
 #include "Symtab.h"
 
-void mapped_object::replacePLTStub(SymtabAPI::Symbol *sym, func_instance *orig, Address newAddr) {
+void mapped_object::replacePLTStub(SymtabAPI::Symbol *sym, patch_function *orig, Address newAddr) {
    // Let's play relocation games...
    vector<SymtabAPI::relocationEntry> fbt;
    bool ok = parse_img()->getObject()->getFuncBindingTable(fbt);
@@ -2005,7 +2005,7 @@ string mapped_object::fileName() const {
   
 }
 
-func_instance *mapped_object::findGlobalFunc(const std::string &ctorHandler) {
+patch_function *mapped_object::findGlobalFunc(const std::string &ctorHandler) {
   auto *candidates = findFuncVectorByMangled(ctorHandler);
   if(candidates) {
     return (*candidates)[0];

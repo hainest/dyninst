@@ -34,7 +34,7 @@
 #include "dyninstAPI/src/Relocation/CFG/RelocBlock.h"
 #include "dyninstAPI/src/Relocation/CFG/RelocTarget.h"
 #include "../CFG/RelocGraph.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/mapped_module.h"
 #include "patching/patch_block.h"
 

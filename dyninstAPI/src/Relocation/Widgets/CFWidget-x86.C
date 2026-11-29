@@ -266,7 +266,7 @@ bool CFPatch::applyPLT(codeGen &gen, CodeBuffer *) {
    Dyninst::DyninstAPI::patch_block *tb = t->t();
 
    // We can (for now) only jump to functions
-   func_instance *callee = tb->entryOfFunc();
+   patch_function *callee = tb->entryOfFunc();
    if (!callee) {
       cerr << "No callee, ret false" << endl;
       return false;

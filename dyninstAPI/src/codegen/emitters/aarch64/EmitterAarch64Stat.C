@@ -5,7 +5,7 @@
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterAarch64Stat::emitPLTCall(func_instance *callee, codeGen &gen) {
+  bool EmitterAarch64Stat::emitPLTCall(patch_function *callee, codeGen &gen) {
     Address dest = getInterModuleFuncAddr(callee, gen);
     long varOffset = dest - gen.currAddr();
 
@@ -41,7 +41,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterAarch64Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
+  bool EmitterAarch64Stat::emitPLTJump(patch_function *callee, codeGen &gen) {
     Address dest = getInterModuleFuncAddr(callee, gen);
     long varOffset = dest - gen.currAddr();
 

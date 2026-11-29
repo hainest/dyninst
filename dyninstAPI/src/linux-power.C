@@ -43,7 +43,7 @@
 #include "dyninstAPI/src/inst-power.h"
 #include "trampolines/baseTramp.h"
 #include "registerSpace/registerSpace.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 using codeGenASTPtr = Dyninst::DyninstAPI::codeGenASTPtr;
 using nullAST = Dyninst::DyninstAPI::nullAST;
@@ -85,7 +85,7 @@ Dyninst::Address PCProcess::getTOCoffsetInfo(Dyninst::Address dest) {
     return TOCOffset + mobj->dataBase();
 }
 
-Dyninst::Address PCProcess::getTOCoffsetInfo(func_instance *func) {
+Dyninst::Address PCProcess::getTOCoffsetInfo(patch_function *func) {
     if ( getAddressWidth() == 4 ) return 0;
 
     mapped_object *mobj = func->obj();

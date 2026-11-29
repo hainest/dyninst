@@ -43,7 +43,7 @@
 
 class AddressSpace;
 
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
 
@@ -87,11 +87,11 @@ typedef enum {
    MAX_PRIORITY } Priority;
 
 struct SpringboardReq {
-   typedef std::map<func_instance *, Address> Destinations;
+   typedef std::map<patch_function *, Address> Destinations;
 
    Address from;
    Priority priority;
-   func_instance *func;
+   patch_function *func;
    Dyninst::DyninstAPI::patch_block *block;
    Destinations destinations;
    bool checkConflicts;
@@ -101,7 +101,7 @@ struct SpringboardReq {
    SpringboardReq(const Address from_, 
                   const Address to_, 
                   const Priority priority_, 
-                  func_instance *func_,
+                  patch_function *func_,
                   Dyninst::DyninstAPI::patch_block *block_,
                   bool checkConflicts_, 
                   bool includeRelocCopies_, 
@@ -128,7 +128,7 @@ SpringboardReq()
       useTrap(false) {}
    void addReq (const Address from_, const Address to_,
                 const Priority priority_, 
-                func_instance *func_, Dyninst::DyninstAPI::patch_block *block_,
+                patch_function *func_, Dyninst::DyninstAPI::patch_block *block_,
                 bool checkConflicts_,
                 bool includeRelocCopies_,
                 bool fromRelocCode_, 
@@ -177,7 +177,7 @@ class SpringboardBuilder;
    }
 
    void addFromOrigCode(Address from, Address to, 
-                        Priority p, func_instance *func, Dyninst::DyninstAPI::patch_block *bbl) {
+                        Priority p, patch_function *func, Dyninst::DyninstAPI::patch_block *bbl) {
 // This uses the default constructor if it isn't already there.
       sBoardMap_[p][from].addReq(from, to, p, func, bbl, true, true, false, false);
    }
@@ -195,7 +195,7 @@ class SpringboardBuilder;
    }
    
    void addRaw(Address from, Address to, Priority p, 
-               func_instance *func, Dyninst::DyninstAPI::patch_block *bbl,
+               patch_function *func, Dyninst::DyninstAPI::patch_block *bbl,
                bool checkConflicts, bool includeRelocatedCopies, bool fromRelocatedCode,
                bool useTrap) {
       sBoardMap_[p][from] = SpringboardReq(from, to, p, func, bbl,
@@ -220,11 +220,11 @@ class SpringboardBuilder;
 
 struct SpringboardInfo {
     int val;
-    func_instance *func;
+    patch_function *func;
     Priority priority;
 
-    SpringboardInfo(int v, func_instance* f) : val(v), func(f), priority(MIN_PRIORITY) {}
-    SpringboardInfo(int v, func_instance* f, Priority p) : val(v), func(f), priority(p) {}
+    SpringboardInfo(int v, patch_function* f) : val(v), func(f), priority(MIN_PRIORITY) {}
+    SpringboardInfo(int v, patch_function* f, Priority p) : val(v), func(f), priority(p) {}
 };
 
 class InstalledSpringboards
@@ -238,13 +238,13 @@ class InstalledSpringboards
   
 
   template <typename BlockIter> 
-  bool addBlocks(func_instance* func, BlockIter begin, BlockIter end);
-  bool addFunc(func_instance* f);
-  bool conflict(Address start, Address end, bool inRelocatedCode, func_instance* func, Priority p);
+  bool addBlocks(patch_function* func, BlockIter begin, BlockIter end);
+  bool addFunc(patch_function* f);
+  bool conflict(Address start, Address end, bool inRelocatedCode, patch_function* func, Priority p);
   bool conflictInRelocated(Address start, Address end);
 
-  void registerBranch(Address start, Address end, const SpringboardReq::Destinations &dest, bool inRelocatedCode, func_instance* func, Priority p);
-  void registerBranchInRelocated(Address start, Address end, func_instance* func, Priority p);
+  void registerBranch(Address start, Address end, const SpringboardReq::Destinations &dest, bool inRelocatedCode, patch_function* func, Priority p);
+  void registerBranchInRelocated(Address start, Address end, patch_function* func, Priority p);
   bool forceTrap(Address a) 
   {
     return relocTraps_.find(a) != relocTraps_.end();
@@ -286,7 +286,7 @@ class SpringboardBuilder {
 
  public:
   typedef boost::shared_ptr<SpringboardBuilder> Ptr;
-  typedef std::set<func_instance *> FuncSet;
+  typedef std::set<patch_function *> FuncSet;
 
   static Ptr createFunc(FuncSet::const_iterator begin, FuncSet::const_iterator end, AddressSpace *addrSpace);
 
@@ -320,9 +320,9 @@ class SpringboardBuilder {
   void generateBranch(Address from, Address to, codeGen &input);
   void generateTrap(Address from, Address to, codeGen &input);
 
-  bool conflict(Address start, Address end, bool inRelocatedCode, func_instance* func, Priority p) { return installed_springboards_->conflict(start, end, inRelocatedCode, func, p); }
+  bool conflict(Address start, Address end, bool inRelocatedCode, patch_function* func, Priority p) { return installed_springboards_->conflict(start, end, inRelocatedCode, func, p); }
 
-  void registerBranch(Address start, Address end, const SpringboardReq::Destinations &dest, bool inRelocatedCode, func_instance* func, Priority p)
+  void registerBranch(Address start, Address end, const SpringboardReq::Destinations &dest, bool inRelocatedCode, patch_function* func, Priority p)
   {
     return installed_springboards_->registerBranch(start, end, dest, inRelocatedCode, func, p);
   }

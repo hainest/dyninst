@@ -35,7 +35,7 @@
 #include "mapped_object.h"
 #include "registerSpace/registerSpace.h"
 #include "registerSpace/RegisterConversion.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dynproc/dynThread.h"
 
 #include "Mailbox.h"

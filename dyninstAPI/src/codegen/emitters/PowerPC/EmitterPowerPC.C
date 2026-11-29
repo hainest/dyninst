@@ -19,7 +19,7 @@ static bool can_optimize_as_shift(RegValue val, uint8_t max_num_bits);
 
 namespace Dyninst { namespace DyninstAPI {
 
-    bool EmitterPowerPC::clobberAllFuncCall(registerSpace *rs, func_instance *callee) {
+    bool EmitterPowerPC::clobberAllFuncCall(registerSpace *rs, patch_function *callee) {
       if(!callee) {
         return true;
       }
@@ -149,7 +149,7 @@ namespace Dyninst { namespace DyninstAPI {
     // Static vs. dynamic
     Dyninst::Register EmitterPowerPC::emitCall(opCode ocode, codeGen &gen,
                                                const std::vector<codeGenASTPtr> &operands,
-                                               func_instance *callee) {
+                                               patch_function *callee) {
       bool inInstrumentation = true;
 
       // If inInstrumentation is true we're in instrumentation;
@@ -385,7 +385,7 @@ namespace Dyninst { namespace DyninstAPI {
     //
     // This should be able to stomp on the link register (LR) and TOC
     // register (r2), as they were saved by Emitter::emitCall() as necessary.
-    bool EmitterPowerPC::emitCallInstruction(codeGen &gen, func_instance *callee, bool setTOC,
+    bool EmitterPowerPC::emitCallInstruction(codeGen &gen, patch_function *callee, bool setTOC,
                                              Address toc_anchor) {
 
       bool needLongBranch = false;
@@ -471,7 +471,7 @@ namespace Dyninst { namespace DyninstAPI {
     }
 
     Dyninst::Register EmitterPowerPC::emitCallReplacement(opCode ocode, codeGen &gen,
-                                                          func_instance *callee) {
+                                                          patch_function *callee) {
       // This takes care of the special case where we are replacing an existing
       // linking branch instruction.
       //
@@ -510,7 +510,7 @@ namespace Dyninst { namespace DyninstAPI {
       instruction blr(BRraw);
       insnCodeGen::generate(gen, blr);
 
-      func_instance *caller = gen.point()->func();
+      patch_function *caller = gen.point()->func();
       Address toc_orig = gen.addrSpace()->proc()->getTOCoffsetInfo(caller);
       if(toc_new) {
         // Restore the original TOC value.
@@ -1437,7 +1437,7 @@ namespace Dyninst { namespace DyninstAPI {
       }
     }
 
-    Address EmitterPowerPC::getInterModuleFuncAddr(func_instance *func, codeGen &gen) {
+    Address EmitterPowerPC::getInterModuleFuncAddr(patch_function *func, codeGen &gen) {
       AddressSpace *addrSpace = gen.addrSpace();
       if(!addrSpace) {
         assert(0 && "No AddressSpace associated with codeGen object");
@@ -1462,7 +1462,7 @@ namespace Dyninst { namespace DyninstAPI {
         assert(!"Invalid function call (function info is missing)");
       }
 
-      // find the Symbol corresponding to the func_instance
+      // find the Symbol corresponding to the patch_function
       std::vector<SymtabAPI::Symbol *> syms;
       func->ifunc()->func()->getSymbols(syms);
 

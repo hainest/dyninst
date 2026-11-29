@@ -41,7 +41,7 @@
 #include <utility>
 
 class codeGen;
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
 
@@ -60,9 +60,9 @@ typedef std::list<WidgetPtr> WidgetList;
 
 class RelocGraph {
   public:
-   typedef std::map<func_instance *, RelocBlock *> SubMap;
+   typedef std::map<patch_function *, RelocBlock *> SubMap;
    typedef std::map<Address, SubMap> InstanceMap;
-   typedef std::map<std::pair<DyninstAPI::patch_block *, func_instance *>,
+   typedef std::map<std::pair<DyninstAPI::patch_block *, patch_function *>,
       RelocBlock *> Map;
    typedef std::vector<RelocEdge *> Edges;
    
@@ -96,9 +96,9 @@ class RelocGraph {
    Map springboards;
    InstanceMap reloc;
 
-   RelocBlock *find(DyninstAPI::patch_block *, func_instance *) const;
-   bool setSpringboard(DyninstAPI::patch_block *from, func_instance *func, RelocBlock *to);
-   RelocBlock *findSpringboard(DyninstAPI::patch_block *from, func_instance *to) const;
+   RelocBlock *find(DyninstAPI::patch_block *, patch_function *) const;
+   bool setSpringboard(DyninstAPI::patch_block *from, patch_function *func, RelocBlock *to);
+   RelocBlock *findSpringboard(DyninstAPI::patch_block *from, patch_function *to) const;
 
   // Should this go here? Well, it's a transformation on RelocBlocks...
   void link(RelocBlock *s, RelocBlock *t);

@@ -39,7 +39,7 @@
 #include "BPatch_flowGraph.h"
 #include "BPatch_collections.h"
 #include "BPatch_basicBlock.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_instruction.h"
 #include "BPatch_point.h"
 #include "Instruction.h"
@@ -88,7 +88,7 @@ BPatch_basicBlock::~BPatch_basicBlock(){
 void source_helper(ParseAPI::Edge* e,
 		   BPatch_Vector<BPatch_basicBlock*>& srcs,
 		   BPatch_flowGraph* flowGraph,
-		   func_instance* func)
+		   patch_function* func)
 {
   BPatch_basicBlock* b = flowGraph->findBlock(func->obj()->findBlock(e->src()));
   assert(b);
@@ -106,7 +106,7 @@ void BPatch_basicBlock::getSources(BPatch_Vector<BPatch_basicBlock*>& srcs){
   // target block's function
   using namespace ParseAPI;
   const Block::edgelist &isrcs = iblock->llb()->sources();
-  func_instance *func = flowGraph->getFunction()->lowlevel_func();
+  patch_function *func = flowGraph->getFunction()->lowlevel_func();
   SingleContext epred_(func->ifunc(),false,true);
   //Intraproc epred(&epred_);
   std::for_each(boost::make_filter_iterator(epred_, isrcs.begin(), isrcs.end()),
@@ -488,7 +488,7 @@ void BPatch_basicBlock::getAllPoints(std::vector<BPatch_point*>& bpPoints)
 
 BPatch_function * BPatch_basicBlock::getCallTarget()
 {
-  func_instance *callee = lowlevel_block()->callee();
+  patch_function *callee = lowlevel_block()->callee();
   if (!callee) return NULL;
   return flowGraph->addSpace->findOrCreateBPFunc(callee, NULL);
 }
@@ -588,7 +588,7 @@ BPatch_flowGraph *BPatch_basicBlock::getFlowGraph() const {
   return flowGraph;
 }
 
-func_instance *BPatch_basicBlock::ifunc() const {
+patch_function *BPatch_basicBlock::ifunc() const {
   return flowGraph->ll_func();
 }
 

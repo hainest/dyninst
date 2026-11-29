@@ -42,7 +42,7 @@
 
 #include "trampolines/baseTramp.h"
 #include "dyninstAPI/src/image.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "dyninstAPI/src/os.h"
 #include "common/src/stats.h"
@@ -106,7 +106,7 @@ Address PCProcess::getTOCoffsetInfo(Address) {
     return 0;
 }
 
-Address PCProcess::getTOCoffsetInfo(func_instance *) {
+Address PCProcess::getTOCoffsetInfo(patch_function *) {
     assert(!"This function is unimplemented");
     return 0;
 }
@@ -138,7 +138,7 @@ codeGenASTPtr PCProcess::createUnprotectStackAST() {
 
     // mprotect READ/WRITE __stack_prot
     std::vector<int_variable *> vars;
-    std::vector<func_instance *> funcs;
+    std::vector<patch_function *> funcs;
 
     Address var_addr;
     int size;
@@ -170,7 +170,7 @@ codeGenASTPtr PCProcess::createUnprotectStackAST() {
     }
 
     // mprotect: int mprotect(const void *addr, size_t len, int prot);
-    func_instance *mprot = funcs[0];
+    patch_function *mprot = funcs[0];
     
     std::vector<codeGenASTPtr> args;
     args.push_back(operandAST::Constant((void *)page_start));
@@ -182,7 +182,7 @@ codeGenASTPtr PCProcess::createUnprotectStackAST() {
 }
 
 bool PCProcess::bindPLTEntry(const SymtabAPI::relocationEntry &entry, Address base_addr, 
-                           func_instance *, Address target_addr) {
+                           patch_function *, Address target_addr) {
    // We just want to overwrite the GOT entry with our target address. 
    Address got_entry = entry.rel_addr() + base_addr;
    return writeDataSpace((void *)got_entry, sizeof(Address), &target_addr);

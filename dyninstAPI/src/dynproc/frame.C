@@ -35,7 +35,7 @@
 #include "dynproc/frame.h"
 #include "dynproc/dynProcess.h"
 #include "dynproc/dynThread.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
 #include "debug.h"
@@ -74,7 +74,7 @@ baseTramp *Frame::getBaseTramp() {
   return NULL;
 }  
 
-func_instance *Frame::getFunc() {
+patch_function *Frame::getFunc() {
   return getProc()->findOneFuncByAddr(getUninstAddr());
 }
 
@@ -89,7 +89,7 @@ Address Frame::getUninstAddr() const {
 }
 
 ostream & operator << ( ostream & s, Frame & f ) {
-  func_instance *func = NULL;
+  patch_function *func = NULL;
 
   s << "PC: 0x" << std::hex << f.getPC() << " ";
 

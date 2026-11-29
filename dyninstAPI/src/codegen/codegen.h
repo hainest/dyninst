@@ -73,7 +73,7 @@ class AddressSpace;
 class instPoint;
 class registerSpace;
 class Emitter;
-class func_instance;
+class patch_function;
 class PCThread;
 class baseTramp;
 
@@ -167,7 +167,7 @@ class codeGen {
     void setPoint(instPoint *i) { ip_ = i; }
     void setRegTracker(regTracker_t *t) { t_ = t; }
     void setCodeEmitter(Emitter *emitter) { emitter_ = emitter; }
-    void setFunction(func_instance *f) { f_ = f; }
+    void setFunction(patch_function *f) { f_ = f; }
     void setBT(baseTramp *i) { bt_ = i; }
     void setInInstrumentation(bool i) { inInstrumentation_ = i; }
 
@@ -176,7 +176,7 @@ class codeGen {
     Dyninst::Address startAddr() const { return addr_; }
     instPoint *point() const;
     baseTramp *bt() const { return bt_; }
-    func_instance *func() const;
+    patch_function *func() const;
     registerSpace *rs() const;
     regTracker_t *tracker() const;
     Emitter *codeEmitter() const;
@@ -221,7 +221,7 @@ class codeGen {
     regTracker_t *t_{};
     Dyninst::Address addr_{Dyninst::ADDRESS_INVALID};
     instPoint *ip_{};
-    func_instance *f_{};
+    patch_function *f_{};
     baseTramp *bt_{};
 
     bitArray regsDefined_;

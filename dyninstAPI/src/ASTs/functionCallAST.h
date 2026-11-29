@@ -41,7 +41,7 @@
 class BPatch_type;
 class BPatch_function;
 class codeGen;
-class func_instance;
+class patch_function;
 
 namespace Dyninst { namespace DyninstAPI {
 
@@ -55,14 +55,14 @@ public:
     return boost::make_shared<functionCallAST>(std::move(name), args);
   }
 
-  static Ptr call(func_instance *func, std::vector<codeGenASTPtr> &args) {
+  static Ptr call(patch_function *func, std::vector<codeGenASTPtr> &args) {
     if(!func) {
       return {};
     }
     return boost::make_shared<functionCallAST>(func, args);
   }
 
-  static Ptr replacement(func_instance *func) {
+  static Ptr replacement(patch_function *func) {
     if(!func) {
       return {};
     }
@@ -75,7 +75,7 @@ public:
 
   functionCallAST(std::string name) : func_name_{std::move(name)} {}
 
-  functionCallAST(func_instance *func, std::vector<codeGenASTPtr> &args) : func_{func} {
+  functionCallAST(patch_function *func, std::vector<codeGenASTPtr> &args) : func_{func} {
     set_args(args);
   }
 
@@ -87,7 +87,7 @@ public:
     set_args(args);
   }
 
-  functionCallAST(func_instance *func) : func_{func}, callReplace_{true} {}
+  functionCallAST(patch_function *func) : func_{func}, callReplace_{true} {}
 
   virtual ~functionCallAST() = default;
 
@@ -111,7 +111,7 @@ private:
 
   std::string func_name_{};
   Dyninst::Address func_addr_{Dyninst::ADDR_NULL};
-  func_instance *func_{};
+  patch_function *func_{};
 
   bool callReplace_{false}; // Node is intended for function call replacement
 };

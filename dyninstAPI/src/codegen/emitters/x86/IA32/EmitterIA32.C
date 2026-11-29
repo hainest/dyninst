@@ -8,7 +8,7 @@
 #include "codegen/RegControl.h"
 #include "common/src/bitmath.h"
 #include "debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "image.h"
 #include "inst-x86.h"
 #include "parsing/parse_func.h"
@@ -26,7 +26,7 @@ static int extra_space_check{};
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterIA32::clobberAllFuncCall(registerSpace *rs, func_instance *callee) {
+  bool EmitterIA32::clobberAllFuncCall(registerSpace *rs, patch_function *callee) {
     if(callee == NULL) {
       return false;
     }
@@ -382,7 +382,7 @@ namespace Dyninst { namespace DyninstAPI {
 
   Dyninst::Register EmitterIA32::emitCall(opCode op, codeGen &gen,
                                           const std::vector<codeGenASTPtr> &operands,
-                                          func_instance *callee) {
+                                          patch_function *callee) {
     bool inInstrumentation = true;
     if(op != callOp) {
       cerr << "ERROR: emitCall with op == " << op << endl;
@@ -417,7 +417,7 @@ namespace Dyninst { namespace DyninstAPI {
   }
 
   int EmitterIA32::emitCallParams(codeGen &gen, const std::vector<codeGenASTPtr> &operands,
-                                  func_instance * /*target*/,
+                                  patch_function * /*target*/,
                                   std::vector<Dyninst::Register> & /*extra_saves*/) {
     std::vector<Dyninst::Register> srcs;
     unsigned frame_size = 0;
@@ -443,7 +443,7 @@ namespace Dyninst { namespace DyninstAPI {
     return frame_size;
   }
 
-  bool EmitterIA32::emitCallCleanup(codeGen &gen, func_instance * /*target*/, int frame_size,
+  bool EmitterIA32::emitCallCleanup(codeGen &gen, patch_function * /*target*/, int frame_size,
                                     std::vector<Dyninst::Register> & /*extra_saves*/) {
     if(frame_size) {
       emitOpRegImm(0, RealRegister(REGNUM_ESP), frame_size, gen); // add esp, frame_size

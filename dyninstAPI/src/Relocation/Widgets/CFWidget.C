@@ -304,7 +304,7 @@ TrackerElement *CFWidget::tracker(const RelocBlock *trace) const {
 
 TrackerElement *CFWidget::destTracker(TargetInt *dest, const RelocBlock *trace) const {
    Dyninst::DyninstAPI::patch_block *destBlock = NULL;
-   func_instance *destFunc = NULL;
+   patch_function *destFunc = NULL;
    switch (dest->type()) {
       case TargetInt::RelocBlockTarget: {
          Target<RelocBlock *> *targ = static_cast<Target<RelocBlock *> *>(dest);
@@ -446,7 +446,7 @@ std::string CFWidget::format() const {
 CFPatch::CFPatch(Type a,
                  Instruction b,
                  TargetInt *c,
-                 const func_instance *d,
+                 const patch_function *d,
                  Address e) :
   type(a), orig_insn(b), target(c), func(d), origAddr_(e) {
   if (b.isValid()) {

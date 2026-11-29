@@ -5,7 +5,7 @@
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterPowerPC64Stat::emitCallInstruction(codeGen &gen, func_instance *callee, bool,
+  bool EmitterPowerPC64Stat::emitCallInstruction(codeGen &gen, patch_function *callee, bool,
                                                  Address) {
     // if the TOC changes, generate a PIC call
     Address dest = callee->addr();
@@ -35,17 +35,17 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  Register EmitterPowerPC64Stat::emitCallReplacement(opCode, codeGen &, func_instance *) {
+  Register EmitterPowerPC64Stat::emitCallReplacement(opCode, codeGen &, patch_function *) {
     assert(0 && "emitCallReplacement not implemented for binary rewriter");
     return {};
   }
 
   // TODO 32/64-bit?
-  bool EmitterPowerPC64Stat::emitPLTCall(func_instance *callee, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitPLTCall(patch_function *callee, codeGen &gen) {
     return emitPLTCommon(callee, true, gen);
   }
 
-  bool EmitterPowerPC64Stat::emitPLTCommon(func_instance *callee, bool call, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitPLTCommon(patch_function *callee, bool call, codeGen &gen) {
     /* This function generates code to call/jump to an external function.
      * The Power ABI v2 specifies that R12 should contain the callee address.
      *
@@ -125,7 +125,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterPowerPC64Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitPLTJump(patch_function *callee, codeGen &gen) {
     return emitPLTCommon(callee, false, gen);
   }
 
@@ -138,7 +138,7 @@ namespace Dyninst { namespace DyninstAPI {
     // since it needs a relocation entry, which implies symbols, which implies... a
     // function. Theoretically, we could create symbols for this block, if anyone ever
     // cares.
-    std::vector<func_instance *> funcs;
+    std::vector<patch_function *> funcs;
     block->getFuncs(std::back_inserter(funcs));
     for(unsigned i = 0; i < funcs.size(); ++i) {
       if(block == funcs[i]->entry()) {

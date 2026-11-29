@@ -39,7 +39,7 @@
 
 
 class BPatch_basicBlockLoop;
-class func_instance;
+class patch_function;
 class BPatch_flowGraph;
 
 namespace Dyninst{
@@ -102,7 +102,7 @@ class DYNINST_EXPORT BPatch_loopTreeNode {
 
     // A vector of functions called within the body of this loop (and
     // not the body of sub loops). 
-    BPatch_Vector<func_instance *> callees;
+    BPatch_Vector<patch_function *> callees;
 
 };
 

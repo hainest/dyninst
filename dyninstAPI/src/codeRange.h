@@ -57,7 +57,7 @@ namespace Dyninst {
   */
 
 
-class func_instance;
+class patch_function;
 class image;
 class mapped_object;
 class parse_func;
@@ -90,7 +90,7 @@ class codeRange : public patchTarget {
     // code ranges. However, there are many times we want to know
     // if we're in a function, and this suffices. We actually do a
     // basic block lookup, then transform that into a function.
-    func_instance *is_function();
+    patch_function *is_function();
     Dyninst::DyninstAPI::patch_block *is_basicBlock();
     Dyninst::DyninstAPI::patch_block *is_basicBlockInstance();
 

@@ -186,7 +186,7 @@ public:
     bool mappedObjIsDeleted(mapped_object *obj);
     void installInstrRequests(const std::vector<Dyninst::DyninstAPI::instMapping*> &requests);
     Address getTOCoffsetInfo(Address dest); // platform-specific
-    Address getTOCoffsetInfo(func_instance *func); // platform-specific
+    Address getTOCoffsetInfo(patch_function *func); // platform-specific
     bool getOPDFunctionAddr(Address &opdAddr); // architecture-specific
 
     // iRPC interface
@@ -232,7 +232,7 @@ public:
 
 // TODO FIXME
 #if defined(os_windows)
-    std::vector<func_instance *> initial_thread_functions;
+    std::vector<patch_function *> initial_thread_functions;
     bool setBeingDebuggedFlag(bool debuggerPresent);
 #endif
 
@@ -271,7 +271,7 @@ public:
     typedef std::list<ActiveDefensivePad> ADPList;
 
     bool patchPostCallArea(instPoint *point);
-    func_instance *findActiveFuncByAddr(Address addr);
+    patch_function *findActiveFuncByAddr(Address addr);
 
     /////////////////////////////////////////////
     // End Exploratory and Defensive mode stuff
@@ -279,11 +279,11 @@ public:
 
     // No function is pushed onto return vector if address can't be resolved
     // to a function
-    std::vector<func_instance *> pcsToFuncs(std::vector<Frame> stackWalk);
+    std::vector<patch_function *> pcsToFuncs(std::vector<Frame> stackWalk);
 
     // architecture-specific
     virtual bool hasBeenBound(const SymtabAPI::relocationEntry &entry, 
-			   func_instance *&target_pdf, Address base_addr);
+			   patch_function *&target_pdf, Address base_addr);
 
     // AddressSpace implementations //
     virtual Address offset() const;
@@ -308,7 +308,7 @@ public:
 
     bool bindPLTEntry(const SymtabAPI::relocationEntry &,
                       Address,
-                      func_instance *, 
+                      patch_function *, 
                       Address);
     bool supportsUserThreadEvents(); 
 
@@ -576,7 +576,7 @@ protected:
     bool createdViaAttach_;
     processState_t processState_;
     bootstrapState_t bootstrapState_;
-    func_instance *main_function_;
+    patch_function *main_function_;
     int curThreadIndex_;
     // true when Dyninst has reported an event to ProcControlAPI for this process
     bool reportedEvent_; // indicates the process should remain stopped
@@ -722,6 +722,6 @@ class DynWandererHelper : public Dyninst::Stackwalker::WandererHelper {
     virtual ~DynWandererHelper();
 };
 
-bool writeFunctionPtr(AddressSpace *p, Dyninst::Address addr, func_instance *f);
+bool writeFunctionPtr(AddressSpace *p, Dyninst::Address addr, patch_function *f);
 
 #endif

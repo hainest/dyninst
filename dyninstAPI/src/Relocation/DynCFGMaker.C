@@ -31,7 +31,7 @@
 #include "DynObject.h"
 #include "dyninstAPI/src/mapped_module.h"
 #include "dyninstAPI/src/mapped_object.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/patch_block.h"
 
 using Dyninst::PatchAPI::DynCFGMaker;
@@ -57,17 +57,17 @@ PatchFunction* DynCFGMaker::makeFunction(Function* f,
     fprintf(stderr, "%s[%d]:  ERROR:  Cannot find module %s\n", FILE__, __LINE__,
             img_func->pdmod()->fileName().c_str());
   }
-  func_instance* fi = new func_instance(img_func, code_base, mod);
+  patch_function* fi = new patch_function(img_func, code_base, mod);
   mo->addFunction(fi);
   return fi;
 }
 
 PatchFunction* DynCFGMaker::copyFunction(PatchFunction* f, PatchObject* o) {
-  func_instance *parFunc = SCAST_FI(f);
+  patch_function *parFunc = SCAST_FI(f);
   mapped_object *mo = SCAST_MO(o);
   assert(parFunc->mod());
   mapped_module *mod = mo->getOrCreateForkedModule(parFunc->mod());
-  func_instance *newFunc = new func_instance(parFunc, mod);
+  patch_function *newFunc = new patch_function(parFunc, mod);
   mo->addFunction(newFunc);
   return newFunc;
 }

@@ -33,14 +33,14 @@
 #include "dyninstAPI/src/mapped_module.h"
 #include "dyninstAPI/src/mapped_object.h"
 #include "dyninstAPI/src/image.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/debug.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "dynproc/dynProcess.h"
 #include <iomanip>
 #include <string>
 
-const std::vector<func_instance *> &mapped_module::getAllFunctions() 
+const std::vector<patch_function *> &mapped_module::getAllFunctions() 
 {
    std::vector<parse_func *> pdfuncs;
    internal_mod_->getFunctions(pdfuncs);
@@ -72,7 +72,7 @@ const std::vector<int_variable *> &mapped_module::getAllVariables()
 }
 
 // We rely on the mapped_object for pretty much everything...
-void mapped_module::addFunction(func_instance *func) 
+void mapped_module::addFunction(patch_function *func) 
 {
    // Just the everything vector... the by-name lists are
    // kept in the mapped_object and filtered if we do a lookup.
@@ -86,7 +86,7 @@ void mapped_module::addVariable(int_variable *var)
 }
 
 // We rely on the mapped_object for pretty much everything...
-void mapped_module::remove(func_instance *func) 
+void mapped_module::remove(patch_function *func) 
 {
    for (unsigned fIdx=0; fIdx < everyUniqueFunction.size(); fIdx++) {
        if (everyUniqueFunction[fIdx] == func) {
@@ -116,7 +116,7 @@ SymtabAPI::supportedLanguages mapped_module::language() const
 }
 
 bool mapped_module::findFuncVectorByMangled(const std::string &funcname,
-      std::vector<func_instance *> &funcs)
+      std::vector<patch_function *> &funcs)
 {
    // For efficiency sake, we grab the image vector and strip out the
    // functions we want.
@@ -124,7 +124,7 @@ bool mapped_module::findFuncVectorByMangled(const std::string &funcname,
    // the problem is that BPatch goes by module and internal goes by image. 
    unsigned orig_size = funcs.size();
 
-   const std::vector<func_instance *> *obj_funcs = obj()->findFuncVectorByMangled(funcname);
+   const std::vector<patch_function *> *obj_funcs = obj()->findFuncVectorByMangled(funcname);
    if (!obj_funcs) {
       return false;
    }
@@ -138,7 +138,7 @@ bool mapped_module::findFuncVectorByMangled(const std::string &funcname,
 }
 
 bool mapped_module::findFuncVectorByPretty(const std::string &funcname,
-      std::vector<func_instance *> &funcs)
+      std::vector<patch_function *> &funcs)
 {
    // For efficiency sake, we grab the image vector and strip out the
    // functions we want.
@@ -146,7 +146,7 @@ bool mapped_module::findFuncVectorByPretty(const std::string &funcname,
    // the problem is that BPatch goes by module and internal goes by image. 
    unsigned orig_size = funcs.size();
 
-   const std::vector<func_instance *> *obj_funcs = obj()->findFuncVectorByPretty(funcname);
+   const std::vector<patch_function *> *obj_funcs = obj()->findFuncVectorByPretty(funcname);
    if (!obj_funcs) return false;
 
    for (unsigned i = 0; i < obj_funcs->size(); i++) {
@@ -271,11 +271,11 @@ int_variable* mapped_module::createVariable(std::string name, Address addr, int 
 }
 
 bool mapped_module::findFuncsByAddr(const Address addr,
-                                    std::set<func_instance *> &funcs) {
-   std::set<func_instance *> allFuncs;
+                                    std::set<patch_function *> &funcs) {
+   std::set<patch_function *> allFuncs;
    unsigned size = funcs.size();
    if (!obj()->findFuncsByAddr(addr, allFuncs)) return false;
-   for (std::set<func_instance *>::iterator iter = allFuncs.begin();
+   for (std::set<patch_function *>::iterator iter = allFuncs.begin();
         iter != allFuncs.end(); ++iter) {
       if ((*iter)->mod() == this) funcs.insert(*iter);
    }
@@ -287,7 +287,7 @@ void mapped_module::getAnalyzedCodePages(std::set<Address> & pages)
     assert(proc()->proc());
     using namespace ParseAPI;
     int pageSize = proc()->proc()->getMemoryPageSize();
-    const std::vector<func_instance *> funcs = getAllFunctions();
+    const std::vector<patch_function *> funcs = getAllFunctions();
     for (unsigned fidx=0; fidx < funcs.size(); fidx++) {
       const PatchFunction::Blockset&
             blocks = funcs[fidx]->blocks();

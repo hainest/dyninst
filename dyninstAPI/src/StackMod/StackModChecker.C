@@ -539,7 +539,7 @@ bool StackModChecker::addModsInternal(std::set<StackMod*> mods)
     }
 
     // Unsafety analysis
-    // TMap has been built as func_instance::addMod has been invoked for each modification; now, we just need to run the analysis
+    // TMap has been built as patch_function::addMod has been invoked for each modification; now, we just need to run the analysis
     if (!cleanupAndReturn && !areModificationsSafe()) {
         stackmods_printf("Modifications are not safe. Will not be added.\n");
         cleanupAndReturn = true;

@@ -31,7 +31,7 @@
 #include "dynproc/dynProcess.h"
 #include "dynproc/dynThread.h"
 #include "debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "mapped_module.h"
 #include "mapped_object.h"
 
@@ -103,7 +103,7 @@ void PCThread::findSingleThreadInfo() {
 
         if( stackAddr_ == 0 ) stackAddr_ = (Address) stackWalk[pos].getSP();
         if( startFuncAddr_ == 0 ) {
-            func_instance *tmpFunc = stackWalk[pos].getFunc();
+            patch_function *tmpFunc = stackWalk[pos].getFunc();
             if( tmpFunc != NULL ) {
                 mapped_module *mod = tmpFunc->mod();
                 if( mod && !mod->obj()->isSystemLib(mod->obj()->fullName()) ) {
@@ -128,7 +128,7 @@ void PCThread::findStartFunc() {
     startFunc_ = proc_->findOneFuncByAddr(startFuncAddr_);
 }
 
-func_instance *PCThread::getStartFunc() {
+patch_function *PCThread::getStartFunc() {
     if( startFunc_ == NULL ) findStartFunc();
     return startFunc_;
 }

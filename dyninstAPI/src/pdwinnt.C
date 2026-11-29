@@ -45,7 +45,7 @@
 #include "image.h"
 #include <boost/tuple/tuple.hpp>
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dynproc/dynProcess.h"
 
 /* XXX This is only needed for emulating signals. */
@@ -306,7 +306,7 @@ void PCProcess::inferiorMallocConstraints(Address near, Address &lo, Address &hi
    * 'this' parameter is passed in ECX, others are passed in the stack
    * Cleanup Callee cleans up the stack before returning
  **/
-callType func_instance::getCallingConvention() {
+callType patch_function::getCallingConvention() {
 	//std::cerr << "symtab name (c++): " << symTabName() << std::endl;
     //const char *name = symTabName().c_str();
     const int buffer_size = 1024;
@@ -391,7 +391,7 @@ static void emitNeededCallRestores(codeGen &gen, std::vector<Register> &saves);
 
 int EmitterIA32::emitCallParams(codeGen &gen, 
                               const std::vector<codeGenASTPtr> &operands,
-                              func_instance *target, 
+                              patch_function *target, 
                               std::vector<Register> &extra_saves, 
                               bool noCost)
 {
@@ -499,7 +499,7 @@ int EmitterIA32::emitCallParams(codeGen &gen,
     return estimatedFrameSize;
 }
 
-bool EmitterIA32::emitCallCleanup(codeGen &gen, func_instance *target, 
+bool EmitterIA32::emitCallCleanup(codeGen &gen, patch_function *target, 
                      int frame_size, std::vector<Register> &extra_saves)
 {
     callType call_conv = target->getCallingConvention();

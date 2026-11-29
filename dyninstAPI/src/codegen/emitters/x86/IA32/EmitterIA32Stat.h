@@ -45,11 +45,11 @@ namespace Dyninst { namespace DyninstAPI {
 
     ~EmitterIA32Stat() = default;
 
-    bool emitPLTCall(func_instance *dest, codeGen &gen) override;
-    bool emitPLTJump(func_instance *dest, codeGen &gen) override;
+    bool emitPLTCall(patch_function *dest, codeGen &gen) override;
+    bool emitPLTJump(patch_function *dest, codeGen &gen) override;
 
   protected:
-    bool emitCallInstruction(codeGen &gen, func_instance *target, Register ret) override;
+    bool emitCallInstruction(codeGen &gen, patch_function *target, Register ret) override;
   };
 
 }}

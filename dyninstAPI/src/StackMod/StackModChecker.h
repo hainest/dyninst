@@ -39,14 +39,14 @@
 
 #include "Instruction.h"
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "StackMod.h"
 #include "StackModExpr.h"
 
 class StackModChecker
 {
     public:
-        StackModChecker(BPatch_function* b, func_instance* f) :
+        StackModChecker(BPatch_function* b, patch_function* f) :
             bfunc(b),
             func(f),
             _unsafeStackGrowth(false) {}
@@ -56,7 +56,7 @@ class StackModChecker
 
     private:
         BPatch_function* bfunc;
-        func_instance* func;
+        patch_function* func;
 
     private:
         typedef map<int, pair<int, StackMod::MType> > rangeMap;

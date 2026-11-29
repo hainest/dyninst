@@ -186,10 +186,10 @@ bool CFPatch::applyPLT(codeGen &gen, CodeBuffer *) {
     patch_block *tb = t->t();
 
     // Set caller in codegen structure
-    gen.setFunction(const_cast<func_instance *>(func));
+    gen.setFunction(const_cast<patch_function *>(func));
 
     // We can (for now) only jump to functions
-    func_instance *callee = tb->entryOfFunc();
+    patch_function *callee = tb->entryOfFunc();
     if (!callee) {
         return false;
     }

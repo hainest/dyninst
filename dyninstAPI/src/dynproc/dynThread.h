@@ -68,7 +68,7 @@ public:
 	ProcControlAPI::Thread::ptr pcThr() const { return pcThr_; }
     // Thread info
     dynthread_t getTid() const;
-    func_instance *getStartFunc();
+    patch_function *getStartFunc();
     Address getStackAddr();
 
     void clearStackwalk();
@@ -92,7 +92,7 @@ protected:
     int index_;
     Address stackAddr_;
     Address startFuncAddr_;
-    func_instance *startFunc_;
+    patch_function *startFunc_;
 
     // When we run an inferior RPC we cache the stackwalk of the
     // process and return that if anyone asks for a stack walk

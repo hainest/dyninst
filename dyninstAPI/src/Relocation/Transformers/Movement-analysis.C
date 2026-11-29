@@ -35,7 +35,7 @@
 #include "Modification.h"
 #include "dyninstAPI/src/debug.h"
 #include "../Widgets/Widget.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "../Widgets/CFWidget.h"
 #include "../Widgets/PCWidget.h"
 #include "dataflowAPI/h/stackanalysis.h"
@@ -80,7 +80,7 @@ bool PCSensitiveTransformer::process(RelocBlock *reloc, RelocGraph *g) {
         adhoc_result = adhoc.process(reloc, g);
 
     const Dyninst::DyninstAPI::patch_block *block = reloc->block();
-    const func_instance *func = reloc->func();
+    const patch_function *func = reloc->func();
 
     /* We need a block in order to do sensitivity analysis */
     if(!block)
@@ -245,7 +245,7 @@ bool PCSensitiveTransformer::process(RelocBlock *reloc, RelocGraph *g) {
 
 bool PCSensitiveTransformer::isPCSensitive(Instruction insn,
                                            Address addr,
-                                           const func_instance *func,
+                                           const patch_function *func,
                                            const Dyninst::DyninstAPI::patch_block *block,
                                            AssignList &sensitiveAssignments) {
   if (!(insn.getOperation().getID() == e_call)) return false;
@@ -651,7 +651,7 @@ void PCSensitiveTransformer::invalidateCache(const Dyninst::DyninstAPI::patch_bl
 	analysisCache_.erase(b);
 }
 
-void PCSensitiveTransformer::invalidateCache(func_instance *f) {
+void PCSensitiveTransformer::invalidateCache(patch_function *f) {
    // We want to invalidate any cache results for f directly,
    // as well as any for blocks that call f. 
 

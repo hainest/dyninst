@@ -45,7 +45,7 @@
 #define SCAST_BI(b) static_cast<Dyninst::DyninstAPI::patch_block*>(b)
 #define SCAST_PB(b) static_cast<parse_block*>(b)
 #define SCAST_PF(f) static_cast<parse_func*>(f)
-#define SCAST_FI(f) static_cast<func_instance*>(f)
+#define SCAST_FI(f) static_cast<patch_function*>(f)
 
 
 namespace Dyninst {

@@ -37,7 +37,7 @@
 #include "../Widgets/InstWidget.h"
 #include "../CFG/RelocGraph.h"
 #include "patching/instPoint.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "../Widgets/CallbackWidget.h"
 #include "patching/patch_block.h"
 
@@ -75,7 +75,7 @@ bool Modification::replaceCall(RelocBlock *trace, RelocGraph *cfg) {
    std::map<PatchFunction*, PatchFunction*>::const_iterator iter2 = iter->second.find(trace->func());
    if (iter2 == iter->second.end()) return true;
 
-   func_instance *repl = SCAST_FI(iter2->second);
+   patch_function *repl = SCAST_FI(iter2->second);
 
    relocation_cerr << "Replacing call in trace "
                    << trace->id() << " with call to "
@@ -116,10 +116,10 @@ bool Modification::replaceFunction(RelocBlock *trace, RelocGraph *cfg) {
 
    FuncModMap::const_iterator iter = funcReps_.find(trace->func());
    if (iter == funcReps_.end()) return true;
-   func_instance* oldfun = SCAST_FI(iter->first);
+   patch_function* oldfun = SCAST_FI(iter->first);
    PatchFunction* pnewfun = iter->second;
-   //func_instance* newfun = SCAST_FI(iter->second);
-   func_instance* newfun = SCAST_FI(pnewfun);
+   //patch_function* newfun = SCAST_FI(iter->second);
+   patch_function* newfun = SCAST_FI(pnewfun);
 
    relocation_cerr << "Performing function replacement in trace " << trace->id()
                    << " going to function " << newfun->name()
@@ -165,8 +165,8 @@ bool Modification::wrapFunction(RelocBlock *trace, RelocGraph *cfg) {
    FuncWrapMap::const_iterator iter = funcWraps_.find(trace->func());
    if (iter == funcWraps_.end()) return true;
    
-   // func_instance* oldfun = SCAST_FI(iter->first);
-   func_instance* newfun = SCAST_FI(iter->second.first);
+   // patch_function* oldfun = SCAST_FI(iter->first);
+   patch_function* newfun = SCAST_FI(iter->second.first);
    std::string newname = iter->second.second;
    
 
@@ -215,7 +215,7 @@ bool Modification::wrapFunction(RelocBlock *trace, RelocGraph *cfg) {
    return true;
 }
 
-RelocBlock *Modification::makeRelocBlock(Dyninst::DyninstAPI::patch_block *block, func_instance *func, RelocBlock *trace, RelocGraph *cfg) {
+RelocBlock *Modification::makeRelocBlock(Dyninst::DyninstAPI::patch_block *block, patch_function *func, RelocBlock *trace, RelocGraph *cfg) {
    RelocBlock *t = RelocBlock::createStub(block, func);
 
    // Current, new. 
@@ -224,7 +224,7 @@ RelocBlock *Modification::makeRelocBlock(Dyninst::DyninstAPI::patch_block *block
 }
 
 // TODO: make this mildly more efficient. On the other hand, is it a big deal?
-Modification::WrapperPredicate::WrapperPredicate(func_instance *f)
+Modification::WrapperPredicate::WrapperPredicate(patch_function *f)
    : f_(f) {}
 
 

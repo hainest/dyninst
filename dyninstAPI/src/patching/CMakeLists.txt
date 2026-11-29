@@ -3,7 +3,7 @@ include_guard(GLOBAL)
 set(
   _headers
   patch_block.h
-  function.h
+  patch_function.h
   instMapping.h
   instPoint.h
   patch_edge.h
@@ -14,7 +14,7 @@ set(
 set(
   _sources
   patch_block.C
-  function.C
+  patch_function.C
   instPoint.C
   patch_edge.C
   Patching.C

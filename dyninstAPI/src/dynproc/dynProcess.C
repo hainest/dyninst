@@ -32,7 +32,7 @@
 #include "dynproc/dynThread.h"
 #include "dynproc/pcEventHandler.h"
 #include "dynproc/pcEventMuxer.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "os.h"
 #include "debug.h"
 #include "patching/instPoint.h"
@@ -1683,14 +1683,14 @@ void PCProcess::installInstrRequests(const std::vector<dapi::instMapping*> &requ
     // the requests are per-inst, not per-function. So 
     // accumulate functions, then generate afterwards. 
 
-    vector<func_instance *> instrumentedFuncs;
+    vector<patch_function *> instrumentedFuncs;
 
     for (unsigned lcv=0; lcv < requests.size(); lcv++) {
       inst_printf("%s[%d]: handling request %u of %lu\n", FILE__, __LINE__, lcv+1, requests.size());
 
         dapi::instMapping *req = requests[lcv];
         
-        std::vector<func_instance *> matchingFuncs;
+        std::vector<patch_function *> matchingFuncs;
         
         if (!findFuncsByAll(req->func, matchingFuncs)) {
             inst_printf("%s[%d]: failed to find any functions matching %s, returning failure from installInstrRequests\n", FILE__, __LINE__, req->func.c_str());
@@ -1702,7 +1702,7 @@ void PCProcess::installInstrRequests(const std::vector<dapi::instMapping*> &requ
         }
 
         for (unsigned funcIter = 0; funcIter < matchingFuncs.size(); funcIter++) {
-           func_instance *func = matchingFuncs[funcIter];
+           patch_function *func = matchingFuncs[funcIter];
            if (!func) {
               inst_printf("%s[%d]: null int_func detected\n",
                           FILE__,__LINE__);
@@ -2248,9 +2248,9 @@ void PCProcess::flushAddressCache_RT(Address start, unsigned size)
  * address that's triggered a context switch back to Dyninst, either
  * through instrumentation or a signal
  */
-func_instance *PCProcess::findActiveFuncByAddr(Address addr)
+patch_function *PCProcess::findActiveFuncByAddr(Address addr)
 {
-    std::set<func_instance *> funcs;
+    std::set<patch_function *> funcs;
     // error checking by size...
     (void)findFuncsByAddr(addr, funcs, true);
     if (funcs.empty()) return NULL;
@@ -2262,7 +2262,7 @@ func_instance *PCProcess::findActiveFuncByAddr(Address addr)
     // unrelocated shared function address, do a stack walk to figure 
     // out which of the shared functions is on the call stack
     bool foundFrame = false;
-    func_instance *activeFunc = NULL; 
+    patch_function *activeFunc = NULL; 
     std::vector<std::vector<Frame> >  stacks;
     if ( false == walkStacks(stacks) ) {
         fprintf(stderr,"ERROR: %s[%d], walkStacks failed\n", 
@@ -2279,7 +2279,7 @@ func_instance *PCProcess::findActiveFuncByAddr(Address addr)
             // back to the right function, if translation fails 
             // frameFunc will still be NULL
             RelocInfo ri;
-            func_instance *frameFunc = NULL;
+            patch_function *frameFunc = NULL;
 
             if (getRelocInfo(framePC, ri) &&
                 ri.func) {
@@ -2288,7 +2288,7 @@ func_instance *PCProcess::findActiveFuncByAddr(Address addr)
             else if (j < (stack.size() - 1)) {
                 // Okay, crawl original code. 
                 // Step 1: get our current function
-                std::set<func_instance *> curFuncs;
+                std::set<patch_function *> curFuncs;
                 findFuncsByAddr(framePC, curFuncs);
                 // Step 2: get return addresses one frame up and map to possible callers
                 std::set<dapi::patch_block *> callerBlocks;
@@ -2299,7 +2299,7 @@ func_instance *PCProcess::findActiveFuncByAddr(Address addr)
                     if (!(*cb_iter)->containsCall()) continue;
                     // We have a call point; now see if it called the entry of any function
                     // that maps to a curFunc.
-                    for (std::set<func_instance *>::iterator cf_iter = curFuncs.begin();
+                    for (std::set<patch_function *>::iterator cf_iter = curFuncs.begin();
                          cf_iter != curFuncs.end(); ++cf_iter) {
                        if ((*cf_iter) == (*cb_iter)->callee()) {
                           frameFunc = *cf_iter;
@@ -2366,7 +2366,7 @@ bool PCProcess::generateRequiredPatches(instPoint *callPoint,
     {
     	auto *f = dynamic_cast<parse_func*>(*fit);
     	assert(f);
-        func_instance *callF = findFunction(f);
+        patch_function *callF = findFunction(f);
         instPoint *callP = instPoint::preCall(callF, callB);
         Relocation::CodeTracker::RelocatedElements reloc;
         CodeTrackers::reverse_iterator rit;
@@ -2398,7 +2398,7 @@ bool PCProcess::generateRequiredPatches(instPoint *callPoint,
         // 2) 
         Address callInsnAddr = callP->block()->last();
         if (forwardDefensiveMap_.end() != forwardDefensiveMap_.find(callInsnAddr)) {
-            map<func_instance*,set<DefensivePad> >::iterator mit = forwardDefensiveMap_[callInsnAddr].begin();
+            map<patch_function*,set<DefensivePad> >::iterator mit = forwardDefensiveMap_[callInsnAddr].begin();
             for (; mit != forwardDefensiveMap_[callInsnAddr].end(); ++mit) {
               if (callF == mit->first) {
                   set<DefensivePad>::iterator dit = mit->second.begin();
@@ -2431,7 +2431,7 @@ void PCProcess::generatePatchBranches(AddrPairSet &branchesNeeded) {
 
     // Safety check: make sure we didn't overrun the patch area
     Address lb = 0, ub = 0;
-    std::pair<func_instance*,Address> tmp;
+    std::pair<patch_function*,Address> tmp;
     if (!reverseDefensiveMap_.find(from, lb, ub, tmp)) {
       // Huh? This worked before!
       assert(0);
@@ -2477,12 +2477,12 @@ void PCProcess::debugSuicide() {
     }
 }
 
-std::vector<func_instance *> PCProcess::pcsToFuncs(std::vector<Frame> stackWalk) {
-    std::vector <func_instance *> ret;
+std::vector<patch_function *> PCProcess::pcsToFuncs(std::vector<Frame> stackWalk) {
+    std::vector <patch_function *> ret;
     unsigned i;
-    func_instance *fn;
+    patch_function *fn;
     for(i=0;i<stackWalk.size();i++) {
-        fn = (func_instance *)findOneFuncByAddr(stackWalk[i].getPC());
+        fn = (patch_function *)findOneFuncByAddr(stackWalk[i].getPC());
         // no reason to add a null function to ret
         if (fn != 0) ret.push_back(fn);
     }
@@ -2614,7 +2614,7 @@ bool PCProcess::triggerStopThread(Address pointAddress, int callbackID, void *ca
     }
 
     // get instPoint from point address
-    func_instance *pointfunc = ri.func;
+    patch_function *pointfunc = ri.func;
     if (!pointfunc) {
         mal_printf("%s[%d]: failed to find active function at 0x%lx\n",
                 FILE__, __LINE__, pointAddress);
@@ -2679,7 +2679,7 @@ Address PCProcess::stopThreadCtrlTransfer (instPoint* intPoint,
         //    offset to figure out where we should be
         malware_cerr << "Looking for matches to incoming address " 
             << hex << target << dec << endl;
-        std::pair<func_instance*,Address> tmp;
+        std::pair<patch_function*,Address> tmp;
 
         if ( reverseDefensiveMap_.find(target,tmp) ) {
             // a. 
@@ -2756,13 +2756,13 @@ bool PCProcess::setBreakpoint(Address addr) {
 
 bool PCProcess::launchDebugger() {
     // Stop the process on detach 
-    std::vector<func_instance *> breakpointFuncs;
+    std::vector<patch_function *> breakpointFuncs;
     if( !findFuncsByAll("DYNINSTsafeBreakPoint", breakpointFuncs) ) {
         fprintf(stderr, "Failed to find function DYNINSTsafeBreakPoint\n");
         return false;
     }
 
-    func_instance *safeBreakpoint = breakpointFuncs[0];
+    patch_function *safeBreakpoint = breakpointFuncs[0];
     for(map<dynthread_t, PCThread *>::iterator i = threadsByTid_.begin();
             i != threadsByTid_.end(); ++i)
     {
@@ -2851,7 +2851,7 @@ Address PCProcess::getRTEventArg3Addr() {
 
 Address PCProcess::getRTTrapFuncAddr() {
     if (rt_trap_func_addr_ == 0) {
-        func_instance* func = findOnlyOneFunction("DYNINSTtrapFunction");
+        patch_function* func = findOnlyOneFunction("DYNINSTtrapFunction");
         rt_trap_func_addr_ = func->addr();
     }
     return rt_trap_func_addr_;
@@ -2944,7 +2944,7 @@ StackwalkSymLookup::~StackwalkSymLookup()
 
 bool StackwalkSymLookup::lookupAtAddr(Dyninst::Address addr, std::string &out_name, void* &out_value)
 {
-  func_instance *func = proc_->findOneFuncByAddr(addr);
+  patch_function *func = proc_->findOneFuncByAddr(addr);
   if( func == NULL ) return false;
 
   // set out_name to the name of the function at this addr

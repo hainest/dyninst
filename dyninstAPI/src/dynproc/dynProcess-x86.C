@@ -31,7 +31,7 @@
 #include "dynproc/dynProcess.h"
 #include "dynproc/frame.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "symtabAPI/h/Symtab.h"
 using namespace SymtabAPI;
@@ -57,7 +57,7 @@ bool Frame::setPC(Address newpc) {
 }
 
 void print_read_error_info(const relocationEntry entry, 
-      func_instance *&target_pdf, Address base_addr) {
+      patch_function *&target_pdf, Address base_addr) {
 
     sprintf(errorLine, "  entry      : target_addr 0x%x\n",
 	    (unsigned)entry.target_addr());
@@ -93,7 +93,7 @@ void print_read_error_info(const relocationEntry entry,
 // specified by entry and base_addr.  If it has been bound, then the callee 
 // function is returned in "target_pdf", else it returns false.
 bool PCProcess::hasBeenBound(const relocationEntry &entry, 
-			   func_instance *&target_pdf, Address base_addr) {
+			   patch_function *&target_pdf, Address base_addr) {
 
     if (isTerminated()) return false;
 
@@ -130,7 +130,7 @@ bool PCProcess::hasBeenBound(const relocationEntry &entry,
 /**
  * Fills in an indirect function pointer at 'addr' to point to 'f'.
  **/
-bool writeFunctionPtr(AddressSpace *p, Address addr, func_instance *f)
+bool writeFunctionPtr(AddressSpace *p, Address addr, patch_function *f)
 {
    Address val_to_write = f->addr();
    return p->writeDataSpace((void *) addr, sizeof(Address), &val_to_write);

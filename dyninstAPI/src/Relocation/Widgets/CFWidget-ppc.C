@@ -90,7 +90,7 @@ bool CFPatch::apply(codeGen &gen, CodeBuffer *buf) {
 
   if (needsTOCUpdate()) {
      relocation_cerr << "\t\t\t isSpecialCase..." << endl;
-     gen.setFunction(const_cast<func_instance *>(func));
+     gen.setFunction(const_cast<patch_function *>(func));
      if (!handleTOCUpdate(gen)) {
        relocation_cerr << "TOC special case handling in PPC64 failed" << endl;
        return false;
@@ -147,7 +147,7 @@ bool CFPatch::apply(codeGen &gen, CodeBuffer *buf) {
             if (target->type() == TargetInt::BlockTarget) {
                 Target<patch_block *> *t = static_cast<Target<patch_block *> *>(target);
                 patch_block *tb = t->t();
-                func_instance *callee = tb->entryOfFunc();
+                patch_function *callee = tb->entryOfFunc();
                 if (callee->ifunc()->containsPowerPreamble() && callee->addr() == targetAddr) targetAddr += 8;
             }
 
@@ -225,10 +225,10 @@ bool CFPatch::applyPLT(codeGen &gen, CodeBuffer *) {
    patch_block *tb = t->t();
 
    // Set caller in codegen structure
-   gen.setFunction(const_cast<func_instance *>(func));
+   gen.setFunction(const_cast<patch_function *>(func));
 
    // We can (for now) only jump to functions
-   func_instance *callee = tb->entryOfFunc();
+   patch_function *callee = tb->entryOfFunc();
    if (!callee) {
       return false;
    }

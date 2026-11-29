@@ -1,7 +1,7 @@
 #include "CFG.h"
 #include "PatchModifier.h"
 #include "debug.h"
-#include "function.h"
+#include "patch_function.h"
 #include "patch_block.h"
 
 namespace Dyninst { namespace DyninstAPI {
@@ -71,9 +71,9 @@ namespace Dyninst { namespace DyninstAPI {
 
   void patch_block::setNotAbruptEnd() {
     llb()->setAbruptEnd(false);
-    vector<func_instance *> funcs;
+    vector<patch_function *> funcs;
     getFuncs(std::back_inserter(funcs));
-    for (vector<func_instance *>::iterator fit = funcs.begin(); fit != funcs.end();
+    for (vector<patch_function *>::iterator fit = funcs.begin(); fit != funcs.end();
          fit++) {
       (*fit)->removeAbruptEnd(this);
     }
@@ -84,7 +84,7 @@ namespace Dyninst { namespace DyninstAPI {
     return obj()->getCalleeName(this);
   }
 
-  void patch_block::updateCallTarget(func_instance *func) {
+  void patch_block::updateCallTarget(patch_function *func) {
     // Update a sink-typed call edge to
     // have an inter-module target
     //
@@ -100,7 +100,7 @@ namespace Dyninst { namespace DyninstAPI {
     }
   }
 
-  func_instance *patch_block::entryOfFunc() const {
+  patch_function *patch_block::entryOfFunc() const {
     parse_block *b = SCAST_PB(llb());
     parse_func *e = b->getEntryFunc();
     if (!e)
@@ -113,7 +113,7 @@ namespace Dyninst { namespace DyninstAPI {
     return b->isExitBlock();
   }
 
-  func_instance *patch_block::findFunction(ParseAPI::Function *p) {
+  patch_function *patch_block::findFunction(ParseAPI::Function *p) {
     return obj()->findFunction(p);
   }
 

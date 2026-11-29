@@ -36,7 +36,7 @@
 class mapped_module;
 class mapped_object;
 
-class func_instance;
+class patch_function;
 class int_variable;
 
 class parse_image;
@@ -73,19 +73,19 @@ class mapped_module {
 
       SymtabAPI::supportedLanguages language() const;
 
-      const std::vector<func_instance *> &getAllFunctions();
+      const std::vector<patch_function *> &getAllFunctions();
       const std::vector<int_variable *> &getAllVariables();
 
       bool findFuncVectorByPretty(const std::string &funcname,
-            std::vector<func_instance *> &funcs);
+            std::vector<patch_function *> &funcs);
 
       // Yeah, we can have multiple mangled matches -- for libraries there
       // is a single module. Even if we went multiple, we might not have
       // module information, and so we can get collisions.
       bool findFuncVectorByMangled(const std::string &funcname,
-            std::vector<func_instance *> &funcs);
+            std::vector<patch_function *> &funcs);
 
-    bool findFuncsByAddr(const Address addr, std::set<func_instance *> &funcs);
+    bool findFuncsByAddr(const Address addr, std::set<patch_function *> &funcs);
     bool findBlocksByAddr(const Address addr, std::set<Dyninst::DyninstAPI::patch_block *> &blocks);
     void getAnalyzedCodePages(std::set<Address> & pages);
 
@@ -102,11 +102,11 @@ class mapped_module {
 
       std::string processDirectories(const std::string &fn) const;
 
-      void addFunction(func_instance *func);
+      void addFunction(patch_function *func);
       void addVariable(int_variable *var);
       int_variable* createVariable(std::string name, Address offset, int size);
       
-      void remove(func_instance *func);
+      void remove(patch_function *func);
 
       unsigned int getFuncVectorSize() { return everyUniqueFunction.size(); }
 
@@ -119,7 +119,7 @@ class mapped_module {
       mapped_module(mapped_object *obj,
             pdmodule *pdmod);
 
-      std::vector<func_instance *> everyUniqueFunction;
+      std::vector<patch_function *> everyUniqueFunction;
       std::vector<int_variable *> everyUniqueVariable;
 };
 

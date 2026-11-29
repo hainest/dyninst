@@ -76,7 +76,7 @@ static parsed_regs calcUsedRegs(parse_func *func) {
 
 namespace Dyninst { namespace DyninstAPI {
 
-    bool EmitterAarch64::clobberAllFuncCall(registerSpace *rs, func_instance *callee) {
+    bool EmitterAarch64::clobberAllFuncCall(registerSpace *rs, patch_function *callee) {
       if(!callee) {
         return true;
       }
@@ -201,7 +201,7 @@ namespace Dyninst { namespace DyninstAPI {
     // Static vs. dynamic
     Register EmitterAarch64::emitCall(opCode op, codeGen &gen,
                                       const std::vector<codeGenASTPtr> &operands,
-                                      func_instance *callee) {
+                                      patch_function *callee) {
       // #sasha This function implementation is experimental.
 
       if(op != callOp) {
@@ -318,7 +318,7 @@ namespace Dyninst { namespace DyninstAPI {
     //
     // This should be able to stomp on the link register (LR) and TOC
     // register (r2), as they were saved by Emitter::emitCall() as necessary.
-    bool EmitterAarch64::emitCallInstruction(codeGen &, func_instance *, bool, Address) {
+    bool EmitterAarch64::emitCallInstruction(codeGen &, patch_function *, bool, Address) {
       assert(0); // Not implemented
       return true;
     }
@@ -328,7 +328,7 @@ namespace Dyninst { namespace DyninstAPI {
       return true;
     }
 
-    Register EmitterAarch64::emitCallReplacement(opCode, codeGen &, func_instance *) {
+    Register EmitterAarch64::emitCallReplacement(opCode, codeGen &, patch_function *) {
       assert(0); // Not implemented
       return 0;
     }
@@ -983,7 +983,7 @@ namespace Dyninst { namespace DyninstAPI {
       return;
     }
 
-    Address EmitterAarch64::getInterModuleFuncAddr(func_instance *func, codeGen &gen) {
+    Address EmitterAarch64::getInterModuleFuncAddr(patch_function *func, codeGen &gen) {
       // from POWER64 getInterModuleFuncAddr
 
       AddressSpace *addrSpace = gen.addrSpace();
@@ -1010,7 +1010,7 @@ namespace Dyninst { namespace DyninstAPI {
         assert(!"Invalid function call (function info is missing)");
       }
 
-      // find the Symbol corresponding to the func_instance
+      // find the Symbol corresponding to the patch_function
       std::vector<SymtabAPI::Symbol *> syms;
       func->ifunc()->func()->getSymbols(syms);
 

@@ -53,7 +53,7 @@
 
 #include "BPatch_flowGraph.h"
 #include "mapped_object.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/patch_block.h"
 #include "PatchCFG.h"
 
@@ -330,7 +330,7 @@ BPatch_flowGraph::getEntryBasicBlock(BPatch_Vector<BPatch_basicBlock*>& ebb)
 bool
 BPatch_flowGraph::getExitBasicBlock(BPatch_Vector<BPatch_basicBlock*>& nbb)
 {
-  /*   for (func_instance::BlockSet::const_iterator iter = ll_func()->exitBlocks().begin();
+  /*   for (patch_function::BlockSet::const_iterator iter = ll_func()->exitBlocks().begin();
        iter != ll_func()->exitBlocks().end(); ++iter) { */
   for (PatchFunction::Blockset::const_iterator iter = ll_func()->exitBlocks().begin();
        iter != ll_func()->exitBlocks().end(); ++iter) {
@@ -636,7 +636,7 @@ bool BPatch_flowGraph::containsDynamicCallsites()
   return (ll_func()->getNumDynamicCalls() > 0);
 }
 
-func_instance *BPatch_flowGraph::ll_func() const {
+patch_function *BPatch_flowGraph::ll_func() const {
   return func_->lowlevel_func();
 }
 

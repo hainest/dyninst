@@ -28,7 +28,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 #include "DynPointMaker.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "instructionAPI/h/Instruction.h"
 

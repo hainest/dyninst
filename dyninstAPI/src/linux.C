@@ -33,7 +33,7 @@
 #include "binaryEdit.h"
 #include "dynproc/dynProcess.h"
 #include "image.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
 #include "os.h"
@@ -313,7 +313,7 @@ bool BinaryEdit::archSpecificMultithreadCapable() {
     if( mobj->isStaticExec() ) {
         int numSymsFound = 0;
         for(int i = 0; i < NUM_PTHREAD_SYMS; ++i) {
-            const std::vector<func_instance *> *tmpFuncs = 
+            const std::vector<patch_function *> *tmpFuncs = 
                 mobj->findFuncVectorByPretty(pthreadSyms[i]);
             if( tmpFuncs != NULL && tmpFuncs->size() ) numSymsFound++;
         }

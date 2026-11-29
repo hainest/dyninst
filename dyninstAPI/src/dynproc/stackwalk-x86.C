@@ -31,7 +31,7 @@
 #include "debug.h"
 #include "dynproc/dynProcess.h"
 #include "trampolines/baseTramp.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "frameChecker.h"
 #include "patching/patch_block.h"
 
@@ -186,7 +186,7 @@ using namespace Stackwalker;
 FrameFuncHelper::alloc_frame_t DynFrameHelper::allocatesFrame(Address addr)
 {
   FrameFuncHelper::alloc_frame_t result;
-  func_instance *func = proc_->findOneFuncByAddr(addr);
+  patch_function *func = proc_->findOneFuncByAddr(addr);
   std::set<Dyninst::DyninstAPI::patch_block*> blocks;
   Dyninst::DyninstAPI::patch_block *aBlock = NULL;
 
@@ -242,10 +242,10 @@ bool DynWandererHelper::isPrevInstrACall(Address addr, Address &target)
     // is the instruction just before the instruction at addr a call?
     // if so, set target to be the function it calls
      
-    std::set<func_instance *> funcs;
-    func_instance *calleeFunc = NULL;
+    std::set<patch_function *> funcs;
+    patch_function *calleeFunc = NULL;
     proc_->findFuncsByAddr(addr, funcs, true);
-    for (std::set<func_instance *>::iterator iter = funcs.begin();
+    for (std::set<patch_function *>::iterator iter = funcs.begin();
          iter != funcs.end(); ++iter) {
        for (PatchAPI::PatchFunction::Blockset::const_iterator c_iter = (*iter)->callBlocks().begin();
             c_iter != (*iter)->callBlocks().end(); ++c_iter) {
@@ -266,7 +266,7 @@ bool DynWandererHelper::isPrevInstrACall(Address addr, Address &target)
 
 WandererHelper::pc_state DynWandererHelper::isPCInFunc(Address func_entry, Address pc)
 {
-  func_instance *callee_func = proc_->findOneFuncByAddr(func_entry),
+  patch_function *callee_func = proc_->findOneFuncByAddr(func_entry),
                 *cur_func    = proc_->findOneFuncByAddr(pc);
 
   stackwalk_printf("[%s:%d] - DynWandererHelper called for func entry: %lx, pc: %lx - "

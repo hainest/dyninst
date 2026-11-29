@@ -38,7 +38,7 @@
 
 #include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "stackwalk/h/frame.h"
 
@@ -91,7 +91,7 @@ class Frame {
 
   instPoint *getPoint();
   baseTramp *getBaseTramp();
-  func_instance *getFunc();
+  patch_function *getFunc();
 
   bool	   isSignalFrame();
   bool 	   isInstrumentation();

@@ -38,7 +38,7 @@
 #include "dataflowAPI/h/Absloc.h"
 #include "patching/patch_block.h"
 
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
 namespace Relocation {
@@ -87,12 +87,12 @@ struct IPPatch : public Patch {
     Push, 
     Reg } Type;
  IPPatch(Type a, Address b, InstructionAPI::Instruction c,
-	 Dyninst::DyninstAPI::patch_block *d, func_instance *e) :
+	 Dyninst::DyninstAPI::patch_block *d, patch_function *e) :
   type(a), addr(b), reg((Register)-1), 
     thunk(0), 
     insn(c), block(d), func(e) {}
  IPPatch(Type a, Address b, Register c, Address d,
-	 InstructionAPI::Instruction e, Dyninst::DyninstAPI::patch_block *f, func_instance *g) :
+	 InstructionAPI::Instruction e, Dyninst::DyninstAPI::patch_block *f, patch_function *g) :
   type(a), addr(b), reg(c), thunk(d), 
     insn(e), block(f), func(g) {}
 
@@ -107,7 +107,7 @@ struct IPPatch : public Patch {
   // Necessary for live registers
   InstructionAPI::Instruction insn;
   Dyninst::DyninstAPI::patch_block *block;
-  func_instance *func;
+  patch_function *func;
 };
 
 

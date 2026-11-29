@@ -29,7 +29,7 @@
  */
 
 #include "patching/Patching.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "mapped_object.h"
 #include "patching/patch_block.h"
 
@@ -48,9 +48,9 @@ void DynPatchCallback::split_block_cb(PatchBlock *first, PatchBlock *second)
 
     // 2)
     Dyninst::DyninstAPI::patch_block *b1 = SCAST_BI(first);
-    std::vector<func_instance*> funcs;
+    std::vector<patch_function*> funcs;
     b1->getFuncs(std::back_inserter(funcs));
-    for (vector<func_instance*>::iterator fit = funcs.begin();
+    for (vector<patch_function*>::iterator fit = funcs.begin();
          fit != funcs.end();
          fit++)
     {

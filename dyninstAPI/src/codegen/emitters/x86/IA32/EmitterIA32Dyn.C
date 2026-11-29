@@ -1,13 +1,13 @@
 #include "arch-regs-x86.h"
 #include "EmitterIA32Dyn.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "inst-x86.h"
 #include "registerSpace/RealRegister.h"
 #include "registerSpace/registerSpace.h"
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterIA32Dyn::emitCallInstruction(codeGen &gen, func_instance *callee, Register ret) {
+  bool EmitterIA32Dyn::emitCallInstruction(codeGen &gen, patch_function *callee, Register ret) {
     // make the call
     // we are using an indirect call here because we don't know the
     // address of this instruction, so we can't use a relative call.

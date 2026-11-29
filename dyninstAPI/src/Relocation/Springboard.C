@@ -34,7 +34,7 @@
 #include "codegen/codegen.h"
 #include "patching/patch_block.h"
 #include "dyninstAPI/src/addressSpace.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 using namespace Dyninst;
 using namespace Relocation;
@@ -55,7 +55,7 @@ SpringboardBuilder::Ptr SpringboardBuilder::createFunc(FuncSet::const_iterator b
   Ptr ret = Ptr(new SpringboardBuilder(as));
   if (!ret) return ret;
   for (; begin != end; ++begin) {
-     func_instance *func = *begin;
+     patch_function *func = *begin;
      if(!ret->installed_springboards_->addFunc(func)) 
      {
         return Ptr();
@@ -123,7 +123,7 @@ bool SpringboardBuilder::generate(std::list<codeGen> &springboards,
    return true;
 }
 
-bool InstalledSpringboards::addFunc(func_instance* func)
+bool InstalledSpringboards::addFunc(patch_function* func)
 {
   if(!addBlocks(func, func->blocks().begin(), func->blocks().end())) return false;
   return true;
@@ -152,7 +152,7 @@ bool isNoneContained(std::set<ParseAPI::Block*> &blocks) {
 }
 
 template <typename BlockIter>
-bool InstalledSpringboards::addBlocks(func_instance* func, BlockIter blocks_begin, BlockIter blocks_end) {
+bool InstalledSpringboards::addBlocks(patch_function* func, BlockIter blocks_begin, BlockIter blocks_end) {
   // TODO: map these addresses to relocated blocks as well so we 
   // can do our thang.
   for (; blocks_begin != blocks_end; ++blocks_begin) {
@@ -278,7 +278,7 @@ bool SpringboardBuilder::generateMultiSpringboard(std::list<codeGen> &,
    return true;
 }
 
-bool InstalledSpringboards::conflict(Address start, Address end, bool inRelocated, func_instance* func, Priority p) {
+bool InstalledSpringboards::conflict(Address start, Address end, bool inRelocated, patch_function* func, Priority p) {
    if (inRelocated) 
        return conflictInRelocated(start, end);
 
@@ -415,7 +415,7 @@ bool InstalledSpringboards::conflictInRelocated(Address start, Address end) {
 }
 
 void InstalledSpringboards::registerBranch
-(Address start, Address end, const SpringboardReq::Destinations & dest, bool inRelocated, func_instance* func, Priority p) 
+(Address start, Address end, const SpringboardReq::Destinations & dest, bool inRelocated, patch_function* func, Priority p) 
 {
    // Remove the valid ranges for everything between start and end, using much the 
    // same logic as above.
@@ -489,7 +489,7 @@ void InstalledSpringboards::registerBranch
    }
 }
 
-void InstalledSpringboards::registerBranchInRelocated(Address start, Address end, func_instance* func, Priority p) {
+void InstalledSpringboards::registerBranchInRelocated(Address start, Address end, patch_function* func, Priority p) {
    overwrittenRelocatedCode_.insert(start, end, new SpringboardInfo(1, func, p)); 
 }
 
@@ -536,7 +536,7 @@ bool SpringboardBuilder::createRelocSpringboards(const SpringboardReq &req,
    Dyninst::DyninstAPI::patch_block *bbl = req.block;
    for (SpringboardReq::Destinations::const_iterator b_iter = req.destinations.begin(); 
        b_iter != req.destinations.end(); ++b_iter) {
-      func_instance *func = b_iter->first;
+      patch_function *func = b_iter->first;
       Address addr = b_iter->second;
       springboard_cerr << "Looking for addr " << hex << addr << " in function " << func->name() << dec << endl;
 

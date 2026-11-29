@@ -37,7 +37,7 @@
 #include "BPatch_libInfo.h"
 #include "BPatch_process.h"
 #include "dyninst_visibility.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "addressSpace.h"
 
@@ -90,7 +90,7 @@ void *BPatch_instruction::getAddress()
 }
 BPatch_point *BPatch_instruction::getInstPoint()
 {
-   func_instance *ifunc = parent->ifunc();
+   patch_function *ifunc = parent->ifunc();
    AddressSpace *proc = ifunc->proc();
    BPatch_addressSpace *bpproc = (BPatch_addressSpace *)proc->up_ptr();
    assert(bpproc);

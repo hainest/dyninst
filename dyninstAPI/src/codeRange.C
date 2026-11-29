@@ -36,7 +36,7 @@
 #include "dyninstAPI/src/image.h"
 #include "trampolines/baseTramp.h"
 #include "dyninstAPI/src/mapped_object.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "dynproc/dynProcess.h"
 #include "patching/patch_block.h"
@@ -52,7 +52,7 @@ Dyninst::DyninstAPI::patch_block *codeRange::is_basicBlockInstance() {
     return dynamic_cast<Dyninst::DyninstAPI::patch_block *>(this);
 }
 
-func_instance *codeRange::is_function() {
+patch_function *codeRange::is_function() {
    return NULL;
 }
 
@@ -467,7 +467,7 @@ void codeRange::print_range(Dyninst::Address) {
    bool print_comma = false;
    image *img_ptr = is_image();
    mapped_object *mapped_ptr = is_mapped_object();
-	func_instance *func_ptr = is_function();
+	patch_function *func_ptr = is_function();
    baseTramp *base_ptr = NULL;
    inferiorRPCinProgress *rpc_ptr = is_inferior_rpc();
 

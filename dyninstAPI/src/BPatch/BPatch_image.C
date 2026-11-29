@@ -38,7 +38,7 @@
 #include <string>
 #include <algorithm>
 #include "patching/instPoint.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "mapped_module.h"
 #include "mapped_object.h"
@@ -395,7 +395,7 @@ BPatch_Vector<BPatch_function*> *BPatch_image::findFunction(const char *name,
 
    if (NULL == strpbrk(name, REGEX_CHARSET)) {
       //  usual case, no regex
-      std::vector<func_instance *> foundIntFuncs;
+      std::vector<patch_function *> foundIntFuncs;
       for (unsigned i=0; i<as.size(); i++) {
          as[i]->findFuncsByAll(std::string(name), foundIntFuncs);
       }
@@ -458,13 +458,13 @@ BPatch_Vector<BPatch_function*> *BPatch_image::findFunction(const char *name,
    // point, so it might as well be top-level. This is also an
    // excellent candidate for a "value-added" library.
 
-   std::vector<func_instance *> all_funcs;
+   std::vector<patch_function *> all_funcs;
    for (unsigned i=0; i<as.size(); i++) {
       as[i]->getAllFunctions(all_funcs);
    }
 
    for (unsigned ai = 0; ai < all_funcs.size(); ai++) {
-      func_instance *func = all_funcs[ai];
+      patch_function *func = all_funcs[ai];
       // If it matches, push onto the vector
       // Check all pretty names (and then all mangled names if 
       // there is no match)
@@ -542,7 +542,7 @@ BPatch_image::findFunction(BPatch_Vector<BPatch_function *> &funcs,
       void *user_data, int showError, 
       bool incUninstrumentable)
 {
-   std::vector<func_instance *> all_funcs;
+   std::vector<patch_function *> all_funcs;
    std::vector<AddressSpace *> as;
    addSpace->getAS(as);
    assert(as.size());
@@ -551,7 +551,7 @@ BPatch_image::findFunction(BPatch_Vector<BPatch_function *> &funcs,
       as[i]->getAllFunctions(all_funcs);
 
    for (unsigned ai = 0; ai < all_funcs.size(); ai++) {
-      func_instance *func = all_funcs[ai];
+      patch_function *func = all_funcs[ai];
       // If it matches, push onto the vector
       // Check all pretty names (and then all mangled names if there is no match)
       bool found_match = false;
@@ -598,7 +598,7 @@ BPatch_function *BPatch_image::findFunction(unsigned long addr)
    std::vector<AddressSpace *> as;
    addSpace->getAS(as);
    assert(as.size());
-   func_instance *ifunc = as[0]->findOneFuncByAddr(addr);
+   patch_function *ifunc = as[0]->findOneFuncByAddr(addr);
    if (!ifunc)
       return NULL;
 
@@ -609,7 +609,7 @@ bool BPatch_image::findFunction(Dyninst::Address addr,
                                    BPatch_Vector<BPatch_function *> &funcs)
 {
    std::vector<AddressSpace *> as;
-   std::set<func_instance *> ifuncs;
+   std::set<patch_function *> ifuncs;
    bool result;
 
    addSpace->getAS(as);
@@ -620,7 +620,7 @@ bool BPatch_image::findFunction(Dyninst::Address addr,
       return false;
 
    assert(ifuncs.size());
-   for (std::set<func_instance *>::iterator iter = ifuncs.begin();
+   for (std::set<patch_function *>::iterator iter = ifuncs.begin();
        iter != ifuncs.end(); ++iter) 
    {
       BPatch_function *bpfunc = addSpace->findOrCreateBPFunc(*iter, NULL);
@@ -1046,7 +1046,7 @@ bool BPatch_image::parseNewFunctions(BPatch_Vector<BPatch_module*> &affectedModu
                  eit++)
             {  // add entry blocks, they may have existed previously, in which
                // case they are not included in newBlocks
-               func_instance *func = allobjs[i]->findFuncByEntry(*eit);
+               patch_function *func = allobjs[i]->findFuncByEntry(*eit);
                if (func) {
                   mods.insert( func->mod() );
                }

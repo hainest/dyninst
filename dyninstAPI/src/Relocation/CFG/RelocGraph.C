@@ -42,7 +42,7 @@ RelocGraph::~RelocGraph() {
    for (Edges::iterator iter = edges.begin(); iter != edges.end(); ++iter) {
       delete *iter;
    }
-   std::set<func_instance*> funcs_to_clean;
+   std::set<patch_function*> funcs_to_clean;
    RelocBlock *cur = head;
    while (cur) {
       RelocBlock *next = cur->next();
@@ -112,7 +112,7 @@ void RelocGraph::addRelocBlockAfter(RelocBlock *cur, RelocBlock *t) {
 }
 
    
-RelocBlock *RelocGraph::find(Dyninst::DyninstAPI::patch_block *b, func_instance *f) const {
+RelocBlock *RelocGraph::find(Dyninst::DyninstAPI::patch_block *b, patch_function *f) const {
    InstanceMap::const_iterator iter = reloc.find(b->start());
    if (iter == reloc.end()) return NULL;
    SubMap::const_iterator iter2 = iter->second.find(f);
@@ -121,13 +121,13 @@ RelocBlock *RelocGraph::find(Dyninst::DyninstAPI::patch_block *b, func_instance 
    return iter2->second;
 }
 
-RelocBlock *RelocGraph::findSpringboard(Dyninst::DyninstAPI::patch_block *b, func_instance *f) const {
+RelocBlock *RelocGraph::findSpringboard(Dyninst::DyninstAPI::patch_block *b, patch_function *f) const {
    Map::const_iterator iter = springboards.find(std::make_pair(b, f));
    if (iter == springboards.end()) return NULL;
    return iter->second;
 }
 
-bool RelocGraph::setSpringboard(Dyninst::DyninstAPI::patch_block *from, func_instance *func, RelocBlock *to) {
+bool RelocGraph::setSpringboard(Dyninst::DyninstAPI::patch_block *from, patch_function *func, RelocBlock *to) {
    if (springboards.find(std::make_pair(from, func)) == springboards.end()) return false;
    springboards[std::make_pair(from, func)] = to;
    return true;

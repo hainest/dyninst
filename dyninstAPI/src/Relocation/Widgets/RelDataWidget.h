@@ -33,7 +33,7 @@
 
 #include <string>
 #include "Widget.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/patch_block.h"
 
 namespace Dyninst {
@@ -80,7 +80,7 @@ struct RelDataPatch : public Patch {
   virtual unsigned estimate(codeGen &templ);
   virtual ~RelDataPatch() {}
 
-  void setFunc(func_instance *_func) { func = _func; }
+  void setFunc(patch_function *_func) { func = _func; }
   void setBlock(Dyninst::DyninstAPI::patch_block *_block) { block = _block; }
   
   InstructionAPI::Instruction orig_insn;
@@ -88,7 +88,7 @@ struct RelDataPatch : public Patch {
   Address orig{};
 
 private:
-  func_instance *func{};
+  patch_function *func{};
   Dyninst::DyninstAPI::patch_block *block{};
 };
 

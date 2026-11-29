@@ -96,11 +96,11 @@ class DynRemoveSnipCommand : public Command {
 class DynReplaceFuncCommand : public Command {
   public:
     DynReplaceFuncCommand(AddressSpace* as,
-                          func_instance* old_func,
-                          func_instance* new_func);
+                          patch_function* old_func,
+                          patch_function* new_func);
     static DynReplaceFuncCommand* create(AddressSpace* as,
-                      func_instance* old_func,
-                      func_instance* new_func);
+                      patch_function* old_func,
+                      patch_function* new_func);
     virtual ~DynReplaceFuncCommand() {}
 
     virtual bool run();
@@ -108,8 +108,8 @@ class DynReplaceFuncCommand : public Command {
 
   protected:
     AddressSpace* as_;
-    func_instance *old_func_;
-    func_instance *new_func_;
+    patch_function *old_func_;
+    patch_function *new_func_;
 };
 
 /* Dyninst-specific Modify Function call */
@@ -117,12 +117,12 @@ class DynModifyCallCommand : public Command {
   public:
     DynModifyCallCommand(AddressSpace* as,
                          DyninstAPI::patch_block* block,
-                         func_instance* new_func,
-                         func_instance* context);
+                         patch_function* new_func,
+                         patch_function* context);
     static DynModifyCallCommand* create(AddressSpace* as,
                       DyninstAPI::patch_block* block,
-                      func_instance* new_func,
-                      func_instance* context);
+                      patch_function* new_func,
+                      patch_function* context);
     virtual ~DynModifyCallCommand() {}
 
     virtual bool run();
@@ -131,8 +131,8 @@ class DynModifyCallCommand : public Command {
   protected:
     AddressSpace* as_;
     DyninstAPI::patch_block *block_;
-    func_instance *new_func_;
-    func_instance *context_;
+    patch_function *new_func_;
+    patch_function *context_;
 };
 
 /* Dyninst-specific Remove Function call */
@@ -140,10 +140,10 @@ class DynRemoveCallCommand : public Command {
   public:
     DynRemoveCallCommand(AddressSpace* as,
                          DyninstAPI::patch_block* block,
-                         func_instance* context);
+                         patch_function* context);
     static DynRemoveCallCommand* create(AddressSpace* as,
                       DyninstAPI::patch_block* block,
-                      func_instance* context);
+                      patch_function* context);
     virtual ~DynRemoveCallCommand() {}
 
     virtual bool run();
@@ -152,7 +152,7 @@ class DynRemoveCallCommand : public Command {
   protected:
     AddressSpace* as_;
     DyninstAPI::patch_block *block_;
-    func_instance *context_;
+    patch_function *context_;
 };
 
 

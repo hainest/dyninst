@@ -31,7 +31,7 @@
 #include "dynproc/dynProcess.h"
 #include "dynproc/frame.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "symtabAPI/h/Symtab.h"
 using namespace SymtabAPI;
@@ -42,7 +42,7 @@ using namespace SymtabAPI;
 // specified by entry and base_addr.  If it has been bound, then the callee 
 // function is returned in "target_pdf", else it returns false.
 bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &entry, 
-		func_instance *&target_pdf, Address base_addr) 
+		patch_function *&target_pdf, Address base_addr) 
 {
 
 	if (isTerminated()) return false;
@@ -78,12 +78,12 @@ bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &entry,
 }
 
 bool PCProcess::bindPLTEntry(const SymtabAPI::relocationEntry &entry, Address base_addr, 
-                           func_instance * origFunc, Address target_addr) {
+                           patch_function * origFunc, Address target_addr) {
    fprintf(stderr, "[PCProcess::bindPLTEntry] Relocation Entry location target: %lx, relocation: %lx - base_addr: %lx, original_function: %lx, original_name: %s, new_target: %lx\n", entry.target_addr(), entry.rel_addr(), base_addr, origFunc->getPtrAddress(), origFunc->name().c_str(), target_addr);
    return true;
 }
 
-bool writeFunctionPtr(AddressSpace *p, Address addr, func_instance *f)
+bool writeFunctionPtr(AddressSpace *p, Address addr, patch_function *f)
 {
     // 64-bit ELF PowerPC Linux uses r2 for TOC base register
     if (p->getAddressWidth() == sizeof(uint64_t)) {

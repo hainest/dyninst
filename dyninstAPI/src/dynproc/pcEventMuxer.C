@@ -36,7 +36,7 @@
 #include "mapped_object.h"
 #include "registerSpace/registerSpace.h"
 #include "registerSpace/RegisterConversion.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "Mailbox.h"
 #include "PCErrors.h"

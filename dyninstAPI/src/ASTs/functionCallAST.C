@@ -5,7 +5,7 @@
 #include "codegen/codegen.h"
 #include "debug.h"
 #include "emitter.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "functionCallAST.h"
 
 #include <iomanip>
@@ -32,7 +32,7 @@ bool functionCallAST::initRegisters(codeGen &gen) {
   }
 
   // We also need a function object.
-  func_instance *callee = func_;
+  patch_function *callee = func_;
   if(!callee) {
     // Painful lookup time
     callee = gen.addrSpace()->findOnlyOneFunction(func_name_.c_str());
@@ -60,10 +60,10 @@ bool functionCallAST::generateCode_phase2(codeGen &gen, Address &,
   // dependent fn which calls it back for each operand... Have to
   // fix those as well to pass location...
 
-  func_instance *use_func = func_;
+  patch_function *use_func = func_;
 
   if(!use_func && !func_addr_) {
-    // We purposefully don't cache the func_instance object; the AST nodes
+    // We purposefully don't cache the patch_function object; the AST nodes
     // are process independent, and functions kinda are.
     use_func = gen.addrSpace()->findOnlyOneFunction(func_name_.c_str());
     if(!use_func) {
@@ -166,7 +166,7 @@ functionCallAST::Ptr functionCallAST::namedCall(std::string name, std::vector<co
     return namedCall(std::move(name), args);
   }
 
-  func_instance *ifunc = addrSpace->findOnlyOneFunction(name);
+  patch_function *ifunc = addrSpace->findOnlyOneFunction(name);
   if(ifunc == NULL) {
     ast_printf("%s[%d]: Can't find function %s\n", FILE__, __LINE__, name.c_str());
     return functionCallAST::Ptr();

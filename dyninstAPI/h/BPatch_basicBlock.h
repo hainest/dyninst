@@ -44,7 +44,7 @@
 //#include "BPatch_edge.h"
 
 class image;
-class func_instance;
+class patch_function;
 class instPoint;
 class BPatch_point;
 class BPatch_edge;
@@ -112,7 +112,7 @@ class DYNINST_EXPORT BPatch_basicBlock {
   friend class BPatch_flowGraph;
   friend class TarjanDominator;
   friend class dominatorCFG;
-  friend class func_instance;
+  friend class patch_function;
   friend class BPatch_instruction;
   friend std::ostream& operator<<(std::ostream&,BPatch_basicBlock&);
   friend Dyninst::ParseAPI::Block *Dyninst::ParseAPI::convert(const BPatch_basicBlock *);
@@ -152,7 +152,7 @@ class DYNINST_EXPORT BPatch_basicBlock {
   BPatch_flowGraph *fg() const { return flowGraph; }
   Dyninst::DyninstAPI::patch_block *block() const { return iblock; }
   BPatch_function *func() const;
-  func_instance *ifunc() const;
+  patch_function *ifunc() const;
 
  protected:
 

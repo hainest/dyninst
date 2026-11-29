@@ -40,7 +40,7 @@
 #include "dynproc/dynProcess.h"
 #include "compiler_annotations.h"
 #include "codegen/codegen.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "registerSpace/registerSpace.h"
 #include "bitArray.h"
@@ -410,7 +410,7 @@ instPoint *codeGen::point() const {
     return ip_;
 }
 
-func_instance *codeGen::func() const {
+patch_function *codeGen::func() const {
     if (f_) return f_;
     if (ip_) return ip_->func();
     return NULL;

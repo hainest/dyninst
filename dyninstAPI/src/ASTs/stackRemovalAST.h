@@ -39,7 +39,7 @@
 #include <string>
 
 class codeGen;
-class func_instance;
+class patch_function;
 
 namespace Dyninst { namespace DyninstAPI {
 
@@ -51,7 +51,7 @@ public:
     return boost::make_shared<stackRemovalAST>(size, stackAST::GENERIC_AST);
   }
 
-  static Ptr canary(int size, func_instance *func, bool canaryAfterPrologue,
+  static Ptr canary(int size, patch_function *func, bool canaryAfterPrologue,
                            long canaryHeight) {
     return boost::make_shared<stackRemovalAST>(size, stackAST::CANARY_AST, func,
                                                   canaryAfterPrologue, canaryHeight);
@@ -59,7 +59,7 @@ public:
 
   explicit stackRemovalAST(int s, MSpecialType t = GENERIC_AST) : size(s), type(t) {}
 
-  stackRemovalAST(int s, MSpecialType t, func_instance *func, bool canaryAfterPrologue,
+  stackRemovalAST(int s, MSpecialType t, patch_function *func, bool canaryAfterPrologue,
                      long canaryHeight)
       : size(s), type(t), func_(func), canaryAfterPrologue_(canaryAfterPrologue),
         canaryHeight_(canaryHeight) {}
@@ -77,7 +77,7 @@ private:
   int size{};
   MSpecialType type{};
 
-  func_instance *func_{};
+  patch_function *func_{};
   bool canaryAfterPrologue_{};
   long canaryHeight_{};
 };

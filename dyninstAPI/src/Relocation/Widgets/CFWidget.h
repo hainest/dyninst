@@ -37,7 +37,7 @@
 #include "common/src/dyn_register.h"
 #include "patching/patch_block.h"
 
-class func_instance;
+class patch_function;
 class instPoint;
 
 namespace NS_x86 {
@@ -208,7 +208,7 @@ struct CFPatch : public Patch {
  CFPatch(Type a,
 		 InstructionAPI::Instruction b,
 		 TargetInt *c,
-		 const func_instance *d,
+		 const patch_function *d,
 		 Address e = 0);
   
   virtual bool apply(codeGen &gen, CodeBuffer *buf);
@@ -218,7 +218,7 @@ struct CFPatch : public Patch {
   Type type;
   InstructionAPI::Instruction orig_insn;
   TargetInt *target;
-  const func_instance *func;
+  const patch_function *func;
   Address origAddr_;  
   arch_insn *ugly_insn;
   unsigned char* insn_ptr;

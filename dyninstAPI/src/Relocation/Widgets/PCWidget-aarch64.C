@@ -34,7 +34,7 @@
 #include "../CFG/RelocBlock.h"
 #include "../CodeBuffer.h"
 #include "../CodeTracker.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 #include "dyninstAPI/src/addressSpace.h" // For determining which type of getPC to emit
 #include "registerSpace/RegisterConversion.h"

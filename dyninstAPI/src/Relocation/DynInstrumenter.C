@@ -30,7 +30,7 @@
 #include "DynInstrumenter.h"
 #include "BPatch_point.h"
 #include "BPatch_addressSpace.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "Snippet.h"
 #include "patching/patch_block.h"
 
@@ -109,14 +109,14 @@ bool DynRemoveSnipCommand::undo() {
 
 /* Replace Function Command */
 DynReplaceFuncCommand::DynReplaceFuncCommand(AddressSpace* as,
-                          func_instance* old_func,
-                          func_instance* new_func)
+                          patch_function* old_func,
+                          patch_function* new_func)
       : as_(as), old_func_(old_func), new_func_(new_func) {
 }
 
 DynReplaceFuncCommand* DynReplaceFuncCommand::create(AddressSpace* as,
-                      func_instance* old_func,
-                      func_instance* new_func) {
+                      patch_function* old_func,
+                      patch_function* new_func) {
   return (new DynReplaceFuncCommand(as, old_func, new_func));
 }
 
@@ -133,15 +133,15 @@ bool DynReplaceFuncCommand::undo() {
 /* Modify Call Command */
 DynModifyCallCommand::DynModifyCallCommand(AddressSpace* as,
                           dapi::patch_block* block,
-                          func_instance* new_func,
-                          func_instance* context)
+                          patch_function* new_func,
+                          patch_function* context)
       : as_(as), block_(block), new_func_(new_func), context_(context) {
 }
 
 DynModifyCallCommand* DynModifyCallCommand::create(AddressSpace* as,
                       dapi::patch_block* block,
-                      func_instance* new_func,
-                      func_instance* context) {
+                      patch_function* new_func,
+                      patch_function* context) {
       return new DynModifyCallCommand(as, block, new_func, context);
     }
 
@@ -158,13 +158,13 @@ bool DynModifyCallCommand::undo() {
 /* Remove Call Command */
 DynRemoveCallCommand::DynRemoveCallCommand(AddressSpace* as,
                          dapi::patch_block* block,
-                         func_instance* context)
+                         patch_function* context)
       : as_(as), block_(block), context_(context) {
 }
 
 DynRemoveCallCommand* DynRemoveCallCommand::create(AddressSpace* as,
                       dapi::patch_block* block,
-                      func_instance* context) {
+                      patch_function* context) {
       return new DynRemoveCallCommand(as, block, context);
 }
 
@@ -180,7 +180,7 @@ bool DynRemoveCallCommand::undo() {
 }
 
 bool DynInstrumenter::isInstrumentable(PatchFunction* f) {
-  func_instance* func = static_cast<func_instance*>(f);
+  patch_function* func = static_cast<patch_function*>(f);
   if (func) {
     return func->ifunc()->isInstrumentable();
   }

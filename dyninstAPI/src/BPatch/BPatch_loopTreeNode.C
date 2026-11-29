@@ -30,7 +30,7 @@
 
 #define BPATCH_FILE
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_libInfo.h"
 #include "dyninstAPI/h/BPatch_loopTreeNode.h"
 #include "dyninstAPI/h/BPatch_basicBlockLoop.h"
@@ -60,7 +60,7 @@ BPatch_loopTreeNode::BPatch_loopTreeNode(BPatch_flowGraph* fg,
     vector<PatchFunction*> patchCallees;
     tree->getCallees(patchCallees);
     for (auto fit = patchCallees.begin(); fit != patchCallees.end(); ++fit) {
-        func_instance * func = SCAST_FI(*fit);
+        patch_function * func = SCAST_FI(*fit);
         if (func->getPowerPreambleFunc() != NULL) continue; 
         callees.push_back(func);
     }

@@ -406,7 +406,7 @@ bool EmitterAmdgpu::emitMoveRegToReg(registerSlot * /* src */, registerSlot * /*
 
 Register EmitterAmdgpu::emitCall(opCode /* op */, codeGen & /* gen */,
                                        const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> & /* operands */,
-                                       func_instance * /* callee */) {
+                                       patch_function * /* callee */) {
   assert(!"emitCall not implemented yet");
   return 0;
 }
@@ -493,7 +493,7 @@ bool EmitterAmdgpu::emitAdjustStackPointer(int /* index */, codeGen & /* gen */)
 }
 
 bool EmitterAmdgpu::clobberAllFuncCall(registerSpace * /* rs */,
-                                             func_instance * /* callee */) {
+                                             patch_function * /* callee */) {
   assert(!"clobberAllFuncCall not implemented yet");
   return false;
 }

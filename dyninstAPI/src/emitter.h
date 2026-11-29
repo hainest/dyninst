@@ -50,12 +50,12 @@ public:
   virtual ~Emitter() {}
 
   /*** Function calls and arguments ***/
-  virtual bool clobberAllFuncCall(registerSpace *rs,func_instance *callee) = 0;
-  virtual Register emitCall(opCode op, codeGen &gen, const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> &operands, func_instance *callee) = 0;
+  virtual bool clobberAllFuncCall(registerSpace *rs,patch_function *callee) = 0;
+  virtual Register emitCall(opCode op, codeGen &gen, const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> &operands, patch_function *callee) = 0;
   virtual void emitGetParam(Register dest, Register param_num, instPoint::Type pt_type, opCode op, bool addr_of, codeGen &gen) = 0;
-  virtual bool emitPLTCall(func_instance *, codeGen &) { assert(0); return false;}
-  virtual bool emitPLTJump(func_instance *, codeGen &) { assert(0); return false;}
-  virtual Address getInterModuleFuncAddr(func_instance *func, codeGen& gen) = 0;
+  virtual bool emitPLTCall(patch_function *, codeGen &) { assert(0); return false;}
+  virtual bool emitPLTJump(patch_function *, codeGen &) { assert(0); return false;}
+  virtual Address getInterModuleFuncAddr(patch_function *func, codeGen& gen) = 0;
   virtual Address getInterModuleVarAddr(const image_variable *var, codeGen& gen) = 0;
 
 

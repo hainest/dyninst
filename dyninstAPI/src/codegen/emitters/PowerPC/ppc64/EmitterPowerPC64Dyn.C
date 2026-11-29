@@ -27,7 +27,7 @@ namespace Dyninst { namespace DyninstAPI {
     Address dest = block->start();
 
     // We need the callee TOC, which we find by function, not by block.
-    std::vector<func_instance *> funcs;
+    std::vector<patch_function *> funcs;
     block->getFuncs(std::back_inserter(funcs));
     Address callee_toc = gen.addrSpace()->getTOCoffsetInfo(funcs[0]);
 

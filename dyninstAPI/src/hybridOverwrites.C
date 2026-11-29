@@ -37,7 +37,7 @@
 #include "BPatch_module.h"
 #include "dynproc/dynProcess.h"
 #include "BPatch_point.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "debug.h"
 #include "DynAST.h"
 #include "dataflowAPI/h/Absloc.h"
@@ -363,7 +363,7 @@ void HybridAnalysisOW::owLoop::instrumentOverwriteLoop(Address writeInsn)
 
                 BPatch_basicBlock *src = outEdges[eIdx]->getSource();
                 if (src->lowlevel_block()->isShared()) {
-                   vector<func_instance*> funcs;
+                   vector<patch_function*> funcs;
                    src->lowlevel_block()->getFuncs(std::back_inserter(funcs));
                    for (unsigned int fidx=0; fidx < outEdges.size(); fidx++) {
                       if (funcs[fidx] != src->getFlowGraph()->getFunction()->lowlevel_func()) {
@@ -652,7 +652,7 @@ BPatch_basicBlockLoop* HybridAnalysisOW::getParentLoop(BPatch_function &func, Ad
                 vector<BPatch_basicBlockLoop*> callWriteLoops;
                 BPatch_basicBlockLoop* firstNoCallLoop = NULL;
                 for (unsigned fidx=1; fidx < stacks[writeStackIdx].size(); fidx++) {
-                    func_instance *curIntF = stacks[writeStackIdx][fidx].getFunc();
+                    patch_function *curIntF = stacks[writeStackIdx][fidx].getFunc();
                     if (!curIntF) {
                         break; // we haven't parsed at the function's call
                                // fallthrough address, if there is a loop here
@@ -663,7 +663,7 @@ BPatch_basicBlockLoop* HybridAnalysisOW::getParentLoop(BPatch_function &func, Ad
                         findOrCreateBPFunc(curIntF, NULL);
                     // translate PC to unrelocated version
                     Address origPC = stacks[writeStackIdx][fidx].getPC();
-                    vector<func_instance*> tmp1;
+                    vector<patch_function*> tmp1;
                     baseTramp *tmp2;
                     proc()->lowlevel_process()->getAddrInfo
                         (stacks[writeStackIdx][fidx].getPC(),origPC,tmp1,tmp2);

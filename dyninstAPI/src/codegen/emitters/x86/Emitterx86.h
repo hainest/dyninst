@@ -63,7 +63,7 @@ namespace Dyninst { namespace DyninstAPI {
     void emitVstore(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Address dst,
                     codeGen &gen, int size = 4, AddressSpace * proc = NULL) final override;
 
-    virtual bool emitCallInstruction(codeGen &, func_instance *, Register) = 0;
+    virtual bool emitCallInstruction(codeGen &, patch_function *, Register) = 0;
 
     void emitAddrSpecLoad(const BPatch_addrSpec_NP *as, Dyninst::Register dest, int stackShift, codeGen &gen) override final;
 
@@ -85,7 +85,7 @@ namespace Dyninst { namespace DyninstAPI {
 
     virtual bool emitXorRegSegReg(Register dest, Register base, int disp, codeGen &gen) = 0;
 
-    Address getInterModuleFuncAddr(func_instance *func, codeGen &gen) override;
+    Address getInterModuleFuncAddr(patch_function *func, codeGen &gen) override;
 
     Address getInterModuleVarAddr(const image_variable *var, codeGen &gen) override;
 

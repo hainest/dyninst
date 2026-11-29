@@ -36,7 +36,7 @@
 #include "common/src/stats.h"
 #include "patching/instPoint.h"
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dyninstAPI/src/mapped_object.h"
 
 #include "Instruction.h"
@@ -48,11 +48,11 @@ using namespace Dyninst::InstructionAPI;
 
 // hasBeenBound: returns false
 // dynamic linking not implemented on this platform
-bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &,func_instance *&, Address ) {
+bool PCProcess::hasBeenBound(const SymtabAPI::relocationEntry &,patch_function *&, Address ) {
     return false;
 }
 
 bool PCProcess::bindPLTEntry(const SymtabAPI::relocationEntry &entry, Address base_addr, 
-                           func_instance *, Address target_addr) {
+                           patch_function *, Address target_addr) {
    return false;
 }

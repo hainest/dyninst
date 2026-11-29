@@ -39,7 +39,7 @@ class AddressSpace;
 
 #include "dataflowAPI/h/Absloc.h"
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 
 namespace Dyninst {
    namespace InstructionAPI {

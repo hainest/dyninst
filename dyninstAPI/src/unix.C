@@ -36,7 +36,7 @@
 #include "mapped_module.h"
 #include "dynproc/dynProcess.h"
 #include "dynproc/dynThread.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "binaryEdit.h"
 #include "common/src/dyninst_filesystem.h"
 #include <sys/stat.h>
@@ -134,8 +134,8 @@ bool PCProcess::multithread_capable(bool ignoreIfMtNotSet) {
  * to libpthread, then to libc, then to the process.
  **/
 static void findThreadFuncs(PCProcess *p, std::string func,
-                            std::vector<func_instance *> &result) {
-    const std::vector<func_instance*>* found = NULL;
+                            std::vector<patch_function *> &result) {
+    const std::vector<patch_function*>* found = NULL;
     mapped_object *lpthread = p->findObject("libpthread*", true);
     if (lpthread)
         found = lpthread->findFuncVectorByMangled(func);
@@ -178,13 +178,13 @@ bool PCProcess::instrumentMTFuncs() {
     assert(ptself_syms.size() == 1);
     Address dyn_pthread_self = ptself_syms[0]->getAddress();
     //Find pthread_self
-    std::vector<func_instance *> pthread_self_funcs;
+    std::vector<patch_function *> pthread_self_funcs;
     findThreadFuncs(this, "pthread_self", pthread_self_funcs);
     if (pthread_self_funcs.size() != 1) {
         fprintf(stderr, "[%s:%d] - Found %ld pthread_self functions, expected 1\n",
                 __FILE__, __LINE__, (long) pthread_self_funcs.size());
         for (unsigned j=0; j<pthread_self_funcs.size(); j++) {
-            func_instance *ps = pthread_self_funcs[j];
+            patch_function *ps = pthread_self_funcs[j];
             fprintf(stderr, "[%s:%d] - %s in module %s at %lx\n", __FILE__, __LINE__,
                     ps->prettyName().c_str(), ps->mod()->fileName().c_str(),
                     ps->addr());

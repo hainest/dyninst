@@ -55,7 +55,7 @@ Address EmitterAmdgpu::getInterModuleVarAddr(const image_variable * /* var */, c
   return 0;
 }
 
-Address EmitterAmdgpu::getInterModuleFuncAddr(func_instance * /* func */, codeGen & /* gen */) {
+Address EmitterAmdgpu::getInterModuleFuncAddr(patch_function * /* func */, codeGen & /* gen */) {
   assert(!"Not implemented for AMDGPU");
   return 0;
 }

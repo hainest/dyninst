@@ -41,7 +41,7 @@
 #include "mapped_object.h"
 #include "BPatch_module.h"
 #include "dyntypes.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_function.h"
 #include "debug.h"
 #include "BPatch_point.h"
@@ -165,7 +165,7 @@ bool BPatch_object::findPoints(Dyninst::Address addr,
   Dyninst::DyninstAPI::patch_block *blk = obj->findOneBlockByAddr(addr);
    if (!blk) return false;
 
-   std::vector<func_instance *> funcs;
+   std::vector<patch_function *> funcs;
    blk->getFuncs(std::back_inserter(funcs));
    for (unsigned i = 0; i < funcs.size(); ++i) {
       BPatch_module *bpmod = img->findOrCreateModule(funcs[i]->mod());

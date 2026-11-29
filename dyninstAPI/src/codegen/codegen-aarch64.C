@@ -36,7 +36,7 @@
 #include "dyninstAPI/src/addressSpace.h"
 #include "dyninstAPI/src/inst-aarch64.h"
 #include "codegen/emitters/aarch64/EmitterAarch64.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "arch-aarch64.h"
 
 void insnCodeGen::generate(codeGen &gen, instruction &insn) {

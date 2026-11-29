@@ -56,7 +56,7 @@ private:
     static baseTramp *createForIRPC(AddressSpace *as);
     static baseTramp *fork(baseTramp *parBT, AddressSpace *child);
 
-    func_instance *func() const;
+    patch_function *func() const;
     instPoint *point() const { return point_; }
     instPoint *instP() const { return point(); }
     AddressSpace *proc() const;

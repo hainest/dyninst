@@ -48,7 +48,6 @@ class BPatch_builtInTypeCollection;
 class BPatch_addressSpace;
 class BPatch_process;
 class BPatch_statement;
-class func_instance;
 class int_variable;
 class instPoint;
 class AddressSpace;

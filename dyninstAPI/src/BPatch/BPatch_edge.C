@@ -31,7 +31,7 @@
 #define BPATCH_FILE
 
 #include "dyninst_visibility.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "BPatch_edge.h"
 #include "BPatch_flowGraph.h"
 #include "BPatch_basicBlock.h"

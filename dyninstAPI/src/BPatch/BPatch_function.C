@@ -34,7 +34,7 @@
 
 #include <string.h>
 #include <string>
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "ASTs/ast.h"
 #include "patching/instPoint.h"
 
@@ -82,7 +82,7 @@ using Dyninst::PatchAPI::Point;
 int bpatch_function_count = 0;
 
 BPatch_function::BPatch_function(BPatch_addressSpace *_addSpace, 
-                                 func_instance *_func,
+                                 patch_function *_func,
                                  BPatch_module *_mod) :
 	addSpace(_addSpace), 
    lladdSpace(_func->proc()),
@@ -109,7 +109,7 @@ BPatch_function::BPatch_function(BPatch_addressSpace *_addSpace,
  * Constructor that creates the BPatch_function with return type.
  *
  */
-BPatch_function::BPatch_function(BPatch_addressSpace *_addSpace, func_instance *_func,
+BPatch_function::BPatch_function(BPatch_addressSpace *_addSpace, patch_function *_func,
 				 BPatch_type * _retType, BPatch_module *_mod) :
 	addSpace(_addSpace),
    lladdSpace(_func->proc()),
@@ -416,13 +416,13 @@ bool BPatch_function::removeInstrumentation(bool useInsertionSet)
     return removedAll;
 }
 
-/* Gets unresolved instPoints from func_instance and converts them to
+/* Gets unresolved instPoints from patch_function and converts them to
    BPatch_points, puts them in unresolvedCF */
 void BPatch_function::getUnresolvedControlTransfers
 (BPatch_Vector<BPatch_point *> &unresolvedCF/*output*/)
 {
-   const func_instance::BlockSet &blocks = func->unresolvedCF();
-   for (func_instance::BlockSet::const_iterator iter = blocks.begin(); iter != blocks.end(); ++iter) {
+   const patch_function::BlockSet &blocks = func->unresolvedCF();
+   for (patch_function::BlockSet::const_iterator iter = blocks.begin(); iter != blocks.end(); ++iter) {
       // We want to instrument before the last instruction, since we can pull out
       // the target at that point. Technically, we want to instrument the sink edge;
       // but we can't do that yet. 
@@ -448,13 +448,13 @@ void BPatch_function::getUnresolvedControlTransfers
    }
 }
 
-/* Gets abrupt end instPoints from func_instance and converts them to
+/* Gets abrupt end instPoints from patch_function and converts them to
    BPatch_points, puts them in abruptEnds */
 void BPatch_function::getAbruptEndPoints
 (BPatch_Vector<BPatch_point *> &abruptEnds/*output*/)
 {
-   const func_instance::BlockSet &blocks = func->abruptEnds();
-   for (func_instance::BlockSet::const_iterator iter = blocks.begin(); iter != blocks.end(); ++iter) {
+   const patch_function::BlockSet &blocks = func->abruptEnds();
+   for (patch_function::BlockSet::const_iterator iter = blocks.begin(); iter != blocks.end(); ++iter) {
       // We just want to know if this code is executed, so use a "start of block" point.
       instPoint *point = instPoint::blockEntry(func, *iter);
       BPatch_point *curPoint = addSpace->findOrCreateBPPoint
@@ -472,9 +472,9 @@ void BPatch_function::getCallerPoints(std::vector<BPatch_point*>& callerPoints)
    for (std::vector<Dyninst::DyninstAPI::patch_block *>::iterator iter = callerBlocks.begin();
         iter != callerBlocks.end(); ++iter) 
    {
-      vector<func_instance*> callerFuncs;
+      vector<patch_function*> callerFuncs;
       (*iter)->getFuncs(std::back_inserter(callerFuncs));
-      for (vector<func_instance*>::iterator fit = callerFuncs.begin();
+      for (vector<patch_function*>::iterator fit = callerFuncs.begin();
            fit != callerFuncs.end();
            fit++)
       {
@@ -508,9 +508,9 @@ void BPatch_function::getEntryPoints(BPatch_Vector<BPatch_point *> &entryPoints/
 }
 
 void BPatch_function::getExitPoints(BPatch_Vector<BPatch_point *> &exitPoints) {
-  func_instance::Points pts;
+  patch_function::Points pts;
   func->funcExitPoints(&pts);
-  for (func_instance::Points::iterator i = pts.begin(); i != pts.end(); i++) {
+  for (patch_function::Points::iterator i = pts.begin(); i != pts.end(); i++) {
     instPoint *point = *i;
     BPatch_point *curPoint = addSpace->findOrCreateBPPoint(this, point, BPatch_locExit);
     exitPoints.push_back(curPoint);
@@ -972,7 +972,7 @@ bool BPatch_function::getAddressRange(Dyninst::Address &start, Dyninst::Address 
  */
 bool BPatch_function::isInstrumentable()
 {
-     return ((func_instance *)func)->isInstrumentable();
+     return ((patch_function *)func)->isInstrumentable();
 }
 
 // Return TRUE if the function resides in a shared lib, FALSE otherwise
@@ -1020,14 +1020,14 @@ bool BPatch_function::findOverlapping(BPatch_Vector<BPatch_function *> &funcs) {
     assert(func);
     assert(addSpace);
 
-    std::set<func_instance *> overlappingIntFuncs;
+    std::set<patch_function *> overlappingIntFuncs;
     if (!func->getSharingFuncs(overlappingIntFuncs)) {
         // No overlapping functions
         return false;
     }
 
     // We now need to map from func_instances to BPatch_functions
-    for (std::set<func_instance *>::iterator iter = overlappingIntFuncs.begin();
+    for (std::set<patch_function *>::iterator iter = overlappingIntFuncs.begin();
          iter != overlappingIntFuncs.end(); ++iter) {
        funcs.push_back(addSpace->findOrCreateBPFunc(*iter,
                                                      mod));
@@ -1056,9 +1056,9 @@ void BPatch_function::relocateFunction()
 
 bool BPatch_function::getSharedFuncs(set<BPatch_function*> &sharedFuncs)
 {
-   std::set<func_instance *> ishared;
+   std::set<patch_function *> ishared;
    if (!func->getSharingFuncs(ishared)) return false;
-   for (std::set<func_instance *>::iterator iter = ishared.begin();
+   for (std::set<patch_function *>::iterator iter = ishared.begin();
         iter != ishared.end(); ++iter) {
       sharedFuncs.insert(getAddSpace()->findOrCreateBPFunc(*iter,
                                                            getModule()));

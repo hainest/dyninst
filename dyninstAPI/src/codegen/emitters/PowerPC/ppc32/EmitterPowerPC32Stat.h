@@ -43,20 +43,20 @@ namespace Dyninst { namespace DyninstAPI {
   public:
     virtual ~EmitterPowerPC32Stat() = default;
 
-    bool emitPLTCall(func_instance *dest, codeGen &gen) override;
+    bool emitPLTCall(patch_function *dest, codeGen &gen) override;
 
-    bool emitPLTJump(func_instance *dest, codeGen &gen) override;
+    bool emitPLTJump(patch_function *dest, codeGen &gen) override;
 
     bool emitTOCCall(block_instance *dest, codeGen &gen) override;
 
     bool emitTOCJump(block_instance *dest, codeGen &gen) override;
 
   private:
-    bool emitCallInstruction(codeGen &, func_instance *, bool, Address) override;
+    bool emitCallInstruction(codeGen &, patch_function *, bool, Address) override;
 
-    Register emitCallReplacement(opCode, codeGen &, func_instance *);
+    Register emitCallReplacement(opCode, codeGen &, patch_function *);
 
-    bool emitPLTCommon(func_instance *dest, bool call, codeGen &gen);
+    bool emitPLTCommon(patch_function *dest, bool call, codeGen &gen);
 
     bool emitTOCCommon(block_instance *dest, bool call, codeGen &gen);
   };

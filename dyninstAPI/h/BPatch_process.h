@@ -60,7 +60,7 @@ class BPatch_process;
 class BPatch_point;
 class BPatch_funcMap;
 class BPatch_instpMap;
-class func_instance;
+class patch_function;
 class rpcMgr;
 class HybridAnalysis;
 struct batchInsertionRecord;
@@ -224,9 +224,9 @@ class DYNINST_EXPORT BPatch_process : public BPatch_addressSpace {
   // this function should go away as soon as Paradyn links against Dyninst
   PCProcess *lowlevel_process() const { return llproc; }
   // These internal funcs trigger callbacks registered to matching events
-  bool triggerStopThread(instPoint *intPoint, func_instance *intFunc, 
+  bool triggerStopThread(instPoint *intPoint, patch_function *intFunc, 
 			 int cb_ID, void *retVal);
-  bool triggerSignalHandlerCB(instPoint *point, func_instance *func, long signum, 
+  bool triggerSignalHandlerCB(instPoint *point, patch_function *func, long signum, 
 			      BPatch_Vector<Dyninst::Address> *handlers); 
   bool triggerCodeOverwriteCB(instPoint * faultPoint,
 			      Dyninst::Address faultTarget); 

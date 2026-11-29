@@ -172,7 +172,7 @@ public:
   void emitMoveRegBlock(Register src, Register dest, uint32_t numRegs, codeGen &gen);
 
   Register emitCall(opCode op, codeGen &gen, const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> &operands,
-                    func_instance *callee);
+                    patch_function *callee);
 
   void emitGetRetVal(Register dest, bool addr_of, codeGen &gen);
 
@@ -213,7 +213,7 @@ public:
 
   bool emitAdjustStackPointer(int index, codeGen &gen);
 
-  bool clobberAllFuncCall(registerSpace *rs, func_instance *callee);
+  bool clobberAllFuncCall(registerSpace *rs, patch_function *callee);
 
   // The additional interfaces
 
@@ -257,7 +257,7 @@ protected:
 
 private:
 
-  Address getInterModuleFuncAddr(func_instance *func, codeGen& gen) /* override */;
+  Address getInterModuleFuncAddr(patch_function *func, codeGen& gen) /* override */;
   Address getInterModuleVarAddr(const image_variable *var, codeGen& gen) /* override */;
 };
 

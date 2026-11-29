@@ -41,7 +41,7 @@
 #include "../DynInstrumenter.h"
 
 class instPoint;
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
 
@@ -79,7 +79,7 @@ class Modification : public Transformer {
     bool wrapFunction(RelocBlock *trace, RelocGraph *);
 
     RelocBlock *makeRelocBlock(Dyninst::DyninstAPI::patch_block *block,
-			       func_instance *func, 
+			       patch_function *func, 
 			       RelocBlock *cur,
 			       RelocGraph *cfg);
 
@@ -88,18 +88,18 @@ class Modification : public Transformer {
     const FuncWrapMap &funcWraps_;
 
     struct WrapperPredicate {
-       WrapperPredicate(func_instance *f);
-       func_instance *f_;
+       WrapperPredicate(patch_function *f);
+       patch_function *f_;
        bool operator()(RelocEdge *e);
     };
 
     struct WrapperPatch : public Patch {
-      WrapperPatch(func_instance *func, std::string name) : func_(func), name_(name) {}
+      WrapperPatch(patch_function *func, std::string name) : func_(func), name_(name) {}
        virtual bool apply(codeGen &gen, CodeBuffer *buf);
        virtual unsigned estimate(codeGen &) { return 0; }
        virtual ~WrapperPatch() {}
 
-       func_instance *func_;
+       patch_function *func_;
        std::string name_;
     };
     

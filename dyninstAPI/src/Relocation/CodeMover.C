@@ -36,7 +36,7 @@
 #include "instructionAPI/h/InstructionDecoder.h" // for debug
 
 #include "dyninstAPI/src/addressSpace.h" // Also for debug
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/patch_block.h"
 #include "dyninstAPI/src/debug.h"
 #include "CodeTracker.h"
@@ -90,7 +90,7 @@ bool CodeMover::addFunctions(FuncSet::const_iterator begin,
    // keeps pointing at the original resolver, and ld.so runs it correctly so
    // callers still reach the resolved implementation.
    std::map<mapped_object *, std::set<Offset> > ifuncResolverOffsets;
-   auto isIfuncResolver = [&ifuncResolverOffsets](func_instance *func) -> bool {
+   auto isIfuncResolver = [&ifuncResolverOffsets](patch_function *func) -> bool {
       mapped_object *obj = func->obj();
       if (!obj) return false;
       auto it = ifuncResolverOffsets.find(obj);
@@ -112,7 +112,7 @@ bool CodeMover::addFunctions(FuncSet::const_iterator begin,
 
    // A vector of Functions is just an extended vector of basic blocks...
    for (; begin != end; ++begin) {
-      func_instance *func = *begin;
+      patch_function *func = *begin;
       if (!func->isInstrumentable()) {
 	relocation_cerr << "\tFunction " << func->symTabName() << " is non-instrumentable, skipping" << endl;
          continue;
@@ -138,14 +138,14 @@ bool CodeMover::addFunctions(FuncSet::const_iterator begin,
 }
 
 template <typename RelocBlockIter>
-bool CodeMover::addRelocBlocks(RelocBlockIter begin, RelocBlockIter end, func_instance *f) {
+bool CodeMover::addRelocBlocks(RelocBlockIter begin, RelocBlockIter end, patch_function *f) {
    for (; begin != end; ++begin) {
      addRelocBlock(SCAST_BI(*begin), f);
    }
    return true;
 }
 
-bool CodeMover::addRelocBlock(Dyninst::DyninstAPI::patch_block *bbl, func_instance *f) {
+bool CodeMover::addRelocBlock(Dyninst::DyninstAPI::patch_block *bbl, patch_function *f) {
    RelocBlock * block = RelocBlock::createReloc(bbl, f);
    if (!block)
       return false;
@@ -285,7 +285,7 @@ SpringboardMap &CodeMover::sBoardMap(AddressSpace *) {
            iter != priorityMap_.end(); ++iter) {
          Dyninst::DyninstAPI::patch_block *bbl = iter->first.first;
          const Priority &p = iter->second;
-         func_instance *func = iter->first.second;
+         patch_function *func = iter->first.second;
 
 	 relocation_cerr << "Func " << func->symTabName() << " / block " 
 			 << hex << bbl->start() << " /w/ priority " << p 

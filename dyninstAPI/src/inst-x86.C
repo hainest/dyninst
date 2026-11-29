@@ -44,7 +44,7 @@
 #include "common/src/stats.h"
 #include "dyninstAPI/src/os.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "codegen/codegen.h"
 #include "dyninstAPI/src/inst-x86.h"
 #include "trampolines/baseTramp.h"
@@ -149,7 +149,7 @@ int tramp_pre_frame_size_32 = 36; //Stack space allocated by 'pushf; pusha'
 
 bool can_do_relocation(PCProcess *proc,
                        const std::vector<std::vector<Frame> > &stackWalks,
-                       func_instance *instrumented_func)
+                       patch_function *instrumented_func)
 {
    bool can_do_reloc = true;
 
@@ -157,12 +157,12 @@ bool can_do_relocation(PCProcess *proc,
    // relocation
    Address begAddr = instrumented_func->addr();
    for (unsigned walk_itr = 0; walk_itr < stackWalks.size(); walk_itr++) {
-     std::vector<func_instance *> stack_funcs =
+     std::vector<patch_function *> stack_funcs =
        proc->pcsToFuncs(stackWalks[walk_itr]);
      
      // for every frame in thread stack walk
      for(unsigned i=0; i<stack_funcs.size(); i++) {
-       func_instance *stack_func = stack_funcs[i];
+       patch_function *stack_func = stack_funcs[i];
        Address pc = stackWalks[walk_itr][i].getPC();
        
        if( stack_func == instrumented_func ) {

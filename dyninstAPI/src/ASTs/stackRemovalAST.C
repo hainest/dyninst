@@ -2,6 +2,7 @@
 #include "registerSpace/RegisterConversion.h"
 #include "stackRemovalAST.h"
 #include "arch-regs-x86.h"
+#include "patching/patch_function.h"
 
 #include <iomanip>
 #include <sstream>
@@ -150,7 +151,7 @@ bool stackRemovalAST::generateCode_phase2(codeGen &gen, Address &,
     // NOTE: Skipping saving live registers that will be clobbered by the call because this will be
     // non-returning
     std::vector<codeGenASTPtr> operands;
-    func_instance *func = func_; // c&p'd from AstCallNode
+    patch_function *func = func_; // c&p'd from AstCallNode
     codeBufIndex_t preCallIndex = gen.getIndex();
     emitter->emitCallInstruction(gen, func, canaryReg);
     codeBufIndex_t postCallIndex = gen.getIndex();

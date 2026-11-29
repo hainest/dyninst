@@ -39,7 +39,7 @@
 #include "common/src/bitmath.h"
 #include "compiler_annotations.h"
 #include "codegen/codegen.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "Symbol.h"
 #include "dyninstAPI/src/emit-x86.h"
 #include "dyninstAPI/src/inst-x86.h"
@@ -850,7 +850,7 @@ void EmitterAMD64::emitStoreRelative(Register src, Address offset, Register base
    look at the first level and not do recursive, since we would have to also
    store and reexamine every call out instead of doing it on the fly like before*/
 bool EmitterAMD64::clobberAllFuncCall( registerSpace *rs,
-                                       func_instance *callee)
+                                       patch_function *callee)
 		   
 {
    if (callee == NULL) return false;
@@ -880,7 +880,7 @@ bool EmitterAMD64::clobberAllFuncCall( registerSpace *rs,
 static Register amd64_arg_regs[] = {REGNUM_RDI, REGNUM_RSI, REGNUM_RDX, REGNUM_RCX, REGNUM_R8, REGNUM_R9};
 #define AMD64_ARG_REGS (sizeof(amd64_arg_regs) / sizeof(Register))
 Register EmitterAMD64::emitCall(opCode op, codeGen &gen, const std::vector<Dyninst::DyninstAPI::codeGenASTPtr> &operands,
-                                func_instance *callee)
+                                patch_function *callee)
 {
    assert(op == callOp);
    std::vector <Register> srcs;
@@ -1074,7 +1074,7 @@ Register EmitterAMD64::emitCall(opCode op, codeGen &gen, const std::vector<Dynin
    return ret;
 }
 
-bool EmitterAMD64Dyn::emitCallInstruction(codeGen &gen, func_instance *callee, Register) {
+bool EmitterAMD64Dyn::emitCallInstruction(codeGen &gen, patch_function *callee, Register) {
    // make the call (using an indirect call)
    //emitMovImmToReg64(REGNUM_EAX, callee->addr(), true, gen);
    //emitSimpleInsn(0xff, gen); // group 5
@@ -1109,15 +1109,15 @@ bool EmitterAMD64Dyn::emitCallInstruction(codeGen &gen, func_instance *callee, R
 }
 
 
-bool EmitterAMD64Stat::emitCallInstruction(codeGen &gen, func_instance *callee, Register) {
+bool EmitterAMD64Stat::emitCallInstruction(codeGen &gen, patch_function *callee, Register) {
    //fprintf(stdout, "at emitCallInstruction: callee=%s\n", callee->prettyName().c_str());
 
    AddressSpace *addrSpace = gen.addrSpace();
    Address dest;
 
-   // find func_instance reference in address space
+   // find patch_function reference in address space
    // (refresh func_map)
-   std::vector<func_instance *> funcs;
+   std::vector<patch_function *> funcs;
    addrSpace->findFuncsByAll(callee->prettyName(), funcs);
 
    // test to see if callee is in a shared module
@@ -1135,7 +1135,7 @@ bool EmitterAMD64Stat::emitCallInstruction(codeGen &gen, func_instance *callee, 
    return true;
 }
 
-bool EmitterAMD64Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
+bool EmitterAMD64Stat::emitPLTJump(patch_function *callee, codeGen &gen) {
    // create or retrieve jump slot
    Address dest = getInterModuleFuncAddr(callee, gen);
    GET_PTR(insn, gen);
@@ -1150,7 +1150,7 @@ bool EmitterAMD64Stat::emitPLTJump(func_instance *callee, codeGen &gen) {
    return true;
 }
 
-bool EmitterAMD64Stat::emitPLTCall(func_instance *callee, codeGen &gen) {
+bool EmitterAMD64Stat::emitPLTCall(patch_function *callee, codeGen &gen) {
    // create or retrieve jump slot
    Address dest = getInterModuleFuncAddr(callee, gen);
    GET_PTR(insn, gen);
@@ -1474,7 +1474,7 @@ static bool isCloneFunc(baseTramp *inst)
 {
    if (!inst || !inst->point() || !inst->point()->func())
       return false;
-   func_instance *f = inst->point()->func();
+   patch_function *f = inst->point()->func();
    for (auto it = f->symtab_names_begin(); it != f->symtab_names_end(); ++it) {
       if (Dyninst::SymtabAPI::Symbol::isClone(*it))
          return true;

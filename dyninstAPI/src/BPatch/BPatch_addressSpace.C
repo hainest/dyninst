@@ -31,7 +31,7 @@
 #define BPATCH_FILE
 
 #include "binaryEdit.h"
-#include "patching/function.h" // Dyninst::PatchAPI::PatchFunction
+#include "patching/patch_function.h" // Dyninst::PatchAPI::PatchFunction
 #include "codeRange.h"
 #include "addressSpace.h"
 #include "dynproc/dynProcess.h"
@@ -93,7 +93,7 @@ BPatch_addressSpace::~BPatch_addressSpace()
 BPatch_function *BPatch_addressSpace::findOrCreateBPFunc(Dyninst::PatchAPI::PatchFunction* ifunc,
                                                          BPatch_module *bpmod)
 {
-   func_instance *fi = static_cast<func_instance *>(ifunc);
+   patch_function *fi = static_cast<patch_function *>(ifunc);
    if (!bpmod)
       bpmod = image->findOrCreateModule(fi->mod());
    assert(bpmod);
@@ -104,7 +104,7 @@ BPatch_function *BPatch_addressSpace::findOrCreateBPFunc(Dyninst::PatchAPI::Patc
       return bpf;
    }
 
-   // check to see if the func_instance refers to a different
+   // check to see if the patch_function refers to a different
    // module, and that module contains a bpatch_func
    BPatch_module* containing = NULL;
    if (fi->mod() != NULL) {
@@ -135,7 +135,7 @@ BPatch_point *BPatch_addressSpace::findOrCreateBPPoint(BPatch_function *bpfunc,
 {
    instPoint *ip = static_cast<instPoint *>(p);
    assert(ip);
-   func_instance *fi = static_cast<func_instance *>(ip->func());
+   patch_function *fi = static_cast<patch_function *>(ip->func());
    if (!fi) return NULL; // PatchAPI can create function-less points, but we can't represent them as BPatch_points
 
    BPatch_module *mod = image->findOrCreateModule(fi->mod());
@@ -201,7 +201,7 @@ BPatch_point *BPatch_addressSpace::createBPPointCB(AddressSpace *a,
                                                    Dyninst::PatchAPI::PatchFunction *pf,
                                                    Dyninst::PatchAPI::Point *p, int type)
 {
-   func_instance *fi = static_cast<func_instance *>(pf);
+   patch_function *fi = static_cast<patch_function *>(pf);
    instPoint *ip  = static_cast<instPoint *>(p);
    BPatch_addressSpace *aS = (BPatch_addressSpace *)a->up_ptr();
    assert(aS);
@@ -491,7 +491,7 @@ bool BPatch_addressSpace::revertReplaceFunction(BPatch_function &oldFunc)
   if (!getMutationsActive())
     return false;
 
-  func_instance *func = oldFunc.lowlevel_func();
+  patch_function *func = oldFunc.lowlevel_func();
 
   func->proc()->revertReplacedFunction(func);
 
@@ -534,7 +534,7 @@ bool BPatch_addressSpace::revertWrapFunction(BPatch_function *original)
 {
    assert(original->lowlevel_func());
 
-   func_instance *func = original->lowlevel_func();
+   patch_function *func = original->lowlevel_func();
    assert(func);
 
    func->proc()->revertWrapFunction(func);
@@ -753,9 +753,9 @@ bool BPatch_addressSpace::findFuncsByRange(Address startAddr,
     // find the first code range in the region
     mapped_object* mobj = as[0]->findObject(startAddr);
     assert(mobj);
-    set<func_instance*> intFuncs;
+    set<patch_function*> intFuncs;
     mobj->findFuncsByRange(startAddr,endAddr,intFuncs);
-    set<func_instance*>::iterator fIter = intFuncs.begin();
+    set<patch_function*>::iterator fIter = intFuncs.begin();
     for (; fIter != intFuncs.end(); fIter++) {
         BPatch_function * bpfunc = findOrCreateBPFunc(*fIter,NULL);
         bpFuncs.insert(bpfunc);
@@ -781,12 +781,12 @@ bool BPatch_addressSpace::findFunctionsByAddr(Address addr, std::vector<BPatch_f
     assert(as.size());
 
     // grab the funcs, return false if there aren't any
-    std::set<func_instance*> intfuncs;
+    std::set<patch_function*> intfuncs;
     if (!as[0]->findFuncsByAddr( addr, intfuncs )) {
         return false;
     }
     // convert to BPatch_functions
-    for (std::set<func_instance *>::iterator fiter=intfuncs.begin();
+    for (std::set<patch_function *>::iterator fiter=intfuncs.begin();
          fiter != intfuncs.end(); fiter++)
     {
         funcs.push_back(findOrCreateBPFunc(*fiter, NULL));

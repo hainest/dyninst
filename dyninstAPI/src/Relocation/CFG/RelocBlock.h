@@ -36,14 +36,14 @@
 #include <utility>
 #include "dyntypes.h"
 #include "codegen/codegen.h" // codeGen
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "instructionAPI/h/Instruction.h" // Instruction::Ptr
 #include "CFG.h"
 #include "dyninstAPI/src/Relocation/CodeMover.h"
 #include "RelocEdge.h"
 
 class baseTramp;
-class func_instance;
+class patch_function;
 
 namespace Dyninst {
   namespace DyninstAPI {
@@ -81,13 +81,13 @@ class RelocBlock {
       Stub } Type;
 
    // Standard creation
-   static RelocBlock *createReloc(Dyninst::DyninstAPI::patch_block *block, func_instance *func);
+   static RelocBlock *createReloc(Dyninst::DyninstAPI::patch_block *block, patch_function *func);
    // Instpoint creation
    static RelocBlock *createInst(instPoint *point, Address a, 
-                        Dyninst::DyninstAPI::patch_block *block, func_instance *func);
+                        Dyninst::DyninstAPI::patch_block *block, patch_function *func);
    // Stub creation; we're creating an empty RelocBlock associated
    // with some other block/function/thing
-   static RelocBlock *createStub(Dyninst::DyninstAPI::patch_block *block, func_instance *func);
+   static RelocBlock *createStub(Dyninst::DyninstAPI::patch_block *block, patch_function *func);
 
    RelocBlock *next() { return next_; }
    RelocBlock *prev() { return prev_; }
@@ -102,7 +102,7 @@ class RelocBlock {
 
    Address origAddr() const { return origAddr_; }
    int id() const { return id_; }
-   func_instance *func() const { return func_; }
+   patch_function *func() const { return func_; }
    Dyninst::DyninstAPI::patch_block *block() const { return block_; }
    mapped_object *obj() const;
    std::string format() const;
@@ -129,7 +129,7 @@ class RelocBlock {
 
  private:
    
-  RelocBlock(Dyninst::DyninstAPI::patch_block *block, func_instance *f)
+  RelocBlock(Dyninst::DyninstAPI::patch_block *block, patch_function *f)
      : origAddr_(block->start()),
       block_(block),
       func_(f),
@@ -140,7 +140,7 @@ class RelocBlock {
       next_(NULL),
       type_(Relocated) {}
    // Constructor for a trace inserted later
-  RelocBlock(Address a, Dyninst::DyninstAPI::patch_block *b, func_instance *f)
+  RelocBlock(Address a, Dyninst::DyninstAPI::patch_block *b, patch_function *f)
       :origAddr_(a),
       block_(b),
       func_(f),
@@ -152,7 +152,7 @@ class RelocBlock {
       type_(Instrumentation) { 
    }
 
-  RelocBlock(Address a, Dyninst::DyninstAPI::patch_block *b, func_instance *f, bool relocateType)
+  RelocBlock(Address a, Dyninst::DyninstAPI::patch_block *b, patch_function *f, bool relocateType)
       :origAddr_(a),
       block_(b),
       func_(f),
@@ -187,7 +187,7 @@ class RelocBlock {
    Address origAddr_;
    Dyninst::DyninstAPI::patch_block *block_;
    // If we're a func-specific copy
-   func_instance *func_; 
+   patch_function *func_; 
 
    int id_;
    Label label_;  

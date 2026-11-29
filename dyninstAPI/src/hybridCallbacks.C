@@ -35,7 +35,7 @@
 #include "BPatch_function.h"
 #include "BPatch_module.h"
 #include "patching/instPoint.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "dynproc/dynProcess.h"
 #include "PatchModifier.h"
 #include "BPatch_image.h"
@@ -353,11 +353,11 @@ void HybridAnalysis::virtualFreeCB(BPatch_point *, void *t) {
 		return;
 	}
 
-	std::set<func_instance *> deletedFuncs;
+	std::set<patch_function *> deletedFuncs;
 	for (Address i = virtualFreeAddr_; i < (virtualFreeAddr_ + virtualFreeSize_); ++i) {
 		proc()->lowlevel_process()->findFuncsByAddr(i, deletedFuncs);
 	}
-	for (std::set<func_instance *>::iterator iter = deletedFuncs.begin();
+	for (std::set<patch_function *>::iterator iter = deletedFuncs.begin();
 		iter != deletedFuncs.end(); ++iter)
 	{
 		BPatch_function * bpfunc = proc()->findOrCreateBPFunc(*iter, NULL);
@@ -426,7 +426,7 @@ void HybridAnalysis::abruptEndCB(BPatch_point *point, void *)
     // not just a big chunk of zeroes, in which case the first
     // 00 00 instruction will probably raise an exception
     using namespace ParseAPI;
-    func_instance *pfunc = point->llpoint()->func();
+    patch_function *pfunc = point->llpoint()->func();
     CodeRegion *reg = pfunc->ifunc()->region();
     unsigned char * regptr = (unsigned char *) reg->getPtrToInstruction(reg->offset());
     Address regSize = reg->high() - reg->offset();
@@ -491,7 +491,7 @@ static int getPreCallPoints(ParseAPI::Block* blk,
         if(!pfunc) {
             continue;
         }
-        func_instance *iFunc = llproc->findFunction(pfunc);
+        patch_function *iFunc = llproc->findFunction(pfunc);
         instPoint *iPoint = instPoint::preCall(iFunc, iFunc->obj()->findBlock(blk));
         if (iPoint) {
             BPatch_function *bpFunc = proc->findOrCreateBPFunc(iFunc,NULL);
@@ -508,7 +508,7 @@ static int getPreCallPoints(ParseAPI::Block* blk,
 // that we've found a call block that actually called the function
 // we're returning from 
 void HybridAnalysis::getCallBlocks(Address retAddr, 
-                   func_instance *retFunc,
+                   patch_function *retFunc,
                    Dyninst::DyninstAPI::patch_block *retBlock,
                    pair<ParseAPI::Block*, Address> & returningCallB, // output
                    set<ParseAPI::Block*> & callBlocks) // output
@@ -553,9 +553,9 @@ void HybridAnalysis::getCallBlocks(Address retAddr,
        bit++) 
    {
       if (BPatch_defensiveMode != retFunc->obj()->hybridMode()) {
-          const func_instance *origF = llproc->isFunctionReplacement(retFunc);
+          const patch_function *origF = llproc->isFunctionReplacement(retFunc);
           if (origF) {
-              retFunc = const_cast<func_instance*>(origF);
+              retFunc = const_cast<patch_function*>(origF);
           }
       }
 

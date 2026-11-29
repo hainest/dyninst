@@ -50,7 +50,7 @@ class BPatch_module;
 class PCProcess;
 class PCThread;
 class PCEventHandler;
-class func_instance;
+class patch_function;
 
 //Keep old versions defined, that way someone can test if we're more
 // at or more recent than version 5.1 with '#if defined(DYNINST_5_1)'
@@ -101,7 +101,7 @@ class DYNINST_EXPORT BPatch {
     friend class BPatch_process;
     friend class BPatch_point;
     friend class PCProcess;
-    friend class func_instance;
+    friend class patch_function;
 
     BPatch_libInfo *info; 
 

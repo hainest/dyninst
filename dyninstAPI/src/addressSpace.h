@@ -61,7 +61,7 @@
 class codeRange;
 class replacedFunctionCall;
 
-class func_instance;
+class patch_function;
 
 class parse_func;
 class parse_block;
@@ -82,7 +82,7 @@ class fileDescriptor;
 using namespace Dyninst;
 //using namespace SymtabAPI;
 
-class func_instance;
+class patch_function;
 class int_symbol;
 
 class Dyn_Symbol;
@@ -126,8 +126,8 @@ class AddressSpace : public InstructionSource {
    //   ... if F_c is not specified, we use NULL
    // F specifies the replacement callee; if we want to remove the call entirely,
    // also use NULL
-   //typedef std::map<Dyninst::DyninstAPI::patch_block *, std::map<func_instance *, func_instance *> > CallModMap;
-   //typedef std::map<func_instance *, func_instance *> FuncModMap;
+   //typedef std::map<Dyninst::DyninstAPI::patch_block *, std::map<patch_function *, patch_function *> > CallModMap;
+   //typedef std::map<patch_function *, patch_function *> FuncModMap;
     
     // Down-conversion functions
     PCProcess *proc();
@@ -166,7 +166,7 @@ class AddressSpace : public InstructionSource {
                                 uint32_t amount,
                                 const void *inSelf) = 0;
 
-    Address getTOCoffsetInfo(func_instance *);
+    Address getTOCoffsetInfo(patch_function *);
 
     // Memory allocation
     // We don't specify how it should be done, only that it is. The model is
@@ -223,18 +223,18 @@ class AddressSpace : public InstructionSource {
     // findFuncByName: returns function associated with "func_name"
     // This routine checks both the a.out image and any shared object images 
     // for this function
-    //func_instance *findFuncByName(const std::string &func_name);
+    //patch_function *findFuncByName(const std::string &func_name);
     
     bool findFuncsByAll(const std::string &funcname,
-                        std::vector<func_instance *> &res,
+                        std::vector<patch_function *> &res,
                         const std::string &libname = "");
     
     // Specific versions...
     bool findFuncsByPretty(const std::string &funcname,
-                           std::vector<func_instance *> &res,
+                           std::vector<patch_function *> &res,
                            const std::string &libname = "");
     bool findFuncsByMangled(const std::string &funcname, 
-                            std::vector<func_instance *> &res,
+                            std::vector<patch_function *> &res,
                             const std::string &libname = "");
     
     bool findVarsByAll(const std::string &varname,
@@ -243,7 +243,7 @@ class AddressSpace : public InstructionSource {
     
     // And we often internally want to wrap the above to return one
     // and only one func...
-    virtual func_instance *findOnlyOneFunction(const std::string &name,
+    virtual patch_function *findOnlyOneFunction(const std::string &name,
                                               const std::string &libname = "",
                                               bool search_rt_lib = true);
 
@@ -256,26 +256,26 @@ class AddressSpace : public InstructionSource {
 
     // getAllFunctions: returns a vector of all functions defined in the
     // a.out and in the shared objects
-    void getAllFunctions(std::vector<func_instance *> &);
+    void getAllFunctions(std::vector<patch_function *> &);
     
     // Find the code sequence containing an address
-    bool findFuncsByAddr(Address addr, std::set<func_instance *> &funcs, bool includeReloc = false);
+    bool findFuncsByAddr(Address addr, std::set<patch_function *> &funcs, bool includeReloc = false);
     bool findBlocksByAddr(Address addr, std::set<Dyninst::DyninstAPI::patch_block *> &blocks, bool includeReloc = false);
     // Don't use this...
     // I take it back. Use it when you _know_ that you want one function,
     // picked arbitrarily, from the possible functions.
-    func_instance *findOneFuncByAddr(Address addr);
+    patch_function *findOneFuncByAddr(Address addr);
     // And the one thing that is unique: entry address!
-    func_instance *findFuncByEntry(Address addr);
+    patch_function *findFuncByEntry(Address addr);
     Dyninst::DyninstAPI::patch_block *findBlockByEntry(Address addr);
 
     // And a lookup by "internal" function to find clones during fork...
-    func_instance *findFunction(parse_func *ifunc);
+    patch_function *findFunction(parse_func *ifunc);
     Dyninst::DyninstAPI::patch_block *findBlock(parse_block *iblock);
     Dyninst::DyninstAPI::patch_edge *findEdge(ParseAPI::Edge *iedge);
 
 	// Fast lookups across all mapped_objects
-	func_instance *findFuncByEntry(const Dyninst::DyninstAPI::patch_block *block);
+	patch_function *findFuncByEntry(const Dyninst::DyninstAPI::patch_block *block);
     
     // true if the addrs are in the same object and region within the object
     bool sameRegion(Dyninst::Address addr1, Dyninst::Address addr2);
@@ -331,18 +331,18 @@ class AddressSpace : public InstructionSource {
     // instances since we generate them lazily.
     // Shouldn't this be an instPoint member function?
 
-    void modifyCall(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *newCallee, func_instance *context = NULL);
-    void revertCall(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *context = NULL);
-    void replaceFunction(func_instance *oldfunc, func_instance *newfunc);
-    bool wrapFunction(func_instance *original, 
-                      func_instance *wrapper, 
+    void modifyCall(Dyninst::DyninstAPI::patch_block *callBlock, patch_function *newCallee, patch_function *context = NULL);
+    void revertCall(Dyninst::DyninstAPI::patch_block *callBlock, patch_function *context = NULL);
+    void replaceFunction(patch_function *oldfunc, patch_function *newfunc);
+    bool wrapFunction(patch_function *original, 
+                      patch_function *wrapper, 
                       SymtabAPI::Symbol *clone);
-    void wrapFunctionPostPatch(func_instance *wrapped, Dyninst::SymtabAPI::Symbol *);
+    void wrapFunctionPostPatch(patch_function *wrapped, Dyninst::SymtabAPI::Symbol *);
 
-    void revertWrapFunction(func_instance *original);                      
-    void revertReplacedFunction(func_instance *oldfunc);
-    void removeCall(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *context = NULL);
-    const func_instance *isFunctionReplacement(func_instance *func) const;
+    void revertWrapFunction(patch_function *original);                      
+    void revertReplacedFunction(patch_function *oldfunc);
+    void removeCall(Dyninst::DyninstAPI::patch_block *callBlock, patch_function *context = NULL);
+    const patch_function *isFunctionReplacement(patch_function *func) const;
 
     // And this....
     typedef boost::shared_ptr<Dyninst::InstructionAPI::Instruction> InstructionPtr;
@@ -352,11 +352,11 @@ class AddressSpace : public InstructionSource {
 
     // Default to "nope"
     virtual bool hasBeenBound(const SymtabAPI::relocationEntry &, 
-                              func_instance *&, 
+                              patch_function *&, 
                               Address) { return false; }
     virtual bool bindPLTEntry(const SymtabAPI::relocationEntry & /*entry*/,
                               Address /*base_addr*/, 
-                              func_instance * /*target_func*/,
+                              patch_function * /*target_func*/,
                               Address /*target_addr*/) { return false; }
     
     // Trampoline guard get/set functions
@@ -371,7 +371,7 @@ class AddressSpace : public InstructionSource {
     //True if we need PIC to reference the given variable or function
     // from this addressSpace.
     bool needsPIC(int_variable *v); 
-    bool needsPIC(func_instance *f);
+    bool needsPIC(patch_function *f);
     bool needsPIC(AddressSpace *s);
     
     unsigned getAddressWidth() const;
@@ -456,14 +456,14 @@ class AddressSpace : public InstructionSource {
     // has been relocated to.
     void getRelocAddrs(Address orig,
                        Dyninst::DyninstAPI::patch_block *block,
-                       func_instance *func,
+                       patch_function *func,
                        std::list<Address> &relocs,
                        bool getInstrumentationAddrs) const;
 
 
     bool getAddrInfo(Address relocAddr,//input
                      Address &origAddr,
-                     std::vector<func_instance *> &origFuncs,
+                     std::vector<patch_function *> &origFuncs,
                      baseTramp *&baseTramp);
     typedef Relocation::CodeTracker::RelocInfo RelocInfo;
     bool getRelocInfo(Address relocAddr,
@@ -473,12 +473,12 @@ class AddressSpace : public InstructionSource {
     // Debugging method
     bool inEmulatedCode(Address addr);
 
-    std::map<func_instance*,std::vector<edgeStub> > 
+    std::map<patch_function*,std::vector<edgeStub> > 
     getStubs(const std::list<Dyninst::DyninstAPI::patch_block *> &owBBIs,
              const std::set<Dyninst::DyninstAPI::patch_block*> &delBBIs,
-             const std::list<func_instance*> &deadFuncs);
+             const std::list<patch_function*> &deadFuncs);
 
-    void addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *callFunc,
+    void addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, patch_function *callFunc,
                          Address padStart, unsigned size);
 
     void getPreviousInstrumentationInstances(baseTramp *bt,
@@ -486,7 +486,7 @@ class AddressSpace : public InstructionSource {
 					     std::set<Address>::iterator &e);
     void addInstrumentationInstance(baseTramp *bt, Address addr);
 
-    void addModifiedFunction(func_instance *func);
+    void addModifiedFunction(patch_function *func);
     void addModifiedBlock(Dyninst::DyninstAPI::patch_block *block);
 
  protected:
@@ -527,7 +527,7 @@ class AddressSpace : public InstructionSource {
     bool patchCode(Dyninst::Relocation::CodeMoverPtr cm,
 		   Dyninst::Relocation::SpringboardBuilderPtr spb);
 
-    typedef std::set<func_instance *> FuncSet;
+    typedef std::set<patch_function *> FuncSet;
     std::map<mapped_object *, FuncSet> modifiedFunctions_;
 
     bool relocateInt(FuncSet::const_iterator begin, FuncSet::const_iterator end, Address near);
@@ -540,8 +540,8 @@ class AddressSpace : public InstructionSource {
  protected:
     // defensive mode code
     typedef std::pair<Address, unsigned> DefensivePad;
-    std::map<Address, std::map<func_instance*,std::set<DefensivePad> > > forwardDefensiveMap_;
-    IntervalTree<Address, std::pair<func_instance*,Address> > reverseDefensiveMap_;
+    std::map<Address, std::map<patch_function*,std::set<DefensivePad> > > forwardDefensiveMap_;
+    IntervalTree<Address, std::pair<patch_function*,Address> > reverseDefensiveMap_;
 
     // Tracking instrumentation for fast removal
     std::map<baseTramp *, std::set<Address> > instrumentationInstances_;
@@ -551,7 +551,7 @@ class AddressSpace : public InstructionSource {
     // FuncModMap functionReplacements_;
     // FuncModMap functionWraps_;
 
-    std::map<func_instance *, Dyninst::SymtabAPI::Symbol *> wrappedFunctionWorklist_;
+    std::map<patch_function *, Dyninst::SymtabAPI::Symbol *> wrappedFunctionWorklist_;
 
   // PatchAPI stuffs
   public:

@@ -48,7 +48,7 @@
 #include "PatchMgr.h"
 
 class fileDescriptor;
-class func_instance;
+class patch_function;
 class memoryTracker;
 class depRelocation;
 
@@ -127,7 +127,7 @@ class BinaryEdit : public AddressSpace {
 
     // Default to "nope"
     virtual bool hasBeenBound(const SymtabAPI::relocationEntry &, 
-                              func_instance *&, 
+                              patch_function *&, 
                               Address) { return false; }
 
     // Should be easy if the process isn't _executing_ where
@@ -146,7 +146,7 @@ class BinaryEdit : public AddressSpace {
 
     bool writeFile(const std::string &newFileName);
     
-    virtual func_instance *findOnlyOneFunction(const std::string &name,
+    virtual patch_function *findOnlyOneFunction(const std::string &name,
                                               const std::string &libname = "",
                                               bool search_rt_lib = true);
 

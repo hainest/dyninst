@@ -41,7 +41,7 @@
 #include <string>
 #include <vector>
 
-class func_instance;
+class patch_function;
 
 namespace Dyninst { namespace DyninstAPI {
 
@@ -73,7 +73,7 @@ namespace Dyninst { namespace DyninstAPI {
       std::vector<ParseAPI::Function *> pFuncs;
       llb()->getFuncs(pFuncs);
       for (unsigned i = 0; i < pFuncs.size(); ++i) {
-        func_instance *func = findFunction(pFuncs[i]);
+        patch_function *func = findFunction(pFuncs[i]);
         *result = func;
         ++result;
       }
@@ -96,7 +96,7 @@ namespace Dyninst { namespace DyninstAPI {
     // NULL if not conclusive
     patch_block *getFallthroughBlock();
 
-    func_instance *callee();
+    patch_function *callee();
 
     std::string calleeName();
 
@@ -107,7 +107,7 @@ namespace Dyninst { namespace DyninstAPI {
     // Functions to avoid
     // These are convinence wrappers for really expensive
     // lookups, and thus should be avoided.
-    func_instance *entryOfFunc() const;
+    patch_function *entryOfFunc() const;
 
     bool isFuncExit() const;
 
@@ -116,11 +116,11 @@ namespace Dyninst { namespace DyninstAPI {
     void markModified();
 
   private:
-    void updateCallTarget(func_instance *func);
+    void updateCallTarget(patch_function *func);
 
-    func_instance *findFunction(ParseAPI::Function *);
+    patch_function *findFunction(ParseAPI::Function *);
 
-    func_instance *callee(std::string const &);
+    patch_function *callee(std::string const &);
   };
 
 }}

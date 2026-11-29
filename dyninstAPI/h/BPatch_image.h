@@ -305,7 +305,7 @@ class DYNINST_EXPORT BPatch_image: public BPatch_sourceObj {
   BPatch_Vector<BPatch_module *> removed_list;
   BPatch_Vector<BPatch_point *> unresolvedCF;
 
-  // These private "find" functions convert from internal func_instance
+  // These private "find" functions convert from internal patch_function
   // representation to the exported BPatch_Function type
   void findFunctionInImage(const char *name, image *img,
 			   BPatch_Vector<BPatch_function*> *funcs,

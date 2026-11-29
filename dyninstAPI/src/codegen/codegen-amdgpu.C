@@ -29,7 +29,7 @@
  */
 
 
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "codegen/codegen.h"
 #include "codegen/emitters/amdgpu/emit-amdgpu.h"
 #include "dyninstAPI/src/registerSpace/registerSpace.h"
@@ -63,7 +63,7 @@ void insnCodeGen::generateBranch(codeGen &gen, Dyninst::Address from, Dyninst::A
     patch_block *blockInstance = as->findBlockByEntry(from);
     assert(blockInstance);
 
-    func_instance *funcInstance = blockInstance->entryOfFunc();
+    patch_function *funcInstance = blockInstance->entryOfFunc();
     if (!funcInstance) {
       // FIXME:
       // This happens because springboard generates jumps twice and in the second round the basic block

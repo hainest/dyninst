@@ -55,7 +55,6 @@ class BPatch_process;
 class BPatch_point;
 class BPatch_funcMap;
 class BPatch_instpMap;
-class func_instance;
 class rpcMgr;
 struct batchInsertionRecord;
 

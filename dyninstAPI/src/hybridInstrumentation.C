@@ -36,7 +36,7 @@
 #include "BPatch_module.h"
 #include "BPatch_point.h"
 #include "debug.h"
-#include "patching/function.h"
+#include "patching/patch_function.h"
 #include "patching/instPoint.h"
 #include "debug.h"
 #include "dynproc/dynProcess.h"
@@ -894,7 +894,7 @@ bool HybridAnalysis::addIndirectEdgeIfNeeded(BPatch_point *sourcePt,
             etype = RET;
             mal_printf(" of type RET\n");
         } else {
-            func_instance *tFunc = targObj->findFuncByEntry(target);
+            patch_function *tFunc = targObj->findFuncByEntry(target);
             Block *srcBlk = sourcePt->llpoint()->block()->llb();
             if (tFunc && !tFunc->ifunc()->contains(srcBlk)) {
                 etype = CALL; // this edge is an indirect tail call
@@ -911,7 +911,7 @@ bool HybridAnalysis::addIndirectEdgeIfNeeded(BPatch_point *sourcePt,
         // rather than just blowing the function away of it
         // gets stomped in its entry block
         if (CALL == etype) {
-            func_instance *tFunc = targObj->findFuncByEntry(target);
+            patch_function *tFunc = targObj->findFuncByEntry(target);
             assert(tFunc);
             if ( tFunc->ifunc()->hasWeirdInsns() ) {
                 malware_cerr << "Ignoring request as target function "
