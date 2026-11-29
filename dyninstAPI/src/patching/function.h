@@ -33,23 +33,23 @@
 #ifndef FUNCTION_H
 #define FUNCTION_H
 
-#include <string>
+
 #include <list>
 #include <map>
 #include <set>
-#include <stddef.h>
+#include <string>
 #include <vector>
-#include "codegen/codegen.h"
-#include "codeRange.h"
-
-#include "bitArray.h"
 
 #include "patching/instPoint.h"
+#include "parsing/parse_func.h"
+#include "patching/patch_block.h"
+#include "patching/patch_edge.h"
 #include "PatchCFG.h"
 #include "Point.h"
-
-#include "Variable.h"
+#include "Relocation/DynCommon.h"
 #include "stackanalysis.h"
+#include "Variable.h"
+
 #if defined(cap_stack_mods)
 #include "StackMod.h"
 #include "StackMod/OffsetVector.h"
@@ -57,11 +57,7 @@
 #include "StackMod/StackLocation.h"
 #include "StackMod/TMap.h"
 #endif
-#include "Relocation/DynCommon.h"
 
-#include "parsing/parse_func.h"
-#include "patching/patch_block.h"
-#include "patching/patch_edge.h"
 
 class PCProcess;
 class mapped_module;
