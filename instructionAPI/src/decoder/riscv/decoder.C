@@ -143,18 +143,20 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
 
   /* Decode _explicit_ operands
    *
-   * There are four types:
+   * There are five types:
    *
-   *   add r1, r2, r3    ; r1, r2 are both RISCV_OP_REG
-   *   addi r1, r2, -64  ; -64 is RISCV_OP_IMM
-   *   ld r1, (0x33)r2   ; r1 is RISCV_OP_REG, (0x33)r2 is RISCV_OP_MEM
-   *   fli.s ft1, -1.0   ; -1.0 is RISCV_OP_FP (a floating-point literal)
+   *   add r1, r2, r3       ; r1, r2 are both RISCV_OP_REG
+   *   addi r1, r2, -64     ; -64 is RISCV_OP_IMM
+   *   ld r1, (0x33)r2      ; r1 is RISCV_OP_REG, (0x33)r2 is RISCV_OP_MEM
+   *   fli.s ft1, -1.0      ; -1.0 is RISCV_OP_FP (a floating-point literal)
+   *   csrrwi s5, mimpid, 2 ; mimpid is a Control/Status Register
    */
 
   constexpr bool is_encoded = true;
   for (auto &operand : operands) {
     switch (operand.type) {
     case RISCV_OP_REG:
+    case RISCV_OP_CSR:
       decode_reg(operand, !is_encoded);
       break;
     case RISCV_OP_IMM:
@@ -177,6 +179,7 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
   for (auto &operand : encoded_operands) {
     switch (operand.type) {
     case RISCV_OP_REG:
+    case RISCV_OP_CSR:
       decode_reg(operand, is_encoded);
       break;
     case RISCV_OP_IMM:
