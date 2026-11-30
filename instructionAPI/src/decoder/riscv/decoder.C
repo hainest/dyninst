@@ -143,11 +143,12 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
 
   /* Decode _explicit_ operands
    *
-   * There are three types:
+   * There are four types:
    *
    *   add r1, r2, r3    ; r1, r2 are both RISCV_OP_REG
    *   addi r1, r2, -64  ; -64 is RISCV_OP_IMM
    *   ld r1, (0x33)r2   ; r1 is RISCV_OP_REG, (0x33)r2 is RISCV_OP_MEM
+   *   fli.s ft1, -1.0   ; -1.0 is RISCV_OP_FP (a floating-point literal)
    */
 
   constexpr bool is_encoded = true;
@@ -161,6 +162,9 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
       break;
     case RISCV_OP_MEM:
       decode_mem(insn, operand, !is_encoded);
+      break;
+    case RISCV_OP_FP:
+      decode_imm_fp(insn, operand, !is_encoded);
       break;
     case RISCV_OP_INVALID:
       decode_printf("[0x%lx %s %s] has an invalid operand.\n",
@@ -180,6 +184,9 @@ void InstructionDecoder_riscv64::decode_operands(Instruction &insn) {
       break;
     case RISCV_OP_MEM:
       decode_mem(insn, operand, is_encoded);
+      break;
+    case RISCV_OP_FP:
+      decode_imm_fp(insn, operand, is_encoded);
       break;
     case RISCV_OP_INVALID:
       decode_printf("[0x%lx %s %s] has an invalid operand.\n",
@@ -248,6 +255,36 @@ void InstructionDecoder_riscv64::decode_imm(cs_riscv_op const &operand, bool is_
     add_operand(std::move(imm), !OP_READ, !OP_WRITTEN, !OP_IMPLICIT);
   }
   return;
+}
+
+void InstructionDecoder_riscv64::decode_imm_fp(const Instruction &insn, cs_riscv_op const &operand, bool is_encoded) {
+  // Capstone stores all FP immediates as 'double', but the actual
+  // operand size is dictated by the instruction.
+  auto imm = []() {
+    switch(insn.getOperation().getID()) {
+      // Capstone doesn't yet support FLI.Q (16-byte)
+      case RISCV_INS_FLI_D: {
+        auto type = size_to_type_float(8);
+        return Immediate::makeImmediate(Result(type, operand.dimm));
+      }
+      case RISCV_INS_FLI_S: {
+        auto type = size_to_type_float(4);
+        return Immediate::makeImmediate(Result(type, static_cast<float>(operand.dimm)));
+      }
+      case RISCV_INS_FLI_H: {
+        // No support for half-float in Result
+        return Immediate::makeImmediate(Result{});
+      }
+    }
+    decode_printf("Unknown float size for %s\n", insn.m_InsnOp.format().c_str());
+    Immediate::makeImmediate(Result{});
+  }();
+
+  if (is_encoded) {
+      add_encoded_operand(std::move(imm), OP_READ, !OP_WRITTEN, !OP_IMPLICIT);
+  } else {
+    add_operand(std::move(imm), OP_READ, !OP_WRITTEN, !OP_IMPLICIT);
+  }
 }
 
 void InstructionDecoder_riscv64::decode_mem(const Instruction &insn, cs_riscv_op const &operand, bool is_encoded) {
