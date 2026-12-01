@@ -166,12 +166,12 @@ namespace Dyninst { namespace DyninstAPI {
     // clang-format on
   }
 
-  static st::Symbol* make_elf_symbol(st::Symtab *st, st::Region *reg, std::string name, Dyninst::Address addr) {
+  static st::Symbol* make_elf_symbol(st::Symtab *st, st::Region *reg, std::string name, Dyninst::Address addr, st::Symbol::SymbolType type) {
     startup_printf("Adding symbol '%s' at 0x%lx\n", name.c_str(), addr);
     // clang-format off
     return new st::Symbol(
       name,
-      st::Symbol::ST_FUNCTION,
+      type,
       st::Symbol::SL_LOCAL,
       st::Symbol::SV_INTERNAL,
       addr,
@@ -180,6 +180,14 @@ namespace Dyninst { namespace DyninstAPI {
       0U
     );
     // clang-format on
+  }
+
+  static st::Symbol* make_elf_func(st::Symtab *st, st::Region *reg, std::string name, Dyninst::Address addr) {
+    return make_elf_symbol(st, reg, name, addr, st::Symbol::ST_FUNCTION);
+  }
+
+  static st::Symbol* make_elf_obj(st::Symtab *st, st::Region *reg, std::string name, Dyninst::Address addr) {
+    return make_elf_symbol(st, reg, name, addr, st::Symbol::ST_OBJECT);
   }
 
   static void add_main_symbol(st::Symtab *st, Dyninst::Address addr) {
@@ -200,7 +208,7 @@ namespace Dyninst { namespace DyninstAPI {
     }
 
     if(addr != Dyninst::ADDRESS_INVALID) {
-      st->addSymbol(make_elf_symbol(st, entry_region, "main", addr));
+      st->addSymbol(make_elf_func(st, entry_region, "main", addr));
     }
   }
 
@@ -222,7 +230,7 @@ namespace Dyninst { namespace DyninstAPI {
     {
       std::vector<st::Function *> funcs{};
       if(!linkedFile->findFunctionsByName(funcs, "_start")) {
-        linkedFile->addSymbol(make_elf_symbol(linkedFile, entry_region, "_start", entry_region->getMemOffset()));
+        linkedFile->addSymbol(make_elf_func(linkedFile, entry_region, "_start", entry_region->getMemOffset()));
       }
 
       // Add _init/_fini that points to their section
@@ -230,7 +238,7 @@ namespace Dyninst { namespace DyninstAPI {
         if(!linkedFile->findFunctionsByName(funcs, "_" + sec)) {
           st::Region *reg{};
           if(linkedFile->findRegion(reg, "." + sec)) {
-            linkedFile->addSymbol(make_elf_symbol(linkedFile, reg, "_" + sec, reg->getMemOffset()));
+            linkedFile->addSymbol(make_elf_func(linkedFile, reg, "_" + sec, reg->getMemOffset()));
           }
         }
       }
@@ -241,7 +249,7 @@ namespace Dyninst { namespace DyninstAPI {
         if(!linkedFile->findFunctionsByName(funcs, "_" + sec)) {
           st::Region *reg{};
           if(linkedFile->findRegion(reg, "." + sec)) {
-            linkedFile->addSymbol(make_elf_symbol(linkedFile, reg, "__" + sec, reg->getMemOffset()));
+            linkedFile->addSymbol(make_elf_obj(linkedFile, reg, "__" + sec, reg->getMemOffset()));
           }
         }
       }
@@ -272,20 +280,7 @@ namespace Dyninst { namespace DyninstAPI {
         std::vector<st::Symbol *> syms{};
         linkedFile->findSymbol(syms, "_DYNAMIC", st::Symbol::ST_UNKNOWN, st::mangledName);
         if(syms.empty()) {
-          // clang-format off
-          linkedFile->addSymbol(
-            new st::Symbol(
-              "_DYNAMIC",
-              st::Symbol::ST_OBJECT,
-              st::Symbol::SL_LOCAL,
-              st::Symbol::SV_INTERNAL,
-              region->getMemOffset(),
-              linkedFile->getDefaultModule(),
-              region,
-              0
-            )
-          );
-          // clang-format on
+          linkedFile->addSymbol(make_elf_obj(linkedFile, region, "_DYNAMIC", region->getMemOffset()));
         }
       }
     }
