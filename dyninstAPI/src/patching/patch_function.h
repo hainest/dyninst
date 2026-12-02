@@ -199,13 +199,6 @@ public:
     _powerPreambleFunc = f;
   }
 
-  ////////////////////////////////////////////////
-  // Legacy/inter-module calls. Arguably should be an
-  // interprocedural edge, but I expect that would
-  // break all manner of things
-  ////////////////////////////////////////////////
-  patch_function *findCallee(Dyninst::DyninstAPI::patch_block *callBlock);
-
   bool isInstrumentable();
 
   Address get_address() const;
