@@ -162,7 +162,9 @@ public:
   Address getHandlerFaultAddr() {
     return handlerFaultAddr_;
   }
-  void setHandlerFaultAddr(Address fa);
+  void setHandlerFaultAddr(Address fa) {
+    handlerFaultAddr_ = fa;
+  }
   void setHandlerFaultAddrAddr(Address faa, bool set);
 
   /* END Kevin's defensive mode stuff */

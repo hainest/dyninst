@@ -191,10 +191,6 @@ patch_function::setNewEntry(Dyninst::DyninstAPI::patch_block *def,
   return newEntry;
 }
 
-void patch_function::setHandlerFaultAddr(Address fa) {
-  handlerFaultAddr_ = fa;
-}
-
 // Sets the address in the structure at which the fault instruction's
 // address is stored if "set" is true.  Accesses the fault address and
 // translates it back to an original address if it corresponds to
