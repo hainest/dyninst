@@ -128,7 +128,6 @@ public:
   }
   mapped_object *obj() const;
   AddressSpace *proc() const;
-  std::string format() const;
 
   ////////////////////////////////////////////////
   // CFG and other function body methods
