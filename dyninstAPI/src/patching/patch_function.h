@@ -173,7 +173,9 @@ public:
   // Get the block with an instruction that starts at addr
   Dyninst::DyninstAPI::patch_block *getBlock(const Address addr);
 
-  Offset addrToOffset(const Address addr) const;
+  Offset addrToOffset(const Address a) const {
+    return a - (addr() - ifunc()->addr());
+  }
 
   bool hasNoStackFrame() const {
     return ifunc()->hasNoStackFrame();

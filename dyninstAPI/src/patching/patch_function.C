@@ -425,10 +425,6 @@ std::string patch_function::get_name() const {
   return symTabName();
 }
 
-Offset patch_function::addrToOffset(const Address a) const {
-  return a - (addr() - ifunc()->addr());
-}
-
 bool patch_function::consistency() const {
   // 1) Check for 1:1 block relationship in
   //    the block list and block map
