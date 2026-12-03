@@ -237,9 +237,6 @@ public:
   template <class OutputIterator>
   void getCallerBlocks(OutputIterator result);
 
-  template <class OutputIterator>
-  void getCallerFuncs(OutputIterator result);
-
   bool getLiveCallerBlocks(
       const std::set<Dyninst::DyninstAPI::patch_block *> &deadBlocks,
       const std::list<patch_function *> &deadFuncs,
@@ -465,16 +462,6 @@ void patch_function::getCallerBlocks(OutputIterator result) {
       *result = SCAST_EI(*iter)->src();
       ++result;
     }
-  }
-}
-
-template <class OutputIterator>
-void patch_function::getCallerFuncs(OutputIterator result) {
-  std::set<Dyninst::DyninstAPI::patch_block *> callerBlocks;
-  getCallerBlocks(std::inserter(callerBlocks, callerBlocks.end()));
-  for (std::set<Dyninst::DyninstAPI::patch_block *>::iterator iter = callerBlocks.begin();
-       iter != callerBlocks.end(); ++iter) {
-    (*iter)->getFuncs(result);
   }
 }
 
