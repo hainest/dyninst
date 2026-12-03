@@ -232,10 +232,8 @@ public:
 
   unsigned getNumDynamicCalls();
 
-  // Fill the <callers> vector with pointers to the statically-determined
-  // list of functions that call this function.
-  template <class OutputIterator>
-  void getCallerBlocks(OutputIterator result);
+  // Returns the blocks containing a call to this function.
+  std::vector<Dyninst::DyninstAPI::patch_block *> getCallerBlocks();
 
   bool getLiveCallerBlocks(
       const std::set<Dyninst::DyninstAPI::patch_block *> &deadBlocks,
@@ -450,19 +448,5 @@ private:
   patch_function *_noPowerPreambleFunc;
   patch_function *_powerPreambleFunc;
 };
-
-template <class OutputIterator>
-void patch_function::getCallerBlocks(OutputIterator result) {
-  if (!ifunc() || !ifunc()->entryBlock())
-    return;
-  const PatchBlock::edgelist &ins = entryBlock()->sources();
-  for (PatchBlock::edgelist::const_iterator iter = ins.begin(); iter != ins.end();
-       ++iter) {
-    if ((*iter)->type() == ParseAPI::CALL) {
-      *result = SCAST_EI(*iter)->src();
-      ++result;
-    }
-  }
-}
 
 #endif

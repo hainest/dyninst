@@ -300,6 +300,19 @@ unsigned patch_function::getNumDynamicCalls() {
   return count;
 }
 
+std::vector<Dyninst::DyninstAPI::patch_block *> patch_function::getCallerBlocks() {
+  if (!ifunc() || !ifunc()->entryBlock())
+    return {};
+
+  std::vector<Dyninst::DyninstAPI::patch_block *> blocks;
+  for (PatchEdge *e : entryBlock()->sources()) {
+    if (e->type() == ParseAPI::CALL) {
+      blocks.push_back(SCAST_EI(e)->src());
+    }
+  }
+  return blocks;
+}
+
 // warning: doesn't (and can't) force initialization of lazily-built
 // data structures because this function is declared to be constant
 void patch_function::debugPrint() const {

@@ -467,18 +467,15 @@ void BPatch_function::getAbruptEndPoints
 // That we know about. 
 void BPatch_function::getCallerPoints(std::vector<BPatch_point*>& callerPoints)
 {
-   std::vector<Dyninst::DyninstAPI::patch_block *> callerBlocks;
-   func->getCallerBlocks(std::back_inserter(callerBlocks));
-   for (std::vector<Dyninst::DyninstAPI::patch_block *>::iterator iter = callerBlocks.begin();
-        iter != callerBlocks.end(); ++iter) 
+   for (Dyninst::DyninstAPI::patch_block *b : func->getCallerBlocks())
    {
       vector<patch_function*> callerFuncs;
-      (*iter)->getFuncs(std::back_inserter(callerFuncs));
+      b->getFuncs(std::back_inserter(callerFuncs));
       for (vector<patch_function*>::iterator fit = callerFuncs.begin();
            fit != callerFuncs.end();
            fit++)
       {
-          instPoint *point = instPoint::preCall(*fit, *iter);
+          instPoint *point = instPoint::preCall(*fit, b);
           BPatch_function *callerFunc = addSpace->findOrCreateBPFunc
              (*fit, NULL);
           BPatch_point *curPoint = addSpace->findOrCreateBPPoint
