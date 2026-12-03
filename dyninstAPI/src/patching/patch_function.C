@@ -382,41 +382,6 @@ bool patch_function::getSharingFuncs(std::set<patch_function *> &funcs) {
   return ret;
 }
 
-bool patch_function::getOverlappingFuncs(Dyninst::DyninstAPI::patch_block *block,
-                                         std::set<patch_function *> &funcs) {
-  ParseAPI::Block *llB = block->llb();
-  std::set<ParseAPI::Block *> overlappingBlocks;
-  for (Address i = llB->start(); i < llB->end(); ++i) {
-    llB->obj()->findBlocks(llB->region(), i, overlappingBlocks);
-  }
-  // We now have all of the overlapping ParseAPI blocks. Get the set of
-  // ParseAPI::Functions containing each and up-map to func_instances
-  for (std::set<ParseAPI::Block *>::iterator iter = overlappingBlocks.begin();
-       iter != overlappingBlocks.end(); ++iter) {
-    std::vector<ParseAPI::Function *> llFuncs;
-    (*iter)->getFuncs(llFuncs);
-    for (std::vector<ParseAPI::Function *>::iterator iter2 = llFuncs.begin();
-         iter2 != llFuncs.end(); ++iter2) {
-      funcs.insert(obj()->findFunction(*iter2));
-    }
-  }
-  return (funcs.size() > 1);
-}
-
-bool patch_function::getOverlappingFuncs(std::set<patch_function *> &funcs) {
-  bool ret = false;
-
-  // Create the block list.
-  PatchFunction::Blockset::const_iterator bIter;
-  for (bIter = blocks().begin(); bIter != blocks().end(); bIter++) {
-    Dyninst::DyninstAPI::patch_block *iblk = SCAST_BI(*bIter);
-    if (getOverlappingFuncs(iblk, funcs))
-      ret = true;
-  }
-
-  return ret;
-}
-
 std::string patch_function::get_name() const {
   return symTabName();
 }

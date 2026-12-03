@@ -224,13 +224,6 @@ public:
   // ever do flow-sensitive parsing
   bool getSharingFuncs(std::set<patch_function *> &funcs);
 
-  // Slower version of the above that also finds functions that occupy
-  // the same address range, even if they do not share blocks - this can
-  // be caused by overlapping but disjoint assembly sequences
-  bool getOverlappingFuncs(std::set<patch_function *> &funcs);
-  bool getOverlappingFuncs(Dyninst::DyninstAPI::patch_block *b,
-                           std::set<patch_function *> &funcs);
-
   ////////////////////////////////////////////////
   // Misc
   ////////////////////////////////////////////////
