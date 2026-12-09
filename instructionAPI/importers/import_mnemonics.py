@@ -38,7 +38,7 @@ elif args.arch == "aarch64":
 elif args.arch == "ppc":
     mnemonics = capstone.ppc.mnemonics.mnemonics(args.decoder_dir, args.dyninst_dir)
 elif args.arch == "riscv64":
-    mnemonics = capstone.riscv64.mnemonics.mnemonics(args.decoder_dir, args.dyninst_dir)
+    mnemonics = capstone.riscv64.mnemonics.load(args.decoder_dir, args.dyninst_dir)
 
 with open("mnemonics.{0:s}".format(args.arch), "w") as f:
     for p in mnemonics.pseudo:

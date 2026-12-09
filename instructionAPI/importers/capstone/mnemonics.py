@@ -32,17 +32,19 @@ Helper functions for reading Capstone mnemonics.
 
 import re
 
+from Mnemonic import Mnemonic
 
-def load(src_dir: str, arch: str) -> list[str]:
+
+def load(src_dir: str, arch: str) -> list[Mnemonic]:
     """
-    Parse normal registers from Capstone installation in `src_dir` for `arch`
+    Parse normal mnemonics from Capstone installation in `src_dir` for `arch`
 
     Parameters:
-        src_dir (str): Directory containing Capstone register file
+        src_dir (str): Directory containing Capstone arch file
         arch (str): The architecture prefix (`arch`_INS)
 
     Returns:
-        A list of mnemonics as strings
+        A list of mnemonics
     """
 
     arch = arch.upper()
@@ -65,17 +67,17 @@ def load(src_dir: str, arch: str) -> list[str]:
             # Format: '<arch>_INS_<MNEMONIC>,'
             mnemonic = line.replace(f"{prefix}_", "").replace(",", "")
 
-            mnemonics.append(mnemonic.lower())
+            mnemonics.append(Mnemonic(mnemonic.lower()))
 
     return sorted(mnemonics)
 
 
-def load_aliases(src_dir: str, arch: str) -> dict[str, str]:
+def load_aliases(src_dir: str, arch: str) -> list[Mnemonic]:
     """
-    Parse alias registers from Capstone installation in `src_dir` for `arch`
+    Parse alias mnemonics from Capstone installation in `src_dir` for `arch`
 
     Parameters:
-        src_dir (str): Directory containing Capstone register file
+        src_dir (str): Directory containing Capstone arch file
         arch (str): The architecture prefix (`arch`_INS_ALIAS)
 
     Returns:
@@ -116,7 +118,9 @@ def load_aliases(src_dir: str, arch: str) -> dict[str, str]:
             (alias, real) = (match[1].lower(), match[2].lower())
 
             # Ignore aliases that have the same name as the real one
-            if alias != real:
-                mnemonics[alias] = real
+            if alias == real:
+                continue
+
+            mnemonics.append(real, alias)
 
     return mnemonics
