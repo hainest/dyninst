@@ -251,10 +251,6 @@ void patch_function::removeAbruptEnd(const Dyninst::DyninstAPI::patch_block *blo
   }
 }
 
-Dyninst::DyninstAPI::patch_block *patch_function::entryBlock() {
-  return SCAST_BI(entry());
-}
-
 unsigned patch_function::getNumDynamicCalls() {
   unsigned count = 0;
   for (PatchFunction::Blockset::const_iterator iter = callBlocks().begin();

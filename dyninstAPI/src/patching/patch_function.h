@@ -141,7 +141,9 @@ public:
 
   using BlockSet = std::set<Dyninst::DyninstAPI::patch_block *, BlockInstanceAddrCompare>;
 
-  Dyninst::DyninstAPI::patch_block *entryBlock();
+  Dyninst::DyninstAPI::patch_block *entryBlock() {
+    return SCAST_BI(entry());
+  }
 
   /* BEGIN Kevin's defensive mode stuff */
 
