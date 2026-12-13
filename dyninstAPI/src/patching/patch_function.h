@@ -164,7 +164,6 @@ public:
   }
   void setHandlerFaultAddr(Address fa);
   void setHandlerFaultAddrAddr(Address faa, bool set);
-  void triggerModified();
 
   /* END Kevin's defensive mode stuff */
 

@@ -446,10 +446,6 @@ bool patch_function::consistency() const {
   return true;
 }
 
-void patch_function::triggerModified() {
-  // KEVINTODO: is there anything to do here?
-}
-
 Address patch_function::get_address() const {
   assert(0);
   return 0;
