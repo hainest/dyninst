@@ -376,31 +376,31 @@ private:
   void removeAbruptEnd(const Dyninst::DyninstAPI::patch_block *);
 
   // Absolute address of the function descriptor, if exists
-  Address ptrAddr_;
+  Address ptrAddr_{};
 
-  mapped_module *mod_;
+  mapped_module *mod_{};
 
   ///////////////////// CFG and function body
   BlockSet unresolvedCF_;
   BlockSet abruptEnds_;
 
   // num func blocks when calculated
-  size_t prevBlocksAbruptEnds_;
+  size_t prevBlocksAbruptEnds_{};
 
   /* if this is a signal handler, faultAddr_ is
     set to -1, or to the address of the fault
     that last caused the handler to be invoked. */
-  Address handlerFaultAddr_;
-  Address handlerFaultAddrAddr_;
+  Address handlerFaultAddr_{};
+  Address handlerFaultAddrAddr_{};
 
   void addblock_instance(Dyninst::DyninstAPI::patch_block *instance);
 
 #if defined(os_windows)
-  callType callingConv;
-  int paramSize;
+  callType callingConv{unknown_call};
+  int paramSize{};
 #endif
 
-  Dyninst::SymtabAPI::Symbol *wrapperSym_;
+  Dyninst::SymtabAPI::Symbol *wrapperSym_{};
 
 #if defined(cap_stack_mods)
   // Stack modification
@@ -418,35 +418,35 @@ private:
 
   std::set<Dyninst::SymtabAPI::localVar *> _params;
   std::set<Dyninst::SymtabAPI::localVar *> _vars;
-  bool _hasDebugSymbols;
+  bool _hasDebugSymbols{false};
 
-  bool _hasStackMod;
+  bool _hasStackMod{false};
   std::set<StackMod *> *_modifications;
 
-  bool _seeded;
-  int _seed;
-  bool _randomizeStackFrame;
-  bool _hasCanary;
+  bool _seeded{false};
+  int _seed{};
+  bool _randomizeStackFrame{false};
+  bool _hasCanary{false};
 
-  bool _processedOffsetVector;
-  bool _validOffsetVector;
-  OffsetVector *_offVec;
-  set<tmpObject, less_tmpObject> *_tmpObjects;
+  bool _processedOffsetVector{false};
+  bool _validOffsetVector{false};
+  OffsetVector *_offVec{};
+  set<tmpObject, less_tmpObject> *_tmpObjects{};
 
   // Records transformations to known stack locations and stack pointers due to
   // stack modifications.
-  TMap *_tMap;
+  TMap *_tMap{};
 
   // Records known accesses to stack locations (so we can determine how to
   // modify the accesses for stack modifications).
-  std::map<Address, Accesses *> *_accessMap;
+  std::map<Address, Accesses *> *_accessMap{};
 
   // Records stack pointer definitions that need to be modified for stack
   // modifications.
-  std::map<Address, StackAccess *> *_definitionMap;
+  std::map<Address, StackAccess *> *_definitionMap{};
 #endif
-  patch_function *_noPowerPreambleFunc;
-  patch_function *_powerPreambleFunc;
+  patch_function *_noPowerPreambleFunc{};
+  patch_function *_powerPreambleFunc{};
 };
 
 #endif

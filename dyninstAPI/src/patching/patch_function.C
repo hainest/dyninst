@@ -50,24 +50,11 @@ using namespace Dyninst::PatchAPI;
 
 patch_function::patch_function(parse_func *f, Address baseAddr, mapped_module *mod)
     : PatchFunction(f, mod->obj()),
-      ptrAddr_(f->getPtrOffset() ? f->getPtrOffset() + baseAddr : 0), mod_(mod),
-      prevBlocksAbruptEnds_(0), handlerFaultAddr_(0), handlerFaultAddrAddr_(0)
-#if defined(os_windows)
-      ,
-      callingConv(unknown_call), paramSize(0)
-#endif
-      ,
-      wrapperSym_(NULL), _noPowerPreambleFunc(NULL), _powerPreambleFunc(NULL) {
+      ptrAddr_(f->getPtrOffset() ? f->getPtrOffset() + baseAddr : 0), mod_(mod) {
   assert(f);
   parsing_printf("%s: creating new proc-specific function at 0x%lx\n",
                  symTabName().c_str(), addr_);
 #if defined(cap_stack_mods)
-  _hasStackMod = false;
-  _processedOffsetVector = false;
-  _hasDebugSymbols = false;
-  _seeded = false;
-  _randomizeStackFrame = false;
-  _hasCanary = false;
   _modifications = new std::set<StackMod *>();
   _offVec = new OffsetVector();
   _tmpObjects = new set<tmpObject, less_tmpObject>();
@@ -89,14 +76,13 @@ unsigned patch_function::footprint() {
 
 patch_function::patch_function(const patch_function *parFunc, mapped_module *childMod)
     : PatchFunction(parFunc->ifunc(), childMod->obj()), ptrAddr_(parFunc->ptrAddr_),
-      mod_(childMod), prevBlocksAbruptEnds_(0), handlerFaultAddr_(0),
-      handlerFaultAddrAddr_(0)
+      mod_(childMod)
 #if defined(os_windows)
       ,
       callingConv(parFunc->callingConv), paramSize(parFunc->paramSize)
 #endif
       ,
-      wrapperSym_(NULL), _noPowerPreambleFunc(parFunc->_noPowerPreambleFunc),
+      _noPowerPreambleFunc(parFunc->_noPowerPreambleFunc),
       _powerPreambleFunc(parFunc->_powerPreambleFunc)
 
 {
@@ -107,12 +93,6 @@ patch_function::patch_function(const patch_function *parFunc, mapped_module *chi
   // tempted to wait, just because of the common
   // fork/exec case.
 #if defined(cap_stack_mods)
-  _hasStackMod = false;
-  _processedOffsetVector = false;
-  _hasDebugSymbols = false;
-  _seeded = false;
-  _randomizeStackFrame = false;
-  _hasCanary = false;
   _modifications = new std::set<StackMod *>();
   _offVec = new OffsetVector();
   _tmpObjects = new set<tmpObject, less_tmpObject>();
