@@ -51,7 +51,6 @@ using namespace Dyninst::PatchAPI;
 patch_function::patch_function(parse_func *f, Address baseAddr, mapped_module *mod)
     : PatchFunction(f, mod->obj()),
       ptrAddr_(f->getPtrOffset() ? f->getPtrOffset() + baseAddr : 0), mod_(mod) {
-  assert(f);
   parsing_printf("%s: creating new proc-specific function at 0x%lx\n",
                  symTabName().c_str(), addr_);
 #if defined(cap_stack_mods)
@@ -61,7 +60,6 @@ patch_function::patch_function(parse_func *f, Address baseAddr, mapped_module *m
   _tMap = new TMap();
   _accessMap = new std::map<Address, Accesses *>();
   _definitionMap = new std::map<Address, StackAccess *>();
-  assert(_modifications && _offVec && _tMap && _accessMap && _definitionMap);
 #endif
 }
 
@@ -99,7 +97,6 @@ patch_function::patch_function(const patch_function *parFunc, mapped_module *chi
   _tMap = new TMap();
   _accessMap = new std::map<Address, Accesses *>();
   _definitionMap = new std::map<Address, StackAccess *>();
-  assert(_modifications && _offVec && _tMap && _accessMap && _definitionMap);
 #endif
 }
 
