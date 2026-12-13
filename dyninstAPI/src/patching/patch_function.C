@@ -201,16 +201,6 @@ void patch_function::setHandlerFaultAddrAddr(Address faa, bool set) {
   }
 }
 
-void print_func_vector_by_pretty_name(std::string prefix,
-                                      std::vector<patch_function *> *funcs) {
-  unsigned int i;
-  patch_function *func;
-  for (i = 0; i < funcs->size(); i++) {
-    func = ((*funcs)[i]);
-    cerr << prefix << func->prettyName() << endl;
-  }
-}
-
 mapped_object *patch_function::obj() const {
   return mod()->obj();
 }
