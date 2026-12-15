@@ -244,11 +244,9 @@ public:
       const std::list<patch_function *> &deadFuncs,
       std::map<Address, vector<Dyninst::DyninstAPI::patch_block *>> &output_stubs);
 
-#if defined(DYNINST_HOST_ARCH_POWER) || defined(DYNINST_HOST_ARCH_AARCH64)
   bool savesReturnAddr() const {
     return ifunc()->savesReturnAddr();
   }
-#endif
 
 #if defined(os_windows)
   // Calling convention for this function
