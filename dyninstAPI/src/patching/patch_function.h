@@ -203,10 +203,10 @@ public:
 
   bool isInstrumentable();
 
-  Address get_address() const;
-  unsigned get_size() const;
+  Address get_address() const override;
+  unsigned get_size() const override;
   unsigned footprint();
-  std::string get_name() const {
+  std::string get_name() const override {
     return symTabName();
   }
 
@@ -299,7 +299,7 @@ public:
   void split_block_cb(Dyninst::DyninstAPI::patch_block *b1,
                       Dyninst::DyninstAPI::patch_block *b2);
 
-  virtual void markModified();
+  void markModified() override;
 
 #if defined(cap_stack_mods)
   // Stack modification
