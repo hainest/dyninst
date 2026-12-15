@@ -358,10 +358,6 @@ bool patch_function::getSharingFuncs(std::set<patch_function *> &funcs) {
   return ret;
 }
 
-std::string patch_function::get_name() const {
-  return symTabName();
-}
-
 bool patch_function::consistency() const {
   // 1) Check for 1:1 block relationship in
   //    the block list and block map

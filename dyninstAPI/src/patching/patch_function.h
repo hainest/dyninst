@@ -206,7 +206,9 @@ public:
   Address get_address() const;
   unsigned get_size() const;
   unsigned footprint();
-  std::string get_name() const;
+  std::string get_name() const {
+    return symTabName();
+  }
 
   ////////////////////////////////////////////////
   // Code overlapping
