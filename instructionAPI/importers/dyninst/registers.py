@@ -1,47 +1,84 @@
+# See the dyninst/COPYRIGHT file for copyright information.
+#
+# We provide the Paradyn Tools (below described as "Paradyn")
+# on an AS IS basis, and do not warrant its validity or performance.
+# We reserve the right to update, modify, or discontinue this
+# software at any time.  We shall have no obligation to supply such
+# updates or modifications or any other form of support to you.
+#
+# By your use of Paradyn, you understand and agree that we (or any
+# other person or entity with proprietary rights in Paradyn) are
+# under no obligation to provide either maintenance services,
+# update services, notices of latent defects, or correction of
+# defects for Paradyn.
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+
 """
-Helper function for reading Dyninst registers.
+Helper functions for reading Dyninst registers.
 """
 
-import dyninst.MachRegister as MachRegister
+from Instruction.registers import Register
+
 import re
 
 
-def load(src_dir: str, arch: str) -> list[MachRegister]:
+def load(src_dir: str, arch: str) -> list[Register]:
     """
-    Parse all registers from Dyninst for `arch`
+    Parse Dyninst registers in `src_dir` for `arch`
 
     Parameters:
-        src_dir (str): Dyninst source directory
-        arch (str): The architecture (e.g., x86_64)
-        include_pseudo (bool): Include pseudo registers
+        src_dir (str): Directory containing Dyninst source tree
+        arch (str): The architecture name
 
     Returns:
-        A list of the MachRegisters for `arch`.
+        A list of registers
     """
 
-    regs: list[MachRegister] = []
+    arch = arch.lower()
 
-    file = src_dir + f"/common/h/registers/{arch}_regs.def"
-    with open(file, "r", encoding="utf-8") as f:
+    # DEF_REGISTER(<NAME>, <ID> | <CATEGORY> | Arch_<ARCH>)
+    reg_pattern = re.compile(r"DEF_REGISTER\((.+)?,(\d+)\|(.+)?\|")
+
+    # DEF_REGISTER_ALIAS(<ALIAS>, <REAL>)
+    alias_pattern = re.compile(r"DEF_REGISTER_ALIAS\((.+)?,(.+)?\)")
+
+    registers: list[Mnemonic] = []
+
+    src_file = f"{src_dir}/common/h/registers/{arch}_regs.def"
+
+    with open(src_file, "r", encoding="utf-8") as f:
         for line in f:
-            line = re.sub(r"\s+", "", line).lower()
+            line = re.sub(r"\s", "", line)
 
-            if not line.startswith("def_register"):
+            if not line.startswith("DEF_REGISTER"):
                 continue
 
-            if line.startswith("def_register_alias("):
-                # Format is DEF_REGISTER_ALIAS(X, Y)
-                istart = line.index("def_register_alias(") + 19
-                iend = line.index(")")
-                (name, alias) = line[istart:iend].split(",")
-                regs.append(MachRegister.from_alias(name, alias, arch))
+            matches = reg_pattern.search(line)
+            if matches is not None:
+                if len(matches.groups()) != 3:
+                    raise RuntimeError(f"Failed to find match for '{line}'")
+                name, id, category, alias = *matches.groups(), ""
             else:
-                # Format is DEF_REGISTER(<name>, <id> | <alias> | <category> | Arch_<ARCH>)
-                istart = line.index("def_register(") + 13
-                iend = line.index(")")
-                args = line[istart:iend].split("|")
-                regs.append(MachRegister.from_definition(*args, arch=arch))
+                matches = alias_pattern.search(line)
 
-    print(f"Found {len(regs)} Dyninst registers")
+                if matches is None or len(matches.groups()) != 2:
+                    raise RuntimeError(f"Failed to find match for '{line}'")
 
-    return regs
+                name, alias, id, category = *matches.groups(), 0, ""
+
+            registers.append(Register(name, alias, id, category))
+
+    return sorted(registers)
