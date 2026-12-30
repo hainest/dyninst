@@ -2383,18 +2383,6 @@ void PCProcess::debugSuicide() {
     }
 }
 
-std::vector<func_instance *> PCProcess::pcsToFuncs(std::vector<Frame> stackWalk) {
-    std::vector <func_instance *> ret;
-    unsigned i;
-    func_instance *fn;
-    for(i=0;i<stackWalk.size();i++) {
-        fn = (func_instance *)findOneFuncByAddr(stackWalk[i].getPC());
-        // no reason to add a null function to ret
-        if (fn != 0) ret.push_back(fn);
-    }
-    return ret;
-}
-
 bool PCProcess::isInSignalHandler(Address addr) {
     codeRange *range;
     if( signalHandlerLocations_.find(addr, range) ) {

@@ -256,10 +256,6 @@ public:
     // End Exploratory and Defensive mode stuff
     /////////////////////////////////////////////
 
-    // No function is pushed onto return vector if address can't be resolved
-    // to a function
-    std::vector<func_instance *> pcsToFuncs(std::vector<Frame> stackWalk);
-
     // architecture-specific
     virtual bool hasBeenBound(const SymtabAPI::relocationEntry &entry, 
 			   func_instance *&target_pdf, Address base_addr);
