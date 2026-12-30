@@ -457,9 +457,6 @@ protected:
     bool createStackwalkerSteppers(); // platform-specific
     void createInitialThreads();
     bool createInitialMappedObjects();
-    bool getExecFileDescriptor(std::string filename,
-                               bool waitForTrap, // Should we wait for process init
-                               fileDescriptor &desc);
     void findSignalHandler(mapped_object *obj);
     void setMainFunction();
     bool setAOut(fileDescriptor &desc);

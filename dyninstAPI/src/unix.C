@@ -431,18 +431,6 @@ bool PCProcess::setEnvPreload(std::vector<std::string> &envp, std::string fileNa
     return true;
 }
 
-
-bool PCProcess::getExecFileDescriptor(string filename,
-        bool, fileDescriptor &desc)
-{
-   Address base = 0;
-
-    desc = fileDescriptor(std::move(filename),
-                          base,  // code
-                          base); // data
-    return true;
-}
-
 /**
  * Strategy:  The program entry point is in /lib/ld-2.x.x at the 
  * _start function.  Get the current PC, parse /lib/ld-2.x.x, and 
