@@ -99,11 +99,6 @@ bool PCProcess::skipHeap(const heapDescriptor &) {
     return false;
 }
 
-bool PCProcess::copyDanglingMemory(PCProcess *) {
-    return true;
-}
-
-
 bool PCEventMuxer::useBreakpoint(Dyninst::ProcControlAPI::EventType et)
 {
     // This switch statement can be derived from the EventTypes and Events

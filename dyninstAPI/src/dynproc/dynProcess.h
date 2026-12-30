@@ -444,7 +444,6 @@ protected:
     bool insertBreakpointAtMain();
     ProcControlAPI::Breakpoint::ptr getBreakpointAtMain() const;
     bool removeBreakpointAtMain();
-    bool copyDanglingMemory(PCProcess *parent);
     void invalidateMTCache();
 
     // RT library management

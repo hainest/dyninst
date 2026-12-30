@@ -888,12 +888,6 @@ bool PCProcess::multithread_capable(bool ignoreIfMtNotSet)
 	return true;
 }
 
-bool PCProcess::copyDanglingMemory(PCProcess *parent)
-{
-	assert(0);
-	return false;
-}
-
 bool PCProcess::instrumentMTFuncs()
 {
 	// This is not needed on Windows, as we get thread events directly.

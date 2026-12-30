@@ -242,16 +242,6 @@ PCProcess *PCProcess::setupForkedProcess(PCProcess *parent, Process::ptr pcProc)
         ret->signalHandlerLocations_.insert(newSig);
     }
 
-    // If required
-    if( !ret->copyDanglingMemory(parent) ) {
-        startup_printf("%s[%d]: failed to copy dangling memory from parent %d to child %d\n",
-                FILE__, __LINE__, parent->getPid(), ret->getPid());
-        ret->terminateProcess();
-
-        delete ret;
-        return NULL;
-    }
-
     ret->setInEventHandling(true);
 
     if( !ret->bootstrapProcess() ) {

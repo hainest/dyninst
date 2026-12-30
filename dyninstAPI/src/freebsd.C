@@ -230,11 +230,6 @@ bool PCProcess::skipHeap(const heapDescriptor &) {
     return false;
 }
 
-bool PCProcess::copyDanglingMemory(PCProcess *) {
-    return true;
-}
-
-
 Address PCProcess::getTOCoffsetInfo(Address) {
     assert(!"This function is unimplemented");
     return 0;
