@@ -251,16 +251,6 @@ public:
     typedef std::set<AddrPair> AddrPairSet;
     typedef std::set<Address> AddrSet;
 
-    struct ActiveDefensivePad {
-        Address activePC;
-        Address padStart;
-        block_instance *callBlock;
-        block_instance *ftBlock;
-        ActiveDefensivePad(Address a, Address b, block_instance *c, block_instance *d)
-            : activePC(a), padStart(b), callBlock(c), ftBlock(d) {}
-    };
-    typedef std::list<ActiveDefensivePad> ADPList;
-
     bool patchPostCallArea(instPoint *point);
     func_instance *findActiveFuncByAddr(Address addr);
 
