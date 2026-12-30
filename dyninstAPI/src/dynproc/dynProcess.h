@@ -160,7 +160,6 @@ public:
     bool wasRunningWhenAttached() const;
     bool wasCreatedViaAttach() const;
     bool wasCreatedViaFork() const;
-    PCEventHandler *getPCEventHandler() const;
     int incrementThreadIndex();
 
     // Stackwalking
@@ -332,7 +331,6 @@ protected:
        thread_hash_tids(0),
        thread_hash_indices(0),
        thread_hash_size(0),
-          eventHandler_(NULL),
           eventCount_(0),
           tracedSyscalls_(NULL),
           mt_cache_result_(not_cached),
@@ -372,7 +370,6 @@ protected:
        thread_hash_tids(0),
        thread_hash_indices(0),
        thread_hash_size(0),
-          eventHandler_(NULL),
           eventCount_(0),
           tracedSyscalls_(NULL),
           mt_cache_result_(not_cached),
@@ -415,7 +412,6 @@ protected:
        thread_hash_tids(parent->thread_hash_tids),
        thread_hash_indices(parent->thread_hash_indices),
        thread_hash_size(parent->thread_hash_size),
-          eventHandler_(parent->eventHandler_),
           eventCount_(0),
           tracedSyscalls_(NULL), // filled after construction
           mt_cache_result_(parent->mt_cache_result_),
@@ -559,8 +555,6 @@ protected:
     Address thread_hash_indices;
     int thread_hash_size;
 
-    // The same PCEventHandler held by the BPatch layer
-    PCEventHandler *eventHandler_;
     int eventCount_;
 
     syscallNotification *tracedSyscalls_;

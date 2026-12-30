@@ -1390,10 +1390,6 @@ int PCProcess::incrementThreadIndex() {
     return ret;
 }
 
-PCEventHandler * PCProcess::getPCEventHandler() const {
-    return eventHandler_;
-}
-
 bool PCProcess::walkStacks(std::vector<std::vector<Frame> > &stackWalks) {
     bool needToContinue = false;
     bool retval = true;
