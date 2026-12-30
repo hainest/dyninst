@@ -67,9 +67,6 @@
 #define RPC_RUN_WHEN_DONE 1
 #define RPC_STOP_WHEN_DONE 2
 
-class DynSymReaderFactory;
-class PCEventMuxer;
-
 class PCProcess : public AddressSpace {
     // Why PCEventHandler is a friend
     // 
