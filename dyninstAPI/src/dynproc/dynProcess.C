@@ -725,22 +725,6 @@ void PCProcess::removeASharedObject(mapped_object *obj) {
     // TODO Signal handler...
 }
 
-bool PCProcess::setAOut(fileDescriptor &desc) {
-    startup_printf("%s[%d]:  enter setAOut\n", FILE__, __LINE__);
-
-    assert(mapped_objects.size() == 0);
-
-    mapped_object *aout = mapped_object::createMappedObject
-                          (desc, this, getHybridMode());
-    if (!aout) {
-        startup_printf("%s[%d]:  fail setAOut\n", FILE__, __LINE__);
-        return false;
-    }
-
-
-    return true;
-}
-
 // We keep a vector of all signal handler locations
 void PCProcess::findSignalHandler(mapped_object *obj) {
     startup_printf("%s[%d]: findSignalhandler(%p)\n", FILE__, __LINE__, (void*)obj);

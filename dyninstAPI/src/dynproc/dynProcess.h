@@ -459,7 +459,6 @@ protected:
     bool createInitialMappedObjects();
     void findSignalHandler(mapped_object *obj);
     void setMainFunction();
-    bool setAOut(fileDescriptor &desc);
     bool hasPassedMain(); // OS-specific
     bool insertBreakpointAtMain();
     ProcControlAPI::Breakpoint::ptr getBreakpointAtMain() const;
