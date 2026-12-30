@@ -1739,25 +1739,6 @@ void PCProcess::installInstrRequests(const std::vector<dapi::instMapping*> &requ
 
 static const unsigned MAX_IRPC_SIZE = 0x100000;
 
-
-bool PCProcess::postIRPC(void* buffer, int size, void* userData, bool runProcessWhenDone,
-                         PCThread* thread, bool synchronous, void** result,
-                         bool userRPC, bool isMemAlloc, Address addr)
-{
-   return postIRPC_internal(buffer,
-                            size,
-                            size,
-                            Null_Register,
-                            addr,
-                            userData,
-                            runProcessWhenDone,
-                            thread,
-                            synchronous,
-                            userRPC,
-                            isMemAlloc,
-                            result);    
-}
-
 bool PCProcess::postIRPC(codeGenASTPtr action, void *userData,
                          bool runProcessWhenDone, PCThread *thread, bool synchronous,
                          void **result, bool userRPC, bool isMemAlloc, Address addr)

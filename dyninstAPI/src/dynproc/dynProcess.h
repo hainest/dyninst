@@ -191,16 +191,6 @@ public:
                  bool userRPC,
                  bool isMemAlloc = false,
                  Address addr = 0);
-	bool postIRPC(void* buffer, 
-		int size, 
-		void* userData, 
-		bool runProcessWhenDone, 
-		PCThread* thread, 
-		bool synchronous, 
-		void** result, 
-		bool userRPC, 
-		bool isMemAlloc = false, 
-		Address addr = 0);
 private:
         bool postIRPC_internal(void *buffer,
                                unsigned size,
