@@ -245,9 +245,6 @@ public:
 
     bool hideDebugger(); // platform-specific
     void flushAddressCache_RT(Address start = 0, unsigned size = 0);
-    void flushAddressCache_RT(codeRange *range) { 
-        flushAddressCache_RT(range->get_address(), range->get_size());
-    }
 
     // Active instrumentation tracking
     typedef std::pair<Address, Address> AddrPair;
