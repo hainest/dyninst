@@ -249,7 +249,6 @@ public:
     // Active instrumentation tracking
     typedef std::pair<Address, Address> AddrPair;
     typedef std::set<AddrPair> AddrPairSet;
-    typedef std::set<Address> AddrSet;
 
     bool patchPostCallArea(instPoint *point);
     func_instance *findActiveFuncByAddr(Address addr);
