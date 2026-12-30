@@ -251,7 +251,6 @@ public:
     typedef std::set<AddrPair> AddrPairSet;
 
     bool patchPostCallArea(instPoint *point);
-    func_instance *findActiveFuncByAddr(Address addr);
 
     /////////////////////////////////////////////
     // End Exploratory and Defensive mode stuff
