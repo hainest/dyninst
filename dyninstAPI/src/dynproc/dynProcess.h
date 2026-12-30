@@ -500,10 +500,6 @@ protected:
     void setExiting(bool b);
     bool isExiting() const;
     bool hasPendingEvents();
-    bool hasRunningSyncRPC() const;
-	void addSyncRPCThread(Dyninst::ProcControlAPI::Thread::ptr thr);
-    void removeSyncRPCThread(Dyninst::ProcControlAPI::Thread::ptr thr);
-    bool continueSyncRPCThreads();
 
     // ProcControl doesn't keep around a process's information after it exits.
     // However, we allow a Dyninst user to query certain information out of
@@ -582,7 +578,6 @@ protected:
     // Misc.
     baseTramp *irpcTramp_;
     bool inEventHandling_;
-	std::set<Dyninst::ProcControlAPI::Thread::ptr> syncRPCThreads_;
     Dyninst::Stackwalker::Walker *stackwalker_;
     static Dyninst::SymtabAPI::SymtabReaderFactory *symReaderFactory_;
 };

@@ -2746,43 +2746,6 @@ bool PCProcess::hasPendingEvents() {
    return PCEventMuxer::muxer().hasPendingEvents(this);
 }
 
-bool PCProcess::hasRunningSyncRPC() const {
-    return (syncRPCThreads_.size() > 0);
-}
-
-void PCProcess::addSyncRPCThread(Thread::ptr thr) {
-   proccontrol_printf("%s[%d]: added sync rpc thread %d/%d\n",
-                      FILE__, __LINE__, getPid(), thr ? thr->getLWP() : 0);
-    syncRPCThreads_.insert(thr);
-}
-
-void PCProcess::removeSyncRPCThread(Thread::ptr thr) {
-    proccontrol_printf("%s[%d]: removed sync rpc thread %d/%d\n",
-		FILE__, __LINE__, getPid(), thr ? thr->getLWP() : 0);
-    syncRPCThreads_.erase(thr);
-}
-
-bool PCProcess::continueSyncRPCThreads() {
-	for(set<Thread::ptr>::iterator i = syncRPCThreads_.begin();
-            i != syncRPCThreads_.end(); ++i)
-    {
-		if(!(*i)) {
-			if(!pcProc_->continueProc())
-			{
-				proccontrol_printf("%s[%d]: failed to continue entire process %d for sync RPC\n",
-						FILE__, __LINE__, getPid());
-				return false;
-			}
-		} else if( !(*i)->continueThread() ) {
-            proccontrol_printf("%s[%d]: failed to continue thread %d/%d for sync RPC\n",
-                    FILE__, __LINE__, getPid(), (*i)->getLWP());
-            return false;
-        }
-    }
-
-    return true;
-}
-
 void PCProcess::addTrap(Address from, Address to, codeGen &gen) {
    gen.invalidate();
    gen.allocate(4);

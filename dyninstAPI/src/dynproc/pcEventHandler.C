@@ -200,20 +200,12 @@ bool PCEventHandler::handle_internal(EventPtr ev) {
     {
        proccontrol_printf("%s[%d]: user wants process running after event handling\n",
                           FILE__, __LINE__);
-       if( evProc->hasRunningSyncRPC() ) {
-          if( !evProc->continueSyncRPCThreads() ) {
-             proccontrol_printf("%s[%d]: failed to continue thread after event handling\n",
-                                FILE__, __LINE__);
-             ret = false;
-          }
-       }else{
           proccontrol_printf("%s[%d]: continuing entire process\n", FILE__, __LINE__);
           if( !evProc->continueProcess() ) {
              proccontrol_printf("%s[%d]: failed to continue process after event handling\n",
                                 FILE__, __LINE__);
              ret = false;
           }
-       }
     }
     else {
        proccontrol_printf("%s[%d]: delaying process continue: %s %s %s %s %s %s\n",
@@ -982,7 +974,6 @@ bool PCEventHandler::handleRPC(EventRPC::const_ptr ev, PCProcess *evProc) const 
     // If it is synchronous, the caller is responsible for de-allocating the object
     if( rpcInProg->synchronous ) {
         rpcInProg->isComplete = true;
-		evProc->removeSyncRPCThread(rpcInProg->thread);
     }else{
         delete rpcInProg;
     }
