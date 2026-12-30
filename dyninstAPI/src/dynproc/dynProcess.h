@@ -444,7 +444,6 @@ protected:
     bool insertBreakpointAtMain();
     ProcControlAPI::Breakpoint::ptr getBreakpointAtMain() const;
     bool removeBreakpointAtMain();
-    Address getLibcStartMainParam(PCThread *thread); // architecture-specific
     bool copyDanglingMemory(PCProcess *parent);
     void invalidateMTCache();
 

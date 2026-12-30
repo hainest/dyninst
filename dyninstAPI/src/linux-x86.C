@@ -75,32 +75,6 @@ using namespace Dyninst;
 using namespace Dyninst::SymtabAPI;
 using namespace Dyninst::ProcControlAPI;
 
-Address PCProcess::getLibcStartMainParam(PCThread *trappingThread) {
-   Address mainaddr = 0;
-   unsigned addrWidth = getAddressWidth();
-
-   RegisterPool regs;
-   trappingThread->getRegisters(regs);
-
-   Address targetAddr = 0;
-   if( getArch() == Arch_x86_64 ) {
-       if( addrWidth == 4 ) {
-           targetAddr = regs[x86_64::rsp] + addrWidth;
-       }else{
-           targetAddr = regs[x86_64::rdi];
-       }
-   }else{
-       targetAddr = regs[x86::esp] + addrWidth;
-   }
-
-   if( !readDataSpace((const void *)targetAddr, addrWidth, (void *)&mainaddr, false) ) {
-       proccontrol_printf("%s[%d]: failed to read address of main out of libc\n",
-               FILE__, __LINE__);
-   }
-
-   return mainaddr;
-}
-
 Address PCProcess::getTOCoffsetInfo(Address) {
     assert(!"This function is unimplemented");
     return 0;

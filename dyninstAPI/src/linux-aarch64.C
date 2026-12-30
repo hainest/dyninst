@@ -60,11 +60,6 @@ const char DL_OPEN_FUNC_INTERNAL[] = "_dl_open";
 const char DL_OPEN_FUNC_NAME[] = "do_dlopen";
 const char DL_OPEN_LIBC_FUNC_EXPORTED[] = "__libc_dlopen_mode";
 
-Dyninst::Address PCProcess::getLibcStartMainParam(PCThread *) {
-    assert(!"This function is unimplemented");
-    return 0;
-}
-
 Dyninst::Address PCProcess::getTOCoffsetInfo(Dyninst::Address dest) {
     if ( getAddressWidth() == 4 ) return 0;
 
