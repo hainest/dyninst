@@ -2797,17 +2797,7 @@ void PCProcess::addTrap(Address from, Address to, codeGen &gen) {
    springboard_cerr << "Generated springboard trap " << hex << from << "->" << to << dec << endl;
 }
 
-void PCProcess::removeTrap(Address from) {
-    map<Address, Breakpoint::ptr>::iterator breakIter = 
-        installedCtrlBrkpts.find(from);
-    if( breakIter == installedCtrlBrkpts.end() ) return;
-
-    if( !pcProc_->rmBreakpoint(from, breakIter->second) ) {
-        proccontrol_printf("%s[%d]: failed to remove ctrl transfer breakpoint from 0x%lx\n",
-                FILE__, __LINE__, from);
-    }
-
-    installedCtrlBrkpts.erase(breakIter);
+void PCProcess::removeTrap(Address) {
 }
 
 void PCProcess::invalidateMTCache() {

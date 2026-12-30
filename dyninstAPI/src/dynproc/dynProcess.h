@@ -585,7 +585,6 @@ protected:
 	std::set<Dyninst::ProcControlAPI::Thread::ptr> syncRPCThreads_;
     Dyninst::Stackwalker::Walker *stackwalker_;
     static Dyninst::SymtabAPI::SymtabReaderFactory *symReaderFactory_;
-    std::map<Address, ProcControlAPI::Breakpoint::ptr> installedCtrlBrkpts;
 };
 
 class inferiorRPCinProgress : public codeRange {
