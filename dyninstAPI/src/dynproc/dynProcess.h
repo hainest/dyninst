@@ -212,11 +212,6 @@ public:
     /////////////////////////////////////////////
     BPatch_hybridMode getHybridMode();
 
-// TODO FIXME
-#if defined(os_windows)
-    bool setBeingDebuggedFlag(bool debuggerPresent);
-#endif
-
     // code overwrites
     bool getOverwrittenBlocks
       ( std::map<Address, unsigned char *>& overwrittenPages,//input
