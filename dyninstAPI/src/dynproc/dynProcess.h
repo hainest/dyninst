@@ -451,7 +451,6 @@ protected:
 
     bool setRTLibInitParams();
     bool instrumentMTFuncs();
-    bool extractBootstrapStruct(DYNINST_bootstrapStruct *bs_record);
     bool iRPCDyninstInit();
 
 
