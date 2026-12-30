@@ -103,11 +103,6 @@ bool PCProcess::getOPDFunctionAddr(Dyninst::Address &addr) {
     return result;
 }
 
-codeGenASTPtr PCProcess::createUnprotectStackAST() {
-    // This is not necessary on power
-    return nullAST::create();
-}
-
 bool Frame::setPC(Dyninst::Address newpc) {
    Dyninst::Address pcAddr = getPClocation();
    if (!pcAddr)

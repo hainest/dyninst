@@ -449,7 +449,6 @@ protected:
     // RT library management
     bool loadRTLib();
 
-    Dyninst::DyninstAPI::codeGenASTPtr createUnprotectStackAST(); // architecture-specific
     bool setRTLibInitParams();
     bool instrumentMTFuncs();
     bool extractBootstrapStruct(DYNINST_bootstrapStruct *bs_record);
