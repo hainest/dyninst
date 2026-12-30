@@ -451,8 +451,6 @@ protected:
 
     bool setRTLibInitParams();
     bool instrumentMTFuncs();
-    bool iRPCDyninstInit();
-
 
     Address getRTEventBreakpointAddr();
     Address getRTEventIdAddr();
