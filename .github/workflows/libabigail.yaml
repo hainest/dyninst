@@ -24,17 +24,17 @@ jobs:
       num-build-jobs: ${{ steps.global-config.outputs.num-build-jobs }}
     steps:
       - id: file-check
-      uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-      with:
-        filters: |
-          files:
-            - '**.h'
-            - '**.hpp'
-            - '**.C'
-            - '**.c'
-            - '**.cpp'
-            - '**.cmake'
-            - '**CMakeLists.txt'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            files:
+              - '**.h'
+              - '**.hpp'
+              - '**.C'
+              - '**.c'
+              - '**.cpp'
+              - '**.cmake'
+              - '**CMakeLists.txt'
 
       - id: global-config
         uses: $/.github/actions/config
