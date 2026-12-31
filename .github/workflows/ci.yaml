@@ -55,6 +55,8 @@ jobs:
     with:
       tests: "OFF"
       os-type: "latest"
+    permissions:
+      packages: read
 
   # This is separate from `full-builds` because it would be
   # inefficient to download the binary_tests repo for every job.
