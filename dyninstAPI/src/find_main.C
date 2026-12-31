@@ -6,12 +6,32 @@
 #include "Symbol.h"
 #include "Symtab.h"
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
 
 namespace st = Dyninst::SymtabAPI;
 namespace pa = Dyninst::ParseAPI;
+
+namespace {
+  std::array<char const*, 11> const& main_function_names() {
+    static constexpr std::array<char const *, 11> names = {{
+      "main",
+      "_main",
+      "main_",
+      "MAIN_",
+      "MAIN__",
+      "DYNINST_pltMain",
+      "WinMain",
+      "_WinMain",
+      "wWinMain",
+      "_wWinMain",
+      "tls_cb_0"
+    }};
+    return names;
+  }
+}
 
 namespace Dyninst { namespace DyninstAPI {
 
