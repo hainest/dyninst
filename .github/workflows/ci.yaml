@@ -71,7 +71,7 @@ jobs:
 
   codegen-cross-build:
     needs: full-builds
-    strategry:
+    strategy:
       matrix:
         arch: [i386, x86_64, aarch64, ppc64le, amdgpu_gfx9]
     name: Codegen build (${{ matrix.arch }})
