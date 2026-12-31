@@ -352,7 +352,7 @@ class image : public codeRange {
    Address dataOffset() const { return dataOffset_;}
    Address dataLength() const { return dataLen_;} 
    Address imageLength() const { return imageLen_;} 
-
+   Address addressOfMain() const { return address_of_main; }
    void setImageLength(Address newlen);
 
    // codeRange interface implementation
@@ -452,6 +452,7 @@ class image : public codeRange {
    unsigned imageLen_;
    Address dataOffset_;
    unsigned dataLen_;
+   Address address_of_main;
 
    std::unordered_map<Address, parse_func *> activelyParsing;
 

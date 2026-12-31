@@ -770,6 +770,7 @@ image::image(fileDescriptor &desc,
    {
      namespace dd = Dyninst::DyninstAPI;
      dd::main_addr_t main = dd::find_main(this->linkedFile);
+     address_of_main = main.addr;
 
      if(main.is_valid && main.is_executable) {
        dd::add_missing_symbols(this->linkedFile, main);
