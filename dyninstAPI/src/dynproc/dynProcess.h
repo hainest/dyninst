@@ -337,7 +337,6 @@ protected:
           createdViaAttach_(false),
           processState_(ps_stopped),
           bootstrapState_(bs_attached),
-          main_function_(NULL),
           curThreadIndex_(0),
           reportedEvent_(false),
           savedPid_(pcProc->getPid()),
@@ -378,7 +377,6 @@ protected:
           createdViaAttach_(true),
           processState_(ps_stopped),
           bootstrapState_(bs_attached), 
-          main_function_(NULL),
           curThreadIndex_(0),
           reportedEvent_(false),
           savedPid_(pcProc->getPid()),
@@ -422,7 +420,7 @@ protected:
           createdViaAttach_(false),
           processState_(ps_stopped),
           bootstrapState_(bs_attached), 
-          main_function_(parent->main_function_),
+          address_of_main(parent->address_of_main),
           curThreadIndex_(0), // threads are created from ProcControl threads
           reportedEvent_(false),
           savedPid_(pcProc->getPid()),
@@ -461,7 +459,6 @@ protected:
                                bool waitForTrap, // Should we wait for process init
                                fileDescriptor &desc);
     void findSignalHandler(mapped_object *obj);
-    void setMainFunction();
     bool setAOut(fileDescriptor &desc);
     bool hasPassedMain(); // OS-specific
     bool insertBreakpointAtMain();
@@ -570,7 +567,7 @@ protected:
     bool createdViaAttach_;
     processState_t processState_;
     bootstrapState_t bootstrapState_;
-    func_instance *main_function_;
+    Address address_of_main{Dyninst::ADDRESS_INVALID};
     int curThreadIndex_;
     // true when Dyninst has reported an event to ProcControlAPI for this process
     bool reportedEvent_; // indicates the process should remain stopped

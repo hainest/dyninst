@@ -620,8 +620,7 @@ bool PCProcess::createInitialMappedObjects() {
     }
 
     // Find main
-    startup_printf("%s[%d]:  leave setAOut/setting main\n", FILE__, __LINE__);
-    setMainFunction();
+    address_of_main = aout->parse_img()->addressOfMain();
 
     // Create mapped objects for any loaded shared libraries
     const LibraryPool &libraries = pcProc_->libraries();
@@ -761,18 +760,6 @@ void PCProcess::findSignalHandler(mapped_object *obj) {
     }
 
     startup_printf("%s[%d]: leaving findSignalhandler(%p)\n", FILE__, __LINE__, (void*)obj);
-}
-
-// NUMBER_OF_MAIN_POSSIBILITIES is defined in image.h
-void PCProcess::setMainFunction() {
-    assert(!main_function_);
-
-    for(char const* name : main_function_names()) {
-        main_function_ = findOnlyOneFunction(name);
-        if (main_function_) {
-           break;
-        }
-    }
 }
  
 /*
@@ -961,41 +948,38 @@ bool PCProcess::setRTLibInitParams() {
 
 
 bool PCProcess::insertBreakpointAtMain() {
-    if( main_function_ == NULL ) {
-        startup_printf("%s[%d]: main function not yet found, cannot insert breakpoint\n",
+    if( address_of_main == Dyninst::ADDRESS_INVALID ) {
+        startup_printf("%s[%d]: main function not found, cannot insert breakpoint\n",
                 FILE__, __LINE__);
         return false;
     }
-    Dyninst::Address addr = main_function_->addr();
 
     // Libraries loaded before reaching 'main' can launch threads, so
     // ensure they are all stopped before "executing" this breakpoint.
     mainBrkPt_ = Breakpoint::newSynchronousBreakpoint();
 
-    if( !pcProc_->addBreakpoint(addr, mainBrkPt_) ) {
+    if( !pcProc_->addBreakpoint(address_of_main, mainBrkPt_) ) {
         startup_printf("%s[%d]: failed to insert a breakpoint at main entry: 0x%lx\n",
-                FILE__, __LINE__, addr);
+                FILE__, __LINE__, address_of_main);
         return false;
     }
 
     startup_printf("%s[%d]: added trap to entry of main, address 0x%lx\n", 
-            FILE__, __LINE__, addr);
+            FILE__, __LINE__, address_of_main);
 
     return true;
 }
 
 bool PCProcess::removeBreakpointAtMain() {
-    if( main_function_ == NULL || mainBrkPt_ == Breakpoint::ptr() ) {
+    if( address_of_main == Dyninst::ADDRESS_INVALID || mainBrkPt_ == Breakpoint::ptr() ) {
         startup_printf("%s[%d]: no breakpoint set at main function, not removing\n",
                 FILE__, __LINE__);
         return true;
     }
 
-    Dyninst::Address addr = main_function_->addr();
-
-    if( !pcProc_->rmBreakpoint(addr, mainBrkPt_) ) {
+    if( !pcProc_->rmBreakpoint(address_of_main, mainBrkPt_) ) {
         startup_printf("%s[%d]: failed to remove breakpoint at main entry: 0x%lx\n",
-                FILE__, __LINE__, addr);
+                FILE__, __LINE__, address_of_main);
         return false;
     }
     mainBrkPt_ = Breakpoint::ptr();
