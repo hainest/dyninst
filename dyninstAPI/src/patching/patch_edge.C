@@ -27,12 +27,14 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
+
 #include "mapped_object.h"
-#include "patching/block.h"
+#include "patching/patch_block.h"
+#include "patching/patch_edge.h"
 
 namespace Dyninst { namespace DyninstAPI {
 
-  patch_edge::patch_edge(ParseAPI::Edge *e, block_instance *s, block_instance *t)
+  patch_edge::patch_edge(ParseAPI::Edge *e, patch_block *s, patch_block *t)
       : PatchEdge(e, s, t) {
   }
 
@@ -46,11 +48,11 @@ namespace Dyninst { namespace DyninstAPI {
     return src()->proc();
   }
 
-  block_instance *patch_edge::src() const {
+  patch_block *patch_edge::src() const {
     return SCAST_BI(src_);
   }
 
-  block_instance *patch_edge::trg() const {
+  patch_block *patch_edge::trg() const {
     return SCAST_BI(trg_);
   }
 

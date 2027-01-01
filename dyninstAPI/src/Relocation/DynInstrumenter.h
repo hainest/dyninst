@@ -112,11 +112,11 @@ class DynReplaceFuncCommand : public Command {
 class DynModifyCallCommand : public Command {
   public:
     DynModifyCallCommand(AddressSpace* as,
-                         block_instance* block,
+                         Dyninst::DyninstAPI::patch_block* block,
                          func_instance* new_func,
                          func_instance* context);
     static DynModifyCallCommand* create(AddressSpace* as,
-                      block_instance* block,
+                      Dyninst::DyninstAPI::patch_block* block,
                       func_instance* new_func,
                       func_instance* context);
     virtual ~DynModifyCallCommand() {}
@@ -126,7 +126,7 @@ class DynModifyCallCommand : public Command {
 
   protected:
     AddressSpace* as_;
-    block_instance *block_;
+    Dyninst::DyninstAPI::patch_block *block_;
     func_instance *new_func_;
     func_instance *context_;
 };
@@ -135,10 +135,10 @@ class DynModifyCallCommand : public Command {
 class DynRemoveCallCommand : public Command {
   public:
     DynRemoveCallCommand(AddressSpace* as,
-                         block_instance* block,
+                         Dyninst::DyninstAPI::patch_block* block,
                          func_instance* context);
     static DynRemoveCallCommand* create(AddressSpace* as,
-                      block_instance* block,
+                      Dyninst::DyninstAPI::patch_block* block,
                       func_instance* context);
     virtual ~DynRemoveCallCommand() {}
 
@@ -147,7 +147,7 @@ class DynRemoveCallCommand : public Command {
 
   protected:
     AddressSpace* as_;
-    block_instance *block_;
+    Dyninst::DyninstAPI::patch_block *block_;
     func_instance *context_;
 };
 

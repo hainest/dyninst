@@ -33,9 +33,13 @@
 
 #include <string>
 #include "Widget.h"
-class block_instance;
 
 namespace Dyninst {
+
+  namespace DyninstAPI {
+    class patch_block;
+  }
+
 namespace Relocation {
 
 class StackModWidget : public Widget {

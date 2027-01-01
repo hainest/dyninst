@@ -880,12 +880,12 @@ namespace Dyninst { namespace DyninstAPI {
       assert(0);
     }
 
-    bool EmitterAarch64::emitTOCCall(block_instance *, codeGen &) {
+    bool EmitterAarch64::emitTOCCall(Dyninst::DyninstAPI::patch_block *, codeGen &) {
       assert(0);
       return false;
     }
 
-    bool EmitterAarch64::emitTOCJump(block_instance *, codeGen &) {
+    bool EmitterAarch64::emitTOCJump(Dyninst::DyninstAPI::patch_block *, codeGen &) {
       assert(0);
       return false;
     }

@@ -29,7 +29,7 @@
  */
 
 
-#include "patching/block.h"
+#include "patching/patch_block.h"
 #include "patching/function.h"
 #include "codegen/codegen.h"
 #include "codegen/emitters/amdgpu/emit-amdgpu.h"
@@ -63,7 +63,7 @@ void insnCodeGen::generateBranch(codeGen &gen, Dyninst::Address from, Dyninst::A
     emitter->emitShortJump(wordOffset, gen);
   } else {
     auto as = gen.addrSpace();
-    block_instance *blockInstance = as->findBlockByEntry(from);
+    Dyninst::DyninstAPI::patch_block *blockInstance = as->findBlockByEntry(from);
     assert(blockInstance);
 
     func_instance *funcInstance = blockInstance->entryOfFunc();

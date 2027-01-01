@@ -690,7 +690,7 @@ mapped_object *BinaryEdit::openResolvedLibraryName(std::string filename,
 #include "dyninstAPI/src/freebsd.h"
 #endif
 
-func_instance* block_instance::callee(std::string const& target_name) {
+func_instance* Dyninst::DyninstAPI::patch_block::callee(std::string const& target_name) {
    // Search every object, and take a PLT stub too.
    std::string const anyObject{};
    bool const includePLTStubs{true};
@@ -734,7 +734,7 @@ func_instance* block_instance::callee(std::string const& target_name) {
 // pointers, or other indirect calls), it returns NULL.
 // Returns NULL on error (ex. process doesn't contain this instPoint).
 
-func_instance *block_instance::callee() {
+func_instance *Dyninst::DyninstAPI::patch_block::callee() {
    // pre-computed callee via PLT
    func_instance *ret = obj()->getCallee(this);
    if (ret) return ret;

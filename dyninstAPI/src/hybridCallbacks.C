@@ -508,7 +508,7 @@ static int getPreCallPoints(ParseAPI::Block* blk,
 // we're returning from 
 void HybridAnalysis::getCallBlocks(Address retAddr, 
                    func_instance *retFunc,
-                   block_instance *retBlock,
+                   Dyninst::DyninstAPI::patch_block *retBlock,
                    pair<ParseAPI::Block*, Address> & returningCallB, // output
                    set<ParseAPI::Block*> & callBlocks) // output
 {

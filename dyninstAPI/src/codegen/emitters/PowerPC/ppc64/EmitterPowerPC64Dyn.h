@@ -41,16 +41,16 @@ namespace Dyninst { namespace DyninstAPI {
 
   class EmitterPowerPC64Dyn : public EmitterPowerPC {
   public:
-    bool emitTOCCall(block_instance *dest, codeGen &gen) override {
+    bool emitTOCCall(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override {
       return emitTOCCommon(dest, true, gen);
     }
 
-    bool emitTOCJump(block_instance *dest, codeGen &gen) override {
+    bool emitTOCJump(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override {
       return emitTOCCommon(dest, false, gen);
     }
 
   private:
-    bool emitTOCCommon(block_instance *dest, bool call, codeGen &gen);
+    bool emitTOCCommon(Dyninst::DyninstAPI::patch_block *dest, bool call, codeGen &gen);
   };
 
 }}

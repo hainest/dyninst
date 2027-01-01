@@ -156,9 +156,9 @@ namespace Dyninst { namespace DyninstAPI {
 
     void emitTimesImm(Dyninst::Register, Dyninst::Register, RegValue, codeGen &) override;
 
-    bool emitTOCCall(block_instance *dest, codeGen &gen) override;
+    bool emitTOCCall(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override;
 
-    bool emitTOCJump(block_instance *dest, codeGen &gen) override;
+    bool emitTOCJump(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override;
 
     void emitV(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Register dst,
                codeGen &gen, int size = 4, AddressSpace *proc = NULL, bool s = true) override;

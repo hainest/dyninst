@@ -36,7 +36,6 @@
 #include "Widget.h"
 #include "common/src/dyn_register.h"
 
-class block_instance;
 class func_instance;
 class instPoint;
 
@@ -69,6 +68,11 @@ typedef NS_amdgpu::instruction arch_insn;
 #endif
 
 namespace Dyninst {
+
+  namespace DyninstAPI {
+    class patch_block;
+  }
+
 namespace Relocation {
  class LocalizeCF;
  class TargetInt;
@@ -249,7 +253,7 @@ struct PaddingPatch : public Patch {
   // do statically, but the second requires a patch so that
   // we get notified of address finickiness.
 
-   PaddingPatch(unsigned size, bool registerDefensive, bool noop, block_instance *b);
+   PaddingPatch(unsigned size, bool registerDefensive, bool noop, Dyninst::DyninstAPI::patch_block *b);
    virtual bool apply(codeGen &gen, CodeBuffer *buf);
    virtual unsigned estimate(codeGen &templ);
    virtual ~PaddingPatch() {}
@@ -257,7 +261,7 @@ struct PaddingPatch : public Patch {
    unsigned size_;
    bool registerDefensive_;
    bool noop_;
-   block_instance *block_;
+   Dyninst::DyninstAPI::patch_block *block_;
 };
 
 }

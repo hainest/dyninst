@@ -36,22 +36,22 @@
 #include "mapped_object.h"
 #include "PatchCFG.h"
 
-class block_instance;
-
 namespace Dyninst { namespace DyninstAPI {
+
+  class patch_block;
 
   class patch_edge : public PatchAPI::PatchEdge {
   public:
-    patch_edge(ParseAPI::Edge *edge, block_instance *source, block_instance *target);
+    patch_edge(ParseAPI::Edge *edge, patch_block *source, patch_block *target);
 
     // For forked process
     patch_edge(const patch_edge *parent, mapped_object *child);
 
     AddressSpace *proc();
 
-    block_instance *src() const;
+    patch_block *src() const;
 
-    block_instance *trg() const;
+    patch_block *trg() const;
   };
 
 }}

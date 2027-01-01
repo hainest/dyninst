@@ -6,7 +6,7 @@
 
 namespace Dyninst { namespace DyninstAPI {
 
-  bool EmitterPowerPC64Dyn::emitTOCCommon(block_instance *block, bool call, codeGen &gen) {
+  bool EmitterPowerPC64Dyn::emitTOCCommon(Dyninst::DyninstAPI::patch_block *block, bool call, codeGen &gen) {
     // This code is complicated by the need to set the new TOC and restore it
     // post-(call/branch). That means we can't use a branch if asked, since we won't
     // regain control. Fun.

@@ -86,11 +86,11 @@ namespace Dyninst { namespace DyninstAPI {
     return emitPLTCommon(callee, false, gen);
   }
 
-  bool EmitterPowerPC32Stat::emitTOCCall(block_instance *block, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitTOCCall(Dyninst::DyninstAPI::patch_block *block, codeGen &gen) {
     return emitTOCCommon(block, true, gen);
   }
 
-  bool EmitterPowerPC32Stat::emitTOCCommon(block_instance *block, bool call, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitTOCCommon(Dyninst::DyninstAPI::patch_block *block, bool call, codeGen &gen) {
     Dyninst::Register scratchReg = gen.rs()->getScratchRegister(gen);
     if(scratchReg == Null_Register) {
       return false;
@@ -140,7 +140,7 @@ namespace Dyninst { namespace DyninstAPI {
     return true;
   }
 
-  bool EmitterPowerPC32Stat::emitTOCJump(block_instance *block, codeGen &gen) {
+  bool EmitterPowerPC32Stat::emitTOCJump(Dyninst::DyninstAPI::patch_block *block, codeGen &gen) {
     return emitTOCCommon(block, false, gen);
   }
 

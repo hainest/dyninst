@@ -150,8 +150,8 @@ public:
 
   /*** PowerPC-only ***/
   virtual bool emitCallRelative(Register, Address, Register, codeGen &) = 0;
-  virtual bool emitTOCCall(block_instance *, codeGen &) { assert(0); return false; }
-  virtual bool emitTOCJump(block_instance *, codeGen &) { assert(0); return false; }
+  virtual bool emitTOCCall(Dyninst::DyninstAPI::patch_block *, codeGen &) { assert(0); return false; }
+  virtual bool emitTOCJump(Dyninst::DyninstAPI::patch_block *, codeGen &) { assert(0); return false; }
 };
 
 #endif

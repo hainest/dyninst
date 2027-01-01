@@ -83,8 +83,8 @@ bool thunkILT(Dyninst::DyninstAPI::patch_edge *edge, AddressSpace *proc, func_in
 	if (cFunc->blocks().size() > 1) return false;
 
 	// 2)
-	block_instance *cBlock = cFunc->entryBlock();
-	block_instance::Insns cInsns;
+	Dyninst::DyninstAPI::patch_block *cBlock = cFunc->entryBlock();
+	Dyninst::DyninstAPI::patch_block::Insns cInsns;
 	cBlock->getInsns(cInsns);
 	if (cInsns.size() > 1) return false;
 
@@ -93,7 +93,7 @@ bool thunkILT(Dyninst::DyninstAPI::patch_edge *edge, AddressSpace *proc, func_in
 	if (!cEdge) return false;
 	if (cEdge->sinkEdge()) return false;
 
-	block_instance *block = cEdge->trg();
+	Dyninst::DyninstAPI::patch_block *block = cEdge->trg();
 	if (!block) return false;
 	func_instance *func = proc->findFuncByEntry(block);
 	if (!func) return false;
@@ -104,7 +104,7 @@ bool thunkILT(Dyninst::DyninstAPI::patch_edge *edge, AddressSpace *proc, func_in
 
 // findCallee: returns false unless callee is already set in instPoint
 // dynamic linking not implemented on this platform
-func_instance *block_instance::callee() 
+func_instance *Dyninst::DyninstAPI::patch_block::callee() 
 {
 	/* Unlike Linux, we do some interpretation here. Windows uses a common idiom of the following.
 	 * Source:

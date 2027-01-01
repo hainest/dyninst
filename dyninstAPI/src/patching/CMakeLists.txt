@@ -2,10 +2,10 @@ include_guard(GLOBAL)
 
 set(
   _headers
-  block.h
   function.h
   instMapping.h
   instPoint.h
+  patch_block.h
   patch_edge.h
   patch.h
   Patching.h
@@ -13,10 +13,10 @@ set(
 
 set(
   _sources
-  block.C
   function.C
   instPoint.C
   Patching.C
+  patch_block.C
   patch_edge.C
 )
 

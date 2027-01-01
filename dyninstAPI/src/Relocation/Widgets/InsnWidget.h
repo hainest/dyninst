@@ -34,7 +34,6 @@
 #include <string>
 #include "Widget.h"
 
-class block_instance;
 class func_instance;
 
 namespace Dyninst {

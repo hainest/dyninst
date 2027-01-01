@@ -47,9 +47,9 @@ namespace Dyninst { namespace DyninstAPI {
 
     bool emitPLTJump(func_instance *dest, codeGen &gen) override;
 
-    bool emitTOCCall(block_instance *dest, codeGen &gen) override;
+    bool emitTOCCall(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override;
 
-    bool emitTOCJump(block_instance *dest, codeGen &gen) override;
+    bool emitTOCJump(Dyninst::DyninstAPI::patch_block *dest, codeGen &gen) override;
 
   private:
     bool emitCallInstruction(codeGen &, func_instance *, bool, Address) override;
@@ -58,7 +58,7 @@ namespace Dyninst { namespace DyninstAPI {
 
     bool emitPLTCommon(func_instance *dest, bool call, codeGen &gen);
 
-    bool emitTOCCommon(block_instance *dest, bool call, codeGen &gen);
+    bool emitTOCCommon(Dyninst::DyninstAPI::patch_block *dest, bool call, codeGen &gen);
   };
 
 }}

@@ -68,7 +68,7 @@
 #include "symtabAPI/h/Type.h"
 #include "symtabAPI/h/Function.h"
 #include "symtabAPI/h/Variable.h"
-
+#include "parsing/parse_block.h"
 #include "parseAPI/h/CodeObject.h"
 #include "parseAPI/h/CodeSource.h"
 

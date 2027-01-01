@@ -86,7 +86,7 @@ class mapped_module {
             bool includePLTStubs = false);
 
     bool findFuncsByAddr(const Address addr, std::set<func_instance *> &funcs);
-    bool findBlocksByAddr(const Address addr, std::set<block_instance *> &blocks);
+    bool findBlocksByAddr(const Address addr, std::set<Dyninst::DyninstAPI::patch_block *> &blocks);
     void getAnalyzedCodePages(std::set<Address> & pages);
 
 

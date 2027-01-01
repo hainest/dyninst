@@ -35,9 +35,12 @@
 #include "Widget.h"
 #include "patching/function.h"
 
-class block_instance;
-
 namespace Dyninst {
+
+  namespace DyninstAPI {
+    class patch_block;
+  }
+
 namespace Relocation {
 // Represents generation for a PC-relative
 // memory load/store
@@ -82,7 +85,7 @@ struct RelDataPatch : public Patch {
   virtual ~RelDataPatch() {}
 
   void setFunc(func_instance *_func) { func = _func; }
-  void setBlock(block_instance *_block) { block = _block; }
+  void setBlock(Dyninst::DyninstAPI::patch_block *_block) { block = _block; }
   
   InstructionAPI::Instruction orig_insn;
   Address target_addr{};
@@ -90,7 +93,7 @@ struct RelDataPatch : public Patch {
 
 private:
   func_instance *func{};
-  block_instance *block{};
+  Dyninst::DyninstAPI::patch_block *block{};
 };
 
 

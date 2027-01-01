@@ -906,7 +906,7 @@ bool BinaryEdit::replaceTrapHandler() {
 
             for (PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
                  iter != func->blocks().end(); ++iter) {
-                block_instance* iblk = SCAST_BI(*iter);
+                Dyninst::DyninstAPI::patch_block* iblk = SCAST_BI(*iter);
                 if (iblk->endsInCall()) {
                     
                     // the function name could have up to two underscores

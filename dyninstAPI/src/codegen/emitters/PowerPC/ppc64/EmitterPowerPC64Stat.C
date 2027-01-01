@@ -130,11 +130,11 @@ namespace Dyninst { namespace DyninstAPI {
     return emitPLTCommon(callee, false, gen);
   }
 
-  bool EmitterPowerPC64Stat::emitTOCCall(block_instance *block, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitTOCCall(Dyninst::DyninstAPI::patch_block *block, codeGen &gen) {
     return emitTOCCommon(block, true, gen);
   }
 
-  bool EmitterPowerPC64Stat::emitTOCCommon(block_instance *block, bool call, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitTOCCommon(Dyninst::DyninstAPI::patch_block *block, bool call, codeGen &gen) {
     // Right now we can only jump to a block if it's the entry of a function
     // since it needs a relocation entry, which implies symbols, which implies... a
     // function. Theoretically, we could create symbols for this block, if anyone ever
@@ -149,7 +149,7 @@ namespace Dyninst { namespace DyninstAPI {
     return false;
   }
 
-  bool EmitterPowerPC64Stat::emitTOCJump(block_instance *block, codeGen &gen) {
+  bool EmitterPowerPC64Stat::emitTOCJump(Dyninst::DyninstAPI::patch_block *block, codeGen &gen) {
     return emitTOCCommon(block, false, gen);
   }
 
