@@ -32,6 +32,7 @@
 #include "patching/patch_block.h"
 #include "patching/function.h"
 #include "mapped_object.h"
+#include "Relocation/DynCommon.h"
 
 using namespace Dyninst;
 using namespace PatchAPI;
@@ -66,7 +67,7 @@ void DynPatchCallback::remove_block_cb(PatchFunction *f, PatchBlock *b)
 
 void DynPatchCallback::destroy_cb(Point *p) 
 {
-    static_cast<instPoint*>(p)->func()->obj()->remove(static_cast<instPoint*>(p));
+    IPCONV(p)->func()->obj()->remove(IPCONV(p));
 }
 
 void DynPatchCallback::destroy_cb(PatchAPI::PatchBlock *b)

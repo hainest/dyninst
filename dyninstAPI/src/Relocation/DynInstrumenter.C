@@ -67,14 +67,14 @@ bool DynInstrumenter::undo() {
 
 /* Insert Snippet Command */
 
-DynInsertSnipCommand::DynInsertSnipCommand(instPoint* pt, dapi::callOrder order,
+DynInsertSnipCommand::DynInsertSnipCommand(dapi::instPoint* pt, dapi::callOrder order,
                                            codeGenASTPtr ast, bool recursive) {
    inst_ = (order == dapi::orderFirstAtPoint) ? pt->pushFront(ast) : pt->pushBack(ast);
    if (inst_ && recursive)
       inst_->disableRecursiveGuard();
 }
 
-DynInsertSnipCommand* DynInsertSnipCommand::create(instPoint* pt, dapi::callOrder order,
+DynInsertSnipCommand* DynInsertSnipCommand::create(dapi::instPoint* pt, dapi::callOrder order,
                                                    codeGenASTPtr ast, bool recursive) {
    return new DynInsertSnipCommand(pt, order, ast, recursive);
 }

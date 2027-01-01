@@ -37,7 +37,6 @@
 #include "BPatch_enums.h"
 #include "dyntypes.h"
 
-class instPoint;
 class BPatch_thread;
 class BPatch_image;
 class BPatch_function;
@@ -62,6 +61,9 @@ namespace Dyninst {
       class Point;
       typedef boost::shared_ptr<Instance> InstancePtr;
       DYNINST_EXPORT Point *convert(const BPatch_point *, BPatch_callWhen);
+   }
+   namespace DyninstAPI {
+     class instPoint;
    }
 }
 
@@ -107,20 +109,20 @@ private:
     // (e.g., an instruction) and how the internals represent a point
     // (e.g., pre-instruction). We handle this here with a secondary
     // instPoint that is defined to be the "after" equivalent. 
-    instPoint	*point;
-    instPoint   *secondaryPoint;
+    Dyninst::DyninstAPI::instPoint	*point;
+    Dyninst::DyninstAPI::instPoint   *secondaryPoint;
 
     BPatch_procedureLocation pointType;
     BPatch_memoryAccess *memacc;
     // Instruction constructor...
     BPatch_point(BPatch_addressSpace *_addSpace, BPatch_function *_func, 
-                 instPoint *_point,  instPoint *_secondary,
+                 Dyninst::DyninstAPI::instPoint *_point,  Dyninst::DyninstAPI::instPoint *_secondary,
                  BPatch_procedureLocation _pointType,
                  AddressSpace *as);
 
     // Edge constructor...
     BPatch_point(BPatch_addressSpace *_addSpace, BPatch_function *_func,
-                 BPatch_edge *_edge, instPoint *_point, AddressSpace *as);
+                 BPatch_edge *_edge, Dyninst::DyninstAPI::instPoint *_point, AddressSpace *as);
 
 
     void setLoop(BPatch_basicBlockLoop *l);
@@ -133,8 +135,8 @@ private:
     //  maybe we want BPatchSnippetHandle here
     Dyninst::PatchAPI::InstancePtr dynamic_point_monitor_func;
 
-    instPoint *getPoint() const {return point;}
-    instPoint *getPoint(BPatch_callWhen when) const;
+    Dyninst::DyninstAPI::instPoint *getPoint() const {return point;}
+    Dyninst::DyninstAPI::instPoint *getPoint(BPatch_callWhen when) const;
 
     // If we're edge inst
     BPatch_edge *edge_;
@@ -160,7 +162,7 @@ public:
     BPatch_edge *edge() const { return edge_; }
     bool isReturnInstruction();
     static BPatch_procedureLocation convertInstPointType_t(int intType);
-    instPoint *llpoint() { return point; } 
+    Dyninst::DyninstAPI::instPoint *llpoint() { return point; }
     Dyninst::Address getCallFallThroughAddr();
     bool patchPostCallArea();
     // End internal functions

@@ -35,7 +35,7 @@
 #include "../CodeBuffer.h"
 #include "../CodeTracker.h"
 #include "patching/function.h"
-
+#include "patching/instPoint.h"
 #include "dyninstAPI/src/addressSpace.h" // For determining which type of getPC to emit
 #include "registerSpace/RegisterConversion.h"
 #include "registerSpace/registerSpace.h"
@@ -54,11 +54,11 @@ bool PCWidget::PCtoReturnAddr(const codeGen &templ, const RelocBlock *t, CodeBuf
     codeGen gen(64);
     gen.applyTemplate(templ);
     // Must be in LR
-    instPoint *point = templ.point();
+    Dyninst::DyninstAPI::instPoint *point = templ.point();
     
     // If we do not have a point then we have to invent one
-    if (!point || (point->type() != instPoint::PreInsn && point->insnAddr() != addr())) {
-      point = instPoint::preInsn(t->func(), t->block(), addr(), insn_, true);
+    if (!point || (point->type() != Dyninst::DyninstAPI::instPoint::PreInsn && point->insnAddr() != addr())) {
+      point = Dyninst::DyninstAPI::instPoint::preInsn(t->func(), t->block(), addr(), insn_, true);
     }
     assert(point);  
     
@@ -115,10 +115,10 @@ bool IPPatch::apply(codeGen &gen, CodeBuffer *) {
   // For dynamic we can do this in-line
   assert(gen.addrSpace()->edit());
 
-  instPoint *point = gen.point();
+  Dyninst::DyninstAPI::instPoint *point = gen.point();
   // If we do not have a point then we have to invent one
-  if (!point || (point->type() != instPoint::PreInsn && point->insnAddr() != addr)) {
-    point = instPoint::preInsn(func, block, addr, insn, true);
+  if (!point || (point->type() != Dyninst::DyninstAPI::instPoint::PreInsn && point->insnAddr() != addr)) {
+    point = Dyninst::DyninstAPI::instPoint::preInsn(func, block, addr, insn, true);
   }
   assert(point);
     

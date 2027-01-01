@@ -49,6 +49,7 @@ namespace Dyninst {
 
   namespace DyninstAPI {
     class patch_block;
+    class instPoint;
   }
 
 namespace Relocation {
@@ -84,7 +85,7 @@ class RelocBlock {
    // Standard creation
    static RelocBlock *createReloc(Dyninst::DyninstAPI::patch_block *block, func_instance *func);
    // Instpoint creation
-   static RelocBlock *createInst(instPoint *point, Address a, 
+   static RelocBlock *createInst(Dyninst::DyninstAPI::instPoint *point, Address a,
                         Dyninst::DyninstAPI::patch_block *block, func_instance *func);
    // Stub creation; we're creating an empty RelocBlock associated
    // with some other block/function/thing

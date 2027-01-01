@@ -75,7 +75,7 @@ namespace {
 bool baseTramp_amdgpu::generateSaves(codeGen &gen, registerSpace *rs) {
   sccSave_ = Dyninst::Null_Register;
 
-  instPoint *iP = point();
+  Dyninst::DyninstAPI::instPoint *iP = point();
   if (!iP) {
     return true;
   }

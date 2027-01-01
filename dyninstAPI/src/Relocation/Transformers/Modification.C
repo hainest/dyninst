@@ -36,10 +36,9 @@
 #include "../Widgets/CFWidget.h"
 #include "../Widgets/InstWidget.h"
 #include "../CFG/RelocGraph.h"
-#include "patching/instPoint.h"
 #include "patching/function.h"
 #include "../Widgets/CallbackWidget.h"
-
+#include "PatchCFG.h"
 
 using namespace std;
 using namespace Dyninst;
@@ -72,7 +71,7 @@ bool Modification::replaceCall(RelocBlock *trace, RelocGraph *cfg) {
    // See if we have a modification for this point
    CallModMap::const_iterator iter = callMods_.find(trace->block());
    if (iter == callMods_.end()) return true;
-   std::map<PatchFunction*, PatchFunction*>::const_iterator iter2 = iter->second.find(trace->func());
+   std::map<Dyninst::PatchAPI::PatchFunction*, Dyninst::PatchAPI::PatchFunction*>::const_iterator iter2 = iter->second.find(trace->func());
    if (iter2 == iter->second.end()) return true;
 
    func_instance *repl = SCAST_FI(iter2->second);
@@ -117,7 +116,7 @@ bool Modification::replaceFunction(RelocBlock *trace, RelocGraph *cfg) {
    FuncModMap::const_iterator iter = funcReps_.find(trace->func());
    if (iter == funcReps_.end()) return true;
    func_instance* oldfun = SCAST_FI(iter->first);
-   PatchFunction* pnewfun = iter->second;
+   Dyninst::PatchAPI::PatchFunction* pnewfun = iter->second;
    //func_instance* newfun = SCAST_FI(iter->second);
    func_instance* newfun = SCAST_FI(pnewfun);
 

@@ -8,6 +8,8 @@
 #include "debug.h"
 #include "Point.h"
 #include "registerSpace/registerSpace.h"
+#include "patching/instPoint.h"
+#include "Relocation/DynCommon.h"
 
 #include <iostream>
 #include <sstream>

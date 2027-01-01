@@ -70,8 +70,8 @@ namespace dapi = Dyninst::DyninstAPI;
  * Private constructor, insn
  */
 BPatch_point::BPatch_point(BPatch_addressSpace *_addSpace,
-                           BPatch_function *_func, instPoint *_point,
-                           instPoint *_secondary,
+                           BPatch_function *_func, dapi::instPoint *_point,
+                           dapi::instPoint *_secondary,
                            BPatch_procedureLocation _pointType,
                            AddressSpace *as) :
    addSpace(_addSpace), lladdSpace(as), func(_func),
@@ -92,7 +92,7 @@ BPatch_point::BPatch_point(BPatch_addressSpace *_addSpace,
    // or look up any other instPoints that might be in the area. I'd suggest
    // changing BPatch_points, because otherwise we get all sorts of weird from the
    // function/block entry + first insn problem.
-   for (instPoint::instance_iter iter = point->begin(); iter != point->end(); ++iter) {
+   for (dapi::instPoint::instance_iter iter = point->begin(); iter != point->end(); ++iter) {
       BPatchSnippetHandle *handle = new BPatchSnippetHandle(addSpace);
       handle->addInstance(*iter);
       preSnippets.push_back(handle);
@@ -104,7 +104,7 @@ BPatch_point::BPatch_point(BPatch_addressSpace *_addSpace,
  */
 BPatch_point::BPatch_point(BPatch_addressSpace *_addSpace,
                            BPatch_function *_func,
-                           BPatch_edge *_edge, instPoint *_point,
+                           BPatch_edge *_edge, dapi::instPoint *_point,
                            AddressSpace *as) :
    addSpace(_addSpace), lladdSpace(as), func(_func),
    point(_point), secondaryPoint(NULL),
@@ -119,7 +119,7 @@ BPatch_point::BPatch_point(BPatch_addressSpace *_addSpace,
   // "virtual" points.
 
   // And check to see if there's already instrumentation there (from a fork, say)
-   for (instPoint::instance_iter iter = point->begin(); iter != point->end(); ++iter) {
+   for (dapi::instPoint::instance_iter iter = point->begin(); iter != point->end(); ++iter) {
       BPatchSnippetHandle *handle = new BPatchSnippetHandle(addSpace);
       handle->addInstance(*iter);
       preSnippets.push_back(handle);
@@ -216,8 +216,8 @@ BPatch_function *BPatch_point::getCalledFunction()
            }
    }
 
-   if (point->type() != instPoint::PreCall &&
-       point->type() != instPoint::PostCall) {
+   if (point->type() != dapi::instPoint::PreCall &&
+       point->type() != dapi::instPoint::PostCall) {
        parsing_printf("findCallee failed in getCalledFunction- not a call site\n");
            return NULL;
    }
@@ -382,10 +382,10 @@ bool BPatch_point::isDynamic()
    if (!point) return false;
 
    switch (point->type()) {
-      case instPoint::PreCall:
-      case instPoint::PostCall:
+      case dapi::instPoint::PreCall:
+      case dapi::instPoint::PostCall:
          return point->block()->containsDynamicCall();
-      case instPoint::EdgeDuring:
+      case dapi::instPoint::EdgeDuring:
          if (point->edge()->isBranch() && point->edge()->isIndirect()) {
             return true;
          }
@@ -393,9 +393,9 @@ bool BPatch_point::isDynamic()
             return point->edge()->src()->containsDynamicCall();
          }
          return false;
-      case instPoint::FuncExit:
-      case instPoint::BlockEntry:
-      case instPoint::BlockExit:
+      case dapi::instPoint::FuncExit:
+      case dapi::instPoint::BlockEntry:
+      case dapi::instPoint::BlockExit:
          return false;
       default:
          if (point->addr() == point->block()->last()) {
@@ -610,13 +610,13 @@ bool BPatchToInternalArgs(BPatch_point *point,
 
 BPatch_procedureLocation BPatch_point::convertInstPointType_t(int intType)
 {
-    switch((instPoint::Type) intType) {
-       case instPoint::FuncEntry:
+    switch((dapi::instPoint::Type) intType) {
+       case dapi::instPoint::FuncEntry:
           return BPatch_locEntry;
-       case instPoint::FuncExit:
+       case dapi::instPoint::FuncExit:
           return BPatch_locExit;
-       case instPoint::PreCall:
-       case instPoint::PostCall:
+       case dapi::instPoint::PreCall:
+       case dapi::instPoint::PostCall:
           return BPatch_locSubroutine;
        default:
           return BPatch_locInstruction;
@@ -693,7 +693,7 @@ AddressSpace *BPatch_point::getAS()
 
 bool BPatch_point::isReturnInstruction()
 {
-   return point->type() == instPoint::FuncExit;
+   return point->type() == dapi::instPoint::FuncExit;
 }
 
 bool BPatch_point::patchPostCallArea()
@@ -704,7 +704,7 @@ bool BPatch_point::patchPostCallArea()
     return false;
 }
 
-instPoint *BPatch_point::getPoint(BPatch_callWhen when) const {
+dapi::instPoint *BPatch_point::getPoint(BPatch_callWhen when) const {
    switch(when) {
       case BPatch_callBefore:
       case BPatch_callUnset:

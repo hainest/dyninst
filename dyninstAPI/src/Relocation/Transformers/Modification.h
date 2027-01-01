@@ -40,7 +40,6 @@
 #include <map>
 #include "../DynInstrumenter.h"
 
-class instPoint;
 class func_instance;
 
 namespace Dyninst {

@@ -84,7 +84,6 @@ class BPatch;
 class BPatch_image;
 class func_instance;
 struct batchInsertionRecord;
-class instPoint;
 class int_variable;
 
 typedef enum{

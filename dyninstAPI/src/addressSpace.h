@@ -70,7 +70,6 @@ struct edgeStub;
 class int_variable;
 class mapped_module;
 class mapped_object;
-class instPoint;
 
 class BPatch_process;
 class BPatch_function;
@@ -328,10 +327,6 @@ class AddressSpace : public InstructionSource {
     //////////////////////////////////////////////////////
     // Process-level instrumentation (?)
     /////////////////////////////////////////////////////
-
-    // instPoint isn't const; it may get an updated list of
-    // instances since we generate them lazily.
-    // Shouldn't this be an instPoint member function?
 
     void modifyCall(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *newCallee, func_instance *context = NULL);
     void revertCall(Dyninst::DyninstAPI::patch_block *callBlock, func_instance *context = NULL);

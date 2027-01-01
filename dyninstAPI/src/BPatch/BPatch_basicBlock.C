@@ -121,8 +121,8 @@ void BPatch_basicBlock::getSources(BPatch_Vector<BPatch_basicBlock*>& srcs){
 void BPatch_basicBlock::getTargets(BPatch_Vector<BPatch_basicBlock*>& tgrts){
   BPatch_basicBlock *b;
   std::vector<Dyninst::DyninstAPI::patch_block *> out_blocks;
-  const PatchBlock::edgelist &itrgs = iblock->targets();
-  for (PatchBlock::edgelist::const_iterator iter = itrgs.begin(); iter != itrgs.end(); ++iter) {
+  const Dyninst::PatchAPI::PatchBlock::edgelist &itrgs = iblock->targets();
+  for (Dyninst::PatchAPI::PatchBlock::edgelist::const_iterator iter = itrgs.begin(); iter != itrgs.end(); ++iter) {
     Dyninst::DyninstAPI::patch_edge* iedge = SCAST_EI(*iter);
     // We don't include interprocedural predecessors in the BPatch layer
     if (iedge->interproc() || iedge->sinkEdge()) continue;
@@ -387,7 +387,7 @@ struct findInsns : public insnPredicate
 BPatch_point* BPatch_basicBlock::findEntryPoint()
 {
   return flowGraph->getAddSpace()->findOrCreateBPPoint(flowGraph->getFunction(),
-                                                       instPoint::blockEntry(ifunc(), block()),
+                                                       Dyninst::DyninstAPI::instPoint::blockEntry(ifunc(), block()),
                                                        BPatch_locBasicBlockEntry);
 }
 
@@ -395,14 +395,14 @@ BPatch_point* BPatch_basicBlock::findEntryPoint()
 BPatch_point* BPatch_basicBlock::findExitPoint()
 {
   return flowGraph->getAddSpace()->findOrCreateBPPoint(flowGraph->getFunction(),
-                                                       instPoint::blockExit(ifunc(), block()),
+                                                       Dyninst::DyninstAPI::instPoint::blockExit(ifunc(), block()),
                                                        BPatch_locBasicBlockExit);
 }
 
 BPatch_point *BPatch_basicBlock::findPoint(Address addr) 
 {
    // We verify internally.
-   instPoint *p = instPoint::preInsn(ifunc(), block(), addr);
+   Dyninst::DyninstAPI::instPoint *p = Dyninst::DyninstAPI::instPoint::preInsn(ifunc(), block(), addr);
 
    if (!p) return NULL;
    return flowGraph->getAddSpace()->findOrCreateBPPoint(flowGraph->getFunction(),
@@ -421,7 +421,7 @@ BPatch_basicBlock::findPointByPredicate(insnPredicate& f)
   for (Dyninst::DyninstAPI::patch_block::Insns::iterator iter = insns.begin();
        iter != insns.end(); ++iter) {
     if(f(iter->second)) {
-      instPoint *p = instPoint::preInsn(ifunc(), block(), iter->first, iter->second, true);
+      Dyninst::DyninstAPI::instPoint *p = Dyninst::DyninstAPI::instPoint::preInsn(ifunc(), block(), iter->first, iter->second, true);
       BPatch_point *tmp = flowGraph->getAddSpace()->findOrCreateBPPoint(flowGraph->getFunction(),
                                                                         p,
                                                                         BPatch_locInstruction);
@@ -456,7 +456,7 @@ BPatch_Vector<BPatch_point*> *BPatch_basicBlock::findPoint(bool(*filter)(Instruc
 }
 
 // returns BPatch_point for an instPoint, unless the point isn't in this block
-BPatch_point *BPatch_basicBlock::convertPoint(instPoint *pt)
+BPatch_point *BPatch_basicBlock::convertPoint(Dyninst::DyninstAPI::instPoint *pt)
 {
   BPatch_point *bpPt = NULL;
   if (iblock == pt->block()) {
@@ -472,12 +472,12 @@ BPatch_point *BPatch_basicBlock::convertPoint(instPoint *pt)
 //
 void BPatch_basicBlock::getAllPoints(std::vector<BPatch_point*>& bpPoints)
 {
-  instPoint *entry = instPoint::blockEntry(ifunc(), iblock);
-  instPoint *preCall = instPoint::preCall(ifunc(), iblock);
+  Dyninst::DyninstAPI::instPoint *entry = Dyninst::DyninstAPI::instPoint::blockEntry(ifunc(), iblock);
+  Dyninst::DyninstAPI::instPoint *preCall = Dyninst::DyninstAPI::instPoint::preCall(ifunc(), iblock);
   // Exit 'point'?
   // Side-effect is creation, so we don't need to keep it around. 
-  instPoint::postCall(ifunc(), iblock);
-  instPoint *exit = instPoint::blockExit(ifunc(), iblock);
+  Dyninst::DyninstAPI::instPoint::postCall(ifunc(), iblock);
+  Dyninst::DyninstAPI::instPoint *exit = Dyninst::DyninstAPI::instPoint::blockExit(ifunc(), iblock);
 
   if (entry) bpPoints.push_back(convertPoint(entry));
   if (preCall) bpPoints.push_back(convertPoint(preCall));

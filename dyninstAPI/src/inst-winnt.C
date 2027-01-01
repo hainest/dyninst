@@ -34,7 +34,6 @@
 #include "dyninstAPI/src/image.h"
 #include "dynproc/dynProcess.h"
 #include "common/src/stats.h"
-#include "patching/instPoint.h"
 
 #include "patching/function.h"
 #include "dyninstAPI/src/mapped_object.h"

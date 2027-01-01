@@ -76,10 +76,10 @@ class Instrumenter : public Transformer {
   bool preCallInstrumentation(RelocBlock *trace);
   bool insnInstrumentation(RelocBlock *trace);
 
-  bool handleUnconditionalExitInstrumentation(RelocBlock *trace, RelocGraph *cfg, instPoint *exit);
-  bool handleCondIndExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit);
-  bool handleCondDirExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit);
-  bool handleCondReturnExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit);
+  bool handleUnconditionalExitInstrumentation(RelocBlock *trace, RelocGraph *cfg, DyninstAPI::instPoint *exit);
+  bool handleCondIndExits(RelocBlock *trace, RelocGraph *cfg, DyninstAPI::instPoint *exit);
+  bool handleCondDirExits(RelocBlock *trace, RelocGraph *cfg, DyninstAPI::instPoint *exit);
+  bool handleCondReturnExits(RelocBlock *trace, RelocGraph *cfg, DyninstAPI::instPoint *exit);
 
   WidgetPtr makeInstrumentation(PatchAPI::Point *point);
 
@@ -89,9 +89,9 @@ class Instrumenter : public Transformer {
 
   struct EdgePredicate {
 
-	EdgePredicate(Dyninst::DyninstAPI::patch_edge *e) : e_(e) {}
+	EdgePredicate(DyninstAPI::patch_edge *e) : e_(e) {}
     bool operator()(RelocEdge *e);
-    Dyninst::DyninstAPI::patch_edge *e_;
+    DyninstAPI::patch_edge *e_;
   };
 
   RelocBlock *skip;

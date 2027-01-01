@@ -112,7 +112,7 @@ BPatch_point *BPatch_edge::getPoint()
 {
    if (!point) {
       BPatch_flowGraph *cfg = getFlowGraph();
-      instPoint *ip = instPoint::edge(cfg->ll_func(),
+      Dyninst::DyninstAPI::instPoint *ip = Dyninst::DyninstAPI::instPoint::edge(cfg->ll_func(),
                                       edge);
       if (!ip) {
          return nullptr;

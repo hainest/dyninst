@@ -43,7 +43,7 @@ using namespace Dyninst;
 using namespace Relocation;
 
 
-InstWidget::Ptr InstWidget::create(instPoint *i) {
+InstWidget::Ptr InstWidget::create(Dyninst::DyninstAPI::instPoint *i) {
   return Ptr(new InstWidget(i));
 }
 

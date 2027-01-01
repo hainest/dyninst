@@ -55,7 +55,7 @@ namespace Dyninst { namespace DyninstAPI {
   }
 
   patch_edge *patch_block::getFallthrough() {
-    for (PatchEdge *t : targets()) {
+    for (PatchAPI::PatchEdge *t : targets()) {
       if (t->isFallthrough() || t->isCallFallthrough()) {
         return SCAST_EI(t);
       }
@@ -72,7 +72,7 @@ namespace Dyninst { namespace DyninstAPI {
   }
 
   patch_edge *patch_block::getTarget() {
-    for (PatchEdge *t : targets()) {
+    for (PatchAPI::PatchEdge *t : targets()) {
       if (t->isCall() || (t->isBranch() && !t->isIndirect())) {
         return SCAST_EI(t);
       }

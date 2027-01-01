@@ -122,9 +122,14 @@ class pdmodule;
 class module;
 class BPatch_flowGraph;
 class BPatch_loopTreeNode;
-class instPoint;
 
 class PCProcess;
+
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
 
 // File descriptor information
 class fileDescriptor {
@@ -561,7 +566,7 @@ class pdmodule {
 
 class BPatch_basicBlock;
 
-int instPointCompare( instPoint*& ip1, instPoint*& ip2 );
+int instPointCompare( Dyninst::DyninstAPI::instPoint*& ip1, Dyninst::DyninstAPI::instPoint*& ip2 );
 int basicBlockCompare( BPatch_basicBlock*& bb1, BPatch_basicBlock*& bb2 );
 
 #endif

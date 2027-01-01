@@ -292,11 +292,10 @@ bool insnCodeGen::generateBranchCTR(codeGen &gen,
 
 
 #include "addressSpace.h"
-#include "patching/instPoint.h"
 #include "patching/function.h"
-instPoint * GetInstPointPower(codeGen & gen, Dyninst::Address from) {
+Dyninst::DyninstAPI::instPoint * GetInstPointPower(codeGen & gen, Dyninst::Address from) {
     // If this point is straight availible from the generator, return it
-    instPoint *point = gen.point();
+    Dyninst::DyninstAPI::instPoint *point = gen.point();
     if (point) 
       return point;
 
@@ -311,7 +310,7 @@ instPoint * GetInstPointPower(codeGen & gen, Dyninst::Address from) {
 
     for (auto i :  funcList)
     {
-      point = instPoint::funcEntry(i);
+      point = Dyninst::DyninstAPI::instPoint::funcEntry(i);
       if (point != NULL){
         if (point->addr_compat() == from){
           return point;
@@ -364,7 +363,7 @@ void insnCodeGen::generateLongBranch(codeGen &gen,
     // TODO: Fix this, this should work....
     //= gen.rs()->getScratchRegister(gen);
     if (scratch == Null_Register) {
-        instPoint *point = GetInstPointPower(gen, from);//gen.point();
+        Dyninst::DyninstAPI::instPoint *point = GetInstPointPower(gen, from);//gen.point();
         if (!point) {
           // No clue if CTR or LR are filled, use broken trap and likely fail.
             return generateBranchViaTrap(gen, from, to, isCall);

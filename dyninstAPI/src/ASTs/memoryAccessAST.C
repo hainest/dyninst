@@ -8,7 +8,6 @@
 #include "BPatch_type.h"
 #include "codegen/codegen.h"
 #include "debug.h"
-#include "patching/instPoint.h"
 #include "memoryAccessAST.h"
 #include "registerSpace/registerSpace.h"
 

@@ -59,7 +59,7 @@ Frame::Frame(const Dyninst::Stackwalker::Frame &swf,
   uppermost_(uppermost) {}
 
 // Get the instPoint corresponding with this frame
-instPoint *Frame::getPoint() {
+Dyninst::DyninstAPI::instPoint *Frame::getPoint() {
   baseTramp *bt = getBaseTramp();
   if (!bt) return NULL;
   return bt->instP();

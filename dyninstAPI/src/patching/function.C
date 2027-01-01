@@ -32,10 +32,9 @@
 
 #include <random>
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "debug.h"
 #include "dynproc/dynProcess.h"
-
+#include "Relocation/DynCommon.h"
 #include "mapped_object.h"
 #include "mapped_module.h"
 #include "InstructionDecoder.h"
@@ -664,14 +663,14 @@ void func_instance::createWrapperSymbol(Address entry, std::string name) {
 
 /* PatchAPI stuffs */
 
-instPoint *func_instance::funcEntryPoint(bool create) {
+Dyninst::DyninstAPI::instPoint *func_instance::funcEntryPoint(bool create) {
    // Lookup the cached points
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::Function(this), Point::FuncEntry, create));
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::Function(this), Point::FuncEntry, create));
    return p;
 }
 
-instPoint *func_instance::funcExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::ExitSite(this, b), Point::FuncExit, create));
+Dyninst::DyninstAPI::instPoint *func_instance::funcExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::ExitSite(this, b), Point::FuncExit, create));
    return p;
 }
 
@@ -679,19 +678,19 @@ void func_instance::funcExitPoints(Points* pts) {
   std::vector<Point*> points;
   proc()->mgr()->findPoints(Scope(this), Point::FuncExit, back_inserter(points));
   for (std::vector<Point*>::iterator pi = points.begin(); pi != points.end(); pi++) {
-    instPoint* p = IPCONV(*pi);
+    Dyninst::DyninstAPI::instPoint* p = IPCONV(*pi);
     pts->push_back(p);
     assert(p->block());
   }
 }
 
-instPoint *func_instance::preCallPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::CallSite(this, b), Point::PreCall, create));
+Dyninst::DyninstAPI::instPoint *func_instance::preCallPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::CallSite(this, b), Point::PreCall, create));
   return p;
 }
 
-instPoint *func_instance::postCallPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::CallSite(this, b), Point::PostCall, create));
+Dyninst::DyninstAPI::instPoint *func_instance::postCallPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::CallSite(this, b), Point::PostCall, create));
    return p;
 }
 
@@ -699,36 +698,36 @@ void func_instance::callPoints(Points* pts) {
   std::vector<Point*> points;
   proc()->mgr()->findPoints(Scope(this), Point::PreCall|Point::PostCall, back_inserter(points));
   for (std::vector<Point*>::iterator pi = points.begin(); pi != points.end(); pi++) {
-     instPoint* p = static_cast<instPoint*>(*pi);
+     Dyninst::DyninstAPI::instPoint* p = static_cast<Dyninst::DyninstAPI::instPoint*>(*pi);
      pts->push_back(p);
   }
 }
 
-instPoint *func_instance::blockEntryPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::BlockInstance(this, b), Point::BlockEntry, create));
+Dyninst::DyninstAPI::instPoint *func_instance::blockEntryPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::BlockInstance(this, b), Point::BlockEntry, create));
    return p;
 }
 
-instPoint *func_instance::blockExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::BlockInstance(this, b), Point::BlockExit, create));
+Dyninst::DyninstAPI::instPoint *func_instance::blockExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::BlockInstance(this, b), Point::BlockExit, create));
    return p;
 }
 
-instPoint *func_instance::preInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
+Dyninst::DyninstAPI::instPoint *func_instance::preInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
                                        InstructionAPI::Instruction insn,
                                        bool trusted, bool create) {
    Location loc = Location::InstructionInstance(this, b, a, insn, trusted);
 
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(loc, Point::PreInsn, create));
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(loc, Point::PreInsn, create));
    return p;
 }
 
-instPoint *func_instance::postInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
+Dyninst::DyninstAPI::instPoint *func_instance::postInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
                                         InstructionAPI::Instruction insn,
                                         bool trusted, bool create) {
    Location loc = Location::InstructionInstance(this, b, a, insn, trusted);
 
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(loc, Point::PostInsn, create));
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(loc, Point::PostInsn, create));
    return p;
 }
 
@@ -737,13 +736,13 @@ void func_instance::blockInsnPoints(Dyninst::DyninstAPI::patch_block* b, Points*
   proc()->mgr()->findPoints(Scope(this, b), Point::PreInsn|Point::PostInsn, back_inserter(points));
   assert(points.size() > 0);
   for (std::vector<Point*>::iterator i = points.begin(); i != points.end(); i++) {
-    instPoint* pt = static_cast<instPoint*>(*i);
+    Dyninst::DyninstAPI::instPoint* pt = static_cast<Dyninst::DyninstAPI::instPoint*>(*i);
     pts->push_back(pt);
   }
 }
 
-instPoint* func_instance::edgePoint(Dyninst::DyninstAPI::patch_edge* e, bool create) {
-   instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::EdgeInstance(this, e), Point::EdgeDuring, create));
+Dyninst::DyninstAPI::instPoint* func_instance::edgePoint(Dyninst::DyninstAPI::patch_edge* e, bool create) {
+   Dyninst::DyninstAPI::instPoint *p = IPCONV(proc()->mgr()->findPoint(Location::EdgeInstance(this, e), Point::EdgeDuring, create));
    return p;
 }
 
@@ -751,7 +750,7 @@ void func_instance::edgePoints(Points* pts) {
    std::vector<Point *> points;
    proc()->mgr()->findPoints(Scope(this), Point::EdgeDuring, back_inserter(points));
    for (std::vector<Point*>::iterator i = points.begin(); i != points.end(); i++) {
-      instPoint* pt = static_cast<instPoint*>(*i);
+      Dyninst::DyninstAPI::instPoint* pt = static_cast<Dyninst::DyninstAPI::instPoint*>(*i);
       pts->push_back(pt);
    }
 }

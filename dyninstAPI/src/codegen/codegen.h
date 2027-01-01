@@ -70,12 +70,17 @@ using namespace NS_amdgpu;
 #endif
 
 class AddressSpace;
-class instPoint;
 class registerSpace;
 class Emitter;
 class func_instance;
 class PCThread;
 class baseTramp;
+
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
 
 // Code generation
 // This class wraps the actual code generation mechanism: we keep a buffer
@@ -164,7 +169,7 @@ class codeGen {
     void setThread(PCThread *t) { thr_ = t; }
     void setRegisterSpace(registerSpace *r) { rs_ = r; }
     void setAddr(Dyninst::Address a) { addr_ = a; }
-    void setPoint(instPoint *i) { ip_ = i; }
+    void setPoint(Dyninst::DyninstAPI::instPoint *i) { ip_ = i; }
     void setRegTracker(regTracker_t *t) { t_ = t; }
     void setCodeEmitter(Emitter *emitter) { emitter_ = emitter; }
     void setFunction(func_instance *f) { f_ = f; }
@@ -174,7 +179,7 @@ class codeGen {
     unsigned width() const;
     AddressSpace *addrSpace() const;
     Dyninst::Address startAddr() const { return addr_; }
-    instPoint *point() const;
+    Dyninst::DyninstAPI::instPoint *point() const;
     baseTramp *bt() const { return bt_; }
     func_instance *func() const;
     registerSpace *rs() const;
@@ -220,7 +225,7 @@ class codeGen {
     registerSpace *rs_{};
     regTracker_t *t_{};
     Dyninst::Address addr_{Dyninst::ADDRESS_INVALID};
-    instPoint *ip_{};
+    Dyninst::DyninstAPI::instPoint *ip_{};
     func_instance *f_{};
     baseTramp *bt_{};
 

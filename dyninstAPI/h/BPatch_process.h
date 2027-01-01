@@ -65,6 +65,12 @@ class rpcMgr;
 class HybridAnalysis;
 struct batchInsertionRecord;
 
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
+
 typedef enum {
   BPatch_nullEvent,
   BPatch_newConnectionEvent,
@@ -224,11 +230,11 @@ class DYNINST_EXPORT BPatch_process : public BPatch_addressSpace {
   // this function should go away as soon as Paradyn links against Dyninst
   PCProcess *lowlevel_process() const { return llproc; }
   // These internal funcs trigger callbacks registered to matching events
-  bool triggerStopThread(instPoint *intPoint, func_instance *intFunc, 
+  bool triggerStopThread(Dyninst::DyninstAPI::instPoint *intPoint, func_instance *intFunc,
 			 int cb_ID, void *retVal);
-  bool triggerSignalHandlerCB(instPoint *point, func_instance *func, long signum, 
+  bool triggerSignalHandlerCB(Dyninst::DyninstAPI::instPoint *point, func_instance *func, long signum,
 			      BPatch_Vector<Dyninst::Address> *handlers); 
-  bool triggerCodeOverwriteCB(instPoint * faultPoint,
+  bool triggerCodeOverwriteCB(Dyninst::DyninstAPI::instPoint * faultPoint,
 			      Dyninst::Address faultTarget); 
   bool setMemoryAccessRights(Dyninst::Address start, size_t size, 
 			     Dyninst::ProcControlAPI::Process::mem_perm rights);

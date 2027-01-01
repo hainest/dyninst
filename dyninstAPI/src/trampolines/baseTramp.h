@@ -42,6 +42,12 @@
 
 class AddressSpace;
 
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
+
 namespace dapi = Dyninst::DyninstAPI;
 
 class baseTramp {
@@ -52,13 +58,13 @@ private:
     static baseTramp *create();
 
  public:
-    static baseTramp *create(instPoint *p);
+    static baseTramp *create(dapi::instPoint *p);
     static baseTramp *createForIRPC(AddressSpace *as);
     static baseTramp *fork(baseTramp *parBT, AddressSpace *child);
 
     func_instance *func() const;
-    instPoint *point() const { return point_; }
-    instPoint *instP() const { return point(); }
+    dapi::instPoint *point() const { return point_; }
+    dapi::instPoint *instP() const { return point(); }
     AddressSpace *proc() const;
     
     void initializeFlags();
@@ -78,7 +84,7 @@ private:
     void setIRPCAST(dapi::codeGenASTPtr ast) { ast_ = ast; }
 
   private:
-    instPoint *point_;
+    dapi::instPoint *point_;
     AddressSpace *as_;
 
     dapi::codeGenASTPtr ast_;

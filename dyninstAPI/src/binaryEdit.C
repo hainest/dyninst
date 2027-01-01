@@ -44,6 +44,7 @@
 #include "image.h"
 #include "Symbol.h"
 #include "Archive.h"
+#include "PatchCommon.h"
 
 #include <cstdio>
 #include <iostream>
@@ -303,7 +304,7 @@ BinaryEdit::~BinaryEdit()
 }
 
 BinaryEdit *BinaryEdit::openFile(const std::string &file, 
-                                 PatchMgrPtr mgr, 
+                                 Dyninst::PatchAPI::PatchMgrPtr mgr,
                                  Dyninst::PatchAPI::Patcher::Ptr patch,
                                  const std::string &member,
                                  bool isDependency) {
@@ -904,7 +905,7 @@ bool BinaryEdit::replaceTrapHandler() {
             func_instance *func = allFuncs[i];        
             assert(func);
 
-            for (PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
+            for (Dyninst::PatchAPI::PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
                  iter != func->blocks().end(); ++iter) {
                 Dyninst::DyninstAPI::patch_block* iblk = SCAST_BI(*iter);
                 if (iblk->endsInCall()) {
@@ -987,7 +988,7 @@ namespace {
   char const *SYMTAB_IREL_END("__SYMTABAPI_IREL_END__");
 }
 
-static void add_handler(instPoint *pt, func_instance *add_me) {
+static void add_handler(Dyninst::DyninstAPI::instPoint *pt, func_instance *add_me) {
   using codeGenASTPtr = Dyninst::DyninstAPI::codeGenASTPtr;
   using functionCallAST = Dyninst::DyninstAPI::functionCallAST;
   std::vector<codeGenASTPtr> args;
@@ -1042,7 +1043,7 @@ bool BinaryEdit::doStaticBinarySpecialCases() {
   }
   if (auto *ctor = mobj->findGlobalFunc(LIBC_CTOR_HANDLER)) {
     // Wire in our handler at libc ctor exits
-    std::vector<instPoint *> init_pts;
+    std::vector<Dyninst::DyninstAPI::instPoint *> init_pts;
     ctor->funcExitPoints(&init_pts);
     for (auto *exit_pt : init_pts) {
       add_handler(exit_pt, dyninstCtorHandler);

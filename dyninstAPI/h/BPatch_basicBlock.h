@@ -45,7 +45,6 @@
 
 class image;
 class func_instance;
-class instPoint;
 class BPatch_point;
 class BPatch_edge;
 class BPatch_function;
@@ -66,6 +65,7 @@ namespace Dyninst {
   }
   namespace DyninstAPI {
     class patch_block;
+    class instPoint;
   }
 }
 
@@ -172,7 +172,7 @@ class DYNINST_EXPORT BPatch_basicBlock {
 
   void setlowlevel_block(Dyninst::DyninstAPI::patch_block *b)  { iblock = b; }
   void  getAllPoints(std::vector<BPatch_point*>& allPoints);
-  BPatch_point *convertPoint(instPoint *pt);
+  BPatch_point *convertPoint(Dyninst::DyninstAPI::instPoint *pt);
   BPatch_function *getCallTarget();
   // end internal functions
 

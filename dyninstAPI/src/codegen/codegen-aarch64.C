@@ -136,7 +136,7 @@ void insnCodeGen::generateLongBranch(codeGen &gen,
         return;
     }
 
-    instPoint *point = gen.point();
+    Dyninst::DyninstAPI::instPoint *point = gen.point();
     if(point)
     {
         registerSpace *rs = registerSpace::actualRegSpace(point);

@@ -37,7 +37,6 @@
 #include "trampolines/baseTramp.h"
 #include "dyninstAPI/src/mapped_object.h"
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "dynproc/dynProcess.h"
 
 inferiorRPCinProgress * codeRange::is_inferior_rpc() {

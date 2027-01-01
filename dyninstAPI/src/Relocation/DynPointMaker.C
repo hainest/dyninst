@@ -31,24 +31,25 @@
 #include "patching/function.h"
 #include "patching/instPoint.h"
 #include "instructionAPI/h/Instruction.h"
+#include "PatchCommon.h"
 
-Point *DynPointMaker::mkFuncPoint(Point::Type t, PatchMgrPtr m, PatchFunction *f) {
-   return new instPoint(t, m, SCAST_FI(f));
+Point *DynPointMaker::mkFuncPoint(Point::Type t, PatchAPI::PatchMgrPtr m, PatchFunction *f) {
+   return new Dyninst::DyninstAPI::instPoint(t, m, SCAST_FI(f));
 }
 
-Point *DynPointMaker::mkFuncSitePoint(Point::Type t, PatchMgrPtr m, PatchFunction *f, PatchBlock *b) {
-   return new instPoint(t, m, SCAST_FI(f), SCAST_BI(b));
+Point *DynPointMaker::mkFuncSitePoint(Point::Type t, PatchAPI::PatchMgrPtr m, PatchFunction *f, PatchBlock *b) {
+   return new Dyninst::DyninstAPI::instPoint(t, m, SCAST_FI(f), SCAST_BI(b));
 }
 
-Point *DynPointMaker::mkBlockPoint(Point::Type t, PatchMgrPtr m, PatchBlock *b, PatchFunction *context) {
-   return new instPoint(t, m, SCAST_BI(b), SCAST_FI(context));
+Point *DynPointMaker::mkBlockPoint(Point::Type t, PatchAPI::PatchMgrPtr m, PatchBlock *b, PatchFunction *context) {
+   return new Dyninst::DyninstAPI::instPoint(t, m, SCAST_BI(b), SCAST_FI(context));
 }
 
-Point *DynPointMaker::mkInsnPoint(Point::Type t, PatchMgrPtr m, PatchBlock *b, Address a,
+Point *DynPointMaker::mkInsnPoint(Point::Type t, PatchAPI::PatchMgrPtr m, PatchBlock *b, Address a,
                                   InstructionAPI::Instruction i, PatchFunction *context) {
-   return new instPoint(t, m, SCAST_BI(b), a, i, SCAST_FI(context));
+   return new Dyninst::DyninstAPI::instPoint(t, m, SCAST_BI(b), a, i, SCAST_FI(context));
 }
 
-Point *DynPointMaker::mkEdgePoint(Point::Type t, PatchMgrPtr m, PatchEdge *e, PatchFunction *f) {
-   return new instPoint(t, m, SCAST_EI(e), SCAST_FI(f));
+Point *DynPointMaker::mkEdgePoint(Point::Type t, PatchAPI::PatchMgrPtr m, PatchEdge *e, PatchFunction *f) {
+   return new Dyninst::DyninstAPI::instPoint(t, m, SCAST_EI(e), SCAST_FI(f));
 }

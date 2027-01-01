@@ -1,5 +1,5 @@
 #include "Architecture.h"
-#include "DynCommon.h"
+#include "Relocation/DynCommon.h"
 #include "DynParseCallback.h"
 #include "debug.h"
 #include "entryIDs.h"

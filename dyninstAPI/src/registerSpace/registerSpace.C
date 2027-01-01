@@ -133,7 +133,7 @@ registerSpace *registerSpace::irpcRegSpace(AddressSpace *proc) {
    return rspace;
 }
 
-registerSpace *registerSpace::actualRegSpace(instPoint *iP)
+registerSpace *registerSpace::actualRegSpace(Dyninst::DyninstAPI::instPoint *iP)
 {
     // We just can't trust liveness in defensive mode.
     if (BPatch_defensiveMode == iP->func()->obj()->hybridMode()) {

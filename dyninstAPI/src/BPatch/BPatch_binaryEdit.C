@@ -32,7 +32,6 @@
 
 #include "binaryEdit.h"
 #include "addressSpace.h"
-#include "patching/instPoint.h"
 #include "patching/function.h" // func_instance
 #include "codeRange.h"
 

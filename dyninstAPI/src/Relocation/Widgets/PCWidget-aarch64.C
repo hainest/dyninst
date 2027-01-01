@@ -35,7 +35,7 @@
 #include "../CodeBuffer.h"
 #include "../CodeTracker.h"
 #include "patching/function.h"
-
+#include "patching/instPoint.h"
 #include "dyninstAPI/src/addressSpace.h" // For determining which type of getPC to emit
 #include "registerSpace/RegisterConversion.h"
 #include "registerSpace/registerSpace.h"
@@ -90,10 +90,10 @@ bool IPPatch::apply(codeGen &gen, CodeBuffer *) {
   // We want to generate addr (as modified) into the appropriate location.
   // TODO get rid of the #ifdef here...
 
-  instPoint *point = gen.point();
+  Dyninst::DyninstAPI::instPoint *point = gen.point();
   // If we do not have a point then we have to invent one
-  if (!point || (point->type() != instPoint::PreInsn && point->insnAddr() != addr)) {
-    point = instPoint::preInsn(func, block, addr, insn, true);
+  if (!point || (point->type() != Dyninst::DyninstAPI::instPoint::PreInsn && point->insnAddr() != addr)) {
+    point = Dyninst::DyninstAPI::instPoint::preInsn(func, block, addr, insn, true);
   }
   assert(point);
     

@@ -46,7 +46,6 @@ class BPatch_function;
 class BPatch_snippet;
 class BPatch_type;
 class codeGen;
-class instPoint;
 class func_instance;
 class image_variable;
 class registerSpace;

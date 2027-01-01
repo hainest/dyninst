@@ -34,7 +34,7 @@
 #include "dyninstAPI/src/debug.h"
 #include "CFG.h"
 #include "../CFG/RelocBlock.h"
-
+#include "patching/instPoint.h"
 #include "../CodeTracker.h"
 #include "../CodeBuffer.h"
 
@@ -85,9 +85,9 @@ string RelDataWidget::format() const {
 
 bool RelDataPatch::apply(codeGen &gen, CodeBuffer *) {
   instruction ugly_insn(orig_insn.ptr(), (gen.width() == 8));
-  instPoint *point = gen.point();
-  if (!point || (point->type() != instPoint::PreInsn && point->insnAddr() != orig)) {
-      point = instPoint::preInsn(func, block, orig, orig_insn, true);
+  Dyninst::DyninstAPI::instPoint *point = gen.point();
+  if (!point || (point->type() != Dyninst::DyninstAPI::instPoint::PreInsn && point->insnAddr() != orig)) {
+      point = Dyninst::DyninstAPI::instPoint::preInsn(func, block, orig, orig_insn, true);
   }
   registerSpace *rs = registerSpace::actualRegSpace(point);
   gen.setRegisterSpace(rs);

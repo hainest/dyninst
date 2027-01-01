@@ -2319,7 +2319,7 @@ func_instance *PCProcess::findActiveFuncByAddr(Address addr)
     return activeFunc;
 }
 
-bool PCProcess::patchPostCallArea(instPoint *callPt) {
+bool PCProcess::patchPostCallArea(dapi::instPoint *callPt) {
    // 1) Find all the post-call patch areas that correspond to this 
    //    call point
    // 2) Generate and install the branches that will be inserted into 
@@ -2336,7 +2336,7 @@ bool PCProcess::patchPostCallArea(instPoint *callPt) {
    return true;
 }
 
-bool PCProcess::generateRequiredPatches(instPoint *callPoint, 
+bool PCProcess::generateRequiredPatches(dapi::instPoint *callPoint,
                                         AddrPairSet &patchAreas)
 {
     // We need to figure out where this patch should branch to.
@@ -2366,7 +2366,7 @@ bool PCProcess::generateRequiredPatches(instPoint *callPoint,
     	auto *f = dynamic_cast<parse_func*>(*fit);
     	assert(f);
         func_instance *callF = findFunction(f);
-        instPoint *callP = instPoint::preCall(callF, callB);
+        dapi::instPoint *callP = dapi::instPoint::preCall(callF, callB);
         Relocation::CodeTracker::RelocatedElements reloc;
         CodeTrackers::reverse_iterator rit;
         for (rit = relocatedCode_.rbegin(); rit != relocatedCode_.rend(); rit++)
@@ -2387,7 +2387,7 @@ bool PCProcess::generateRequiredPatches(instPoint *callPoint,
         if (!reloc.instrumentation.empty()) {
            // There could be a lot of instrumentation at this point. Bias towards the lowest,
            // non-edge instrumentation
-           for (std::map<instPoint *, Address>::iterator inst_iter = reloc.instrumentation.begin();
+           for (std::map<dapi::instPoint *, Address>::iterator inst_iter = reloc.instrumentation.begin();
                 inst_iter != reloc.instrumentation.end(); ++inst_iter) {
               if (inst_iter->first->type() == PatchAPI::Point::EdgeDuring) continue;
               to = (inst_iter->second < to) ? inst_iter->second : to;
@@ -2620,7 +2620,7 @@ bool PCProcess::triggerStopThread(Address pointAddress, int callbackID, void *ca
         return false;
     }
 
-    instPoint *intPoint = ri.bt->point();
+    dapi::instPoint *intPoint = ri.bt->point();
     if (!intPoint) {
         mal_printf("%s[%d]: failed to find inst point at 0x%lx\n",
                 FILE__, __LINE__, pointAddress);
@@ -2653,14 +2653,14 @@ bool PCProcess::triggerStopThread(Address pointAddress, int callbackID, void *ca
  *    Mark returning functions as returning
  *    Save the targets of indirect control transfers (not regular returns)
  */
-Address PCProcess::stopThreadCtrlTransfer (instPoint* intPoint, 
+Address PCProcess::stopThreadCtrlTransfer (dapi::instPoint* intPoint,
                                          Address target)
 {
    Address pointAddr = intPoint->addr_compat();
 
     // if the point is a real return instruction and its target is a stack 
     // address, get the return address off of the stack 
-    if (intPoint->type() == instPoint::FuncExit &&
+    if (intPoint->type() == dapi::instPoint::FuncExit &&
         intPoint->block()->isFuncExit() &&
         !intPoint->func()->isSignalHandler()) 
     {

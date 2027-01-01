@@ -463,7 +463,7 @@ void HybridAnalysisOW::owLoop::instrumentOneWrite(Address writeInsnAddr,
        // very, very, very uncommon case.
        Dyninst::DyninstAPI::patch_block *block = writeFuncs[fidx]->lowlevel_func()->obj()->findOneBlockByAddr(writeInsnAddr);
        if (!block) continue;
-       instPoint *ip = instPoint::postInsn(writeFuncs[fidx]->lowlevel_func(),
+       Dyninst::DyninstAPI::instPoint *ip = Dyninst::DyninstAPI::instPoint::postInsn(writeFuncs[fidx]->lowlevel_func(),
                                            block,
                                            writeInsnAddr);
        BPatch_point *writePoint = hybridow_->proc()->findOrCreateBPPoint(writeFuncs[fidx],

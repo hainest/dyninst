@@ -32,7 +32,7 @@
 #include "CFWidget.h"
 #include "Widget.h"
 #include "../CFG/RelocTarget.h"
-
+#include "patching/instPoint.h"
 #include "instructionAPI/h/Instruction.h"
 
 #include "dyninstAPI/src/debug.h"
@@ -194,7 +194,7 @@ bool CFPatch::applyPLT(codeGen &gen, CodeBuffer *) {
         return false;
     }
 
-    instPoint *calleeEntry = instPoint::funcEntry(callee);
+    Dyninst::DyninstAPI::instPoint *calleeEntry = Dyninst::DyninstAPI::instPoint::funcEntry(callee);
     gen.setRegisterSpace(registerSpace::actualRegSpace(calleeEntry));
 
     if (type == Call)

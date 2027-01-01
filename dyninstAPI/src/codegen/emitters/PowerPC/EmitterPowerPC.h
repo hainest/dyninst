@@ -36,6 +36,7 @@
 #include "codegen/RegControl.h"
 #include "dyn_register.h"
 #include "emitter.h"
+#include "patching/instPoint.h"
 #include "opcode.h"
 #include "registerSpace/registerSlot.h"
 

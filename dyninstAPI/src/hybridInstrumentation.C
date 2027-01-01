@@ -44,6 +44,7 @@
 #include "mapped_module.h"
 #include <iostream>
 #include <fstream>
+#include "PatchCFG.h"
 
 using namespace Dyninst;
 
@@ -1009,8 +1010,8 @@ bool HybridAnalysis::hasEdge(BPatch_function *func, Address source, Address targ
 // 0. first see if the edge needs to be parsed
 
    Dyninst::DyninstAPI::patch_block *block = func->lowlevel_func()->obj()->findBlockByEntry(source);
-   const PatchBlock::edgelist &targets = block->targets();
-   for (PatchBlock::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {
+   const Dyninst::PatchAPI::PatchBlock::edgelist &targets = block->targets();
+   for (Dyninst::PatchAPI::PatchBlock::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {
 
       if (SCAST_EI(*iter)->trg()->start() == target)
          return true;
@@ -1349,7 +1350,7 @@ bool HybridAnalysis::getCallAndBranchTargets(Dyninst::DyninstAPI::patch_block *b
 bool HybridAnalysis::getCFTargets(BPatch_point *point, vector<Address> &targets)
 {
     bool ret = true;
-    instPoint *ipoint = point->llpoint();
+    Dyninst::DyninstAPI::instPoint *ipoint = point->llpoint();
     if (point->isDynamic()) {
         if (getCallAndBranchTargets(ipoint->block(), targets)) {
             return true;
@@ -1359,8 +1360,8 @@ bool HybridAnalysis::getCFTargets(BPatch_point *point, vector<Address> &targets)
     }
     switch(ipoint->type()) 
     {
-      case instPoint::PreCall: 
-      case instPoint::PostCall: 
+      case Dyninst::DyninstAPI::instPoint::PreCall:
+      case Dyninst::DyninstAPI::instPoint::PostCall:
       {
         BPatch_function *targFunc = point->getCalledFunction();
         if (targFunc) {

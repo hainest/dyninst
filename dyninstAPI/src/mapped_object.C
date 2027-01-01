@@ -1767,7 +1767,7 @@ void mapped_object::remove(func_instance *func) {
 
 }
 
-void mapped_object::remove(instPoint *point)
+void mapped_object::remove(Dyninst::DyninstAPI::instPoint *point)
 {
     BPatch_addressSpace* bpAS = (BPatch_addressSpace*)proc()->up_ptr();
     BPatch_module *bpmod = bpAS->getImage()->findModule(point->func()->mod());

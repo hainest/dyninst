@@ -34,9 +34,11 @@
 #include <string>
 #include "Widget.h"
 
-class instPoint;
-
 namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+
 namespace Relocation {
 
 class InstWidget : public Widget {
@@ -45,9 +47,9 @@ class InstWidget : public Widget {
 
   // I believe I can patch in the current code generation
   // system here...
-  static Ptr create(instPoint *i);
+  static Ptr create(DyninstAPI::instPoint *i);
 
-     InstWidget(instPoint *i) : point_(i) {}
+     InstWidget(DyninstAPI::instPoint *i) : point_(i) {}
 
   // This sucks. It seriously sucks. But hey...
   // this points to all the baseTramps with instrumentation
@@ -65,7 +67,7 @@ class InstWidget : public Widget {
   virtual std::string format() const;
 
  private:
-  instPoint *point_;
+  DyninstAPI::instPoint *point_;
 };
 
 struct InstWidgetPatch : public Patch {

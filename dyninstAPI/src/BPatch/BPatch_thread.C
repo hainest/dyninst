@@ -37,7 +37,7 @@
 #include "BPatch_libInfo.h"
 #include "patching/function.h"
 #include "BPatch_statement.h"
-
+#include "patching/instPoint.h"
 #include "dynproc/dynThread.h"
 #include "dynproc/dynProcess.h"
 #include "debug.h"
@@ -65,7 +65,7 @@ bool BPatch_thread::getCallStack(BPatch_Vector<BPatch_frame>& stack)
       BPatch_point *point = NULL;
 
       Frame frame = stackWalk[i];
-      instPoint *iP = NULL;
+      Dyninst::DyninstAPI::instPoint *iP = NULL;
 
       isSignalFrame = frame.isSignalFrame();
       isInstrumentation = frame.isInstrumentation();

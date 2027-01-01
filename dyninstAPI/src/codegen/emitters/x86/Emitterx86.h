@@ -39,6 +39,7 @@
 #include "dyn_register.h"
 #include "dyntypes.h"
 #include "emitter.h"
+#include "patching/instPoint.h"
 
 namespace Dyninst { namespace DyninstAPI {
 

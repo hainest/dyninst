@@ -36,6 +36,7 @@
  */
 
 #include "emitter.h"
+#include "patching/instPoint.h"
 
 namespace Dyninst { namespace DyninstAPI {
 

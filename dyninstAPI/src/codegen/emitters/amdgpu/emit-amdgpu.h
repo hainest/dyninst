@@ -33,7 +33,6 @@
 
 #include "codegen/RegControl.h"
 #include "trampolines/baseTramp.h"
-#include "patching/instPoint.h"
 #include <assert.h>
 #include "ASTs/codeGenAST.h"
 #include <cstdint>
@@ -41,6 +40,7 @@
 
 #include "Architecture.h"
 #include "dyninstAPI/src/emitter.h"
+#include "patching/instPoint.h"
 
 class codeGen;
 
@@ -110,7 +110,7 @@ public:
 
   codeBufIndex_t emitA(opCode op, Dyninst::Register src1, long dst, codeGen &gen, Dyninst::DyninstAPI::RegControl rc);
 
-  Dyninst::Register emitR(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Register dst, codeGen &gen, const instPoint *location);
+  Dyninst::Register emitR(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Register dst, codeGen &gen, const Dyninst::DyninstAPI::instPoint *location);
 
   void emitV(opCode op, Dyninst::Register src1, Dyninst::Register src2, Dyninst::Register dst,
              codeGen &gen, int size = 4, AddressSpace * proc = NULL, bool s = true);
@@ -207,7 +207,7 @@ public:
 
   void emitGetRetAddr(Register dest, codeGen &gen);
 
-  void emitGetParam(Register dest, Register param_num, instPoint::Type pt_type, opCode op,
+  void emitGetParam(Register dest, Register param_num, Dyninst::DyninstAPI::instPoint::Type pt_type, opCode op,
                     bool addr_of, codeGen &gen);
 
   void emitASload(int ra, int rb, int sc, long imm, Register dest, int stackShift, codeGen &gen);

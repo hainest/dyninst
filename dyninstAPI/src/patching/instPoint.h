@@ -1,169 +1,149 @@
 /*
  * See the dyninst/COPYRIGHT file for copyright information.
- * 
+ *
  * We provide the Paradyn Tools (below described as "Paradyn")
  * on an AS IS basis, and do not warrant its validity or performance.
  * We reserve the right to update, modify, or discontinue this
  * software at any time.  We shall have no obligation to supply such
  * updates or modifications or any other form of support to you.
- * 
+ *
  * By your use of Paradyn, you understand and agree that we (or any
  * other person or entity with proprietary rights in Paradyn) are
  * under no obligation to provide either maintenance services,
  * update services, notices of latent defects, or correction of
  * defects for Paradyn.
- * 
+ *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
- * 
+ *
  * This library is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU Lesser General Public
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-// $Id: instPoint.h,v 1.49 2008/09/08 16:44:04 bernat Exp $
-// Defines class instPoint
+#ifndef DYNINSTAPI_PATCHING_INSTPOINT_H
+#define DYNINSTAPI_PATCHING_INSTPOINT_H
 
-#ifndef _INST_POINT_H_
-#define _INST_POINT_H_
-
-#include <string>
-#include <utility>
-#include <stdlib.h>
-#include "dyninstAPI/src/codeRange.h"
-#include "common/src/stats.h"
+#include "addressSpace.h"
+#include "Instruction.h"
+#include "PatchCommon.h"
+#include "Point.h"
 #include "registers/LivenessSet.h"
 
-#include "trampolines/baseTramp.h"
-
-#include "Point.h"
-#include "Snippet.h"
-#include "Relocation/DynPointMaker.h"
-#include "Relocation/DynCommon.h"
+#include <string>
 
 class func_instance;
 class baseTramp;
+class DynPointMaker;
 
-class instPoint;
+namespace Dyninst { namespace DyninstAPI {
 
-namespace Dyninst {
-   namespace ParseAPI {
-      class Block;
-   }
-   namespace DyninstAPI {
-     class patch_edge;
-     class patch_block;
-   }
-}
+  class patch_edge;
+  class patch_block;
 
-using Dyninst::PatchAPI::PatchMgrPtr;
+  class instPoint : public PatchAPI::Point {
+    friend class ::DynPointMaker;
 
-#include "Instruction.h"
-#include "InstructionDecoder.h"
-
-class instPoint : public Dyninst::PatchAPI::Point {
-  friend class func_instance;
-  friend class Dyninst::DyninstAPI::patch_block;
-  friend class Dyninst::DyninstAPI::patch_edge;
-  friend class DynPointMaker;
   public:
-
-    // The compleat list of instPoint creation methods
     static instPoint *funcEntry(func_instance *);
-    static instPoint *funcExit(func_instance *, Dyninst::DyninstAPI::patch_block *exitPoint);
-    // Now with added context!
+
+    static instPoint *funcExit(func_instance *, patch_block *exitPoint);
+
     // We can restrict instrumentation to a particular instance of a block, edge,
     // or instruction by additionally specifying a function for context.
-    static instPoint *blockEntry(func_instance *, Dyninst::DyninstAPI::patch_block *);
-    static instPoint *blockExit(func_instance *, Dyninst::DyninstAPI::patch_block *);
-    static instPoint *edge(func_instance *, Dyninst::DyninstAPI::patch_edge *);
-    static instPoint *preInsn(func_instance *,
-                              Dyninst::DyninstAPI::patch_block *,
-                              Address,
-                              InstructionAPI::Instruction = InstructionAPI::Instruction(),
-                              bool trusted = false);
-    static instPoint *postInsn(func_instance *,
-                               Dyninst::DyninstAPI::patch_block *, Address,
-                               InstructionAPI::Instruction = InstructionAPI::Instruction(),
-                               bool trusted = false);
-    static instPoint *preCall(func_instance *,
-                              Dyninst::DyninstAPI::patch_block *);
-    static instPoint *postCall(func_instance *,
-                               Dyninst::DyninstAPI::patch_block *);
+    static instPoint *blockEntry(func_instance *, patch_block *);
+
+    static instPoint *blockExit(func_instance *, patch_block *);
+
+    static instPoint *edge(func_instance *, patch_edge *);
+
+    static instPoint *preInsn(func_instance *, patch_block *, Address,
+                              InstructionAPI::Instruction = {}, bool trusted = false);
+
+    static instPoint *postInsn(func_instance *, patch_block *, Address,
+                               InstructionAPI::Instruction = {}, bool trusted = false);
+
+    static instPoint *preCall(func_instance *, patch_block *);
+
+    static instPoint *postCall(func_instance *, patch_block *);
 
     static std::pair<instPoint *, instPoint *> getInstpointPair(instPoint *);
+
     static instPoint *fork(instPoint *parent, AddressSpace *as);
-    ~instPoint();
 
-  private:
-    instPoint(Type, PatchMgrPtr, func_instance *);
-    // Call/exit site
-    instPoint(Type, PatchMgrPtr, func_instance *, Dyninst::DyninstAPI::patch_block *);
-    // (possibly func context) block
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, func_instance *);
-    // Insn
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_block *, Address, InstructionAPI::Instruction, func_instance *);
-    instPoint(Type, PatchMgrPtr, Dyninst::DyninstAPI::patch_edge *, func_instance *);
-
-  public:
     baseTramp *tramp();
 
     AddressSpace *proc() const;
+
     func_instance *func() const;
-    Dyninst::DyninstAPI::patch_block *block() const;
-    Dyninst::DyninstAPI::patch_edge *edge() const;
 
-    // I'm commenting this out so that we don't reinvent the wheel.
-    // instPoints have two types of addresses. The first is "instrument
-    // before or after the insn at this addr". The second is a best guess
-    // as to the _next_ address that will execute.
+    patch_block *block() const;
 
-    //Address addr() const;
-    Address insnAddr() const { return addr_; }
+    patch_edge *edge() const;
 
-    // This is for address tracking... if we're between
-    // blocks (e.g., post-call, function exit, or edge
-    // instrumentation) and thus aren't strongly tied to
-    // a block give us the next block that will execute.
-    // Unlike block() above, this always works.
-    Dyninst::DyninstAPI::patch_block *block_compat() const;
+    Address insnAddr() const {
+      return addr_;
+    }
+
+    // This is for address tracking. If we're between blocks (e.g.,
+    // post-call, function exit, or edge instrumentation) and thus
+    // aren't strongly tied to a block give us the next block that
+    // will execute. Unlike block(), this always works.
+    patch_block *block_compat() const;
+
     Address addr_compat() const;
 
     LivenessSet liveRegisters();
 
     std::string format() const;
 
-    virtual Dyninst::PatchAPI::InstancePtr pushBack(Dyninst::PatchAPI::SnippetPtr,
-                                                    Dyninst::PatchAPI::SnippetType type = Dyninst::PatchAPI::SnippetType::REGULAR);
-    virtual Dyninst::PatchAPI::InstancePtr pushFront(Dyninst::PatchAPI::SnippetPtr,
-                                                     Dyninst::PatchAPI::SnippetType type = Dyninst::PatchAPI::SnippetType::REGULAR);
+    virtual PatchAPI::InstancePtr
+    pushBack(PatchAPI::SnippetPtr,
+             PatchAPI::SnippetType type = PatchAPI::SnippetType::REGULAR) override;
+
+    virtual PatchAPI::InstancePtr
+    pushFront(PatchAPI::SnippetPtr,
+              PatchAPI::SnippetType type = PatchAPI::SnippetType::REGULAR) override;
 
     void markModified();
 
- private:
+    ~instPoint() override;
 
+  private:
     LivenessSet liveRegs_;
+
+    baseTramp *baseTramp_{};
+
+    instPoint(Type, PatchAPI::PatchMgrPtr, func_instance *);
+
+    // Call/exit site
+    instPoint(Type, PatchAPI::PatchMgrPtr, func_instance *, patch_block *);
+
+    // (possibly func context) block
+    instPoint(Type, PatchAPI::PatchMgrPtr, patch_block *, func_instance *);
+
+    // Insn
+    instPoint(Type, PatchAPI::PatchMgrPtr, patch_block *, Address,
+              InstructionAPI::Instruction, func_instance *);
+
+    instPoint(Type, PatchAPI::PatchMgrPtr, patch_edge *, func_instance *);
+
     void calcLiveness();
+
     // Will fill in insn if it's NULL-equivalent
-    static bool checkInsn(Dyninst::DyninstAPI::patch_block *,
-                          InstructionAPI::Instruction &insn,
-                          Address a);
+    static bool checkInsn(patch_block *, InstructionAPI::Instruction &insn, Address a);
+  };
 
-    baseTramp *baseTramp_;
-};
+  PatchAPI::InstancePtr getChildInstance(PatchAPI::InstancePtr parentInstance,
+                                         AddressSpace *childProc);
 
-#define IPCONV(p) (static_cast<instPoint *>(p))
+}}
 
-
-Dyninst::PatchAPI::InstancePtr getChildInstance(Dyninst::PatchAPI::InstancePtr parentInstance,
-                                                AddressSpace *childProc);
-
-
-#endif /* _INST_POINT_H_ */
+#endif

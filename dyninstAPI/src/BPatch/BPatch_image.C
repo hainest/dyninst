@@ -37,7 +37,6 @@
 #include <string.h>
 #include <string>
 #include <algorithm>
-#include "patching/instPoint.h"
 #include "patching/function.h"
 
 #include "mapped_module.h"

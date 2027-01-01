@@ -33,6 +33,7 @@
 #include "trampolines/baseTramp.h"
 #include "patching/function.h"
 #include "frameChecker.h"
+#include "patching/instPoint.h"
 
 using namespace Dyninst;
 
@@ -128,7 +129,7 @@ bool StackwalkInstrumentationHelper::isInstrumentation(Dyninst::Address ra,
   bool result;
   AddressSpace::RelocInfo ri;
   baseTramp *base = NULL;
-  instPoint *point = NULL;
+  Dyninst::DyninstAPI::instPoint *point = NULL;
   Address orig = 0;
 
   *orig_ra = 0x0;
@@ -169,8 +170,8 @@ bool StackwalkInstrumentationHelper::isInstrumentation(Dyninst::Address ra,
 
       if (point)
       {
-        if ((point->type() == instPoint::FuncEntry) ||
-            (point->type() == instPoint::FuncExit))
+        if ((point->type() == Dyninst::DyninstAPI::instPoint::FuncEntry) ||
+            (point->type() == Dyninst::DyninstAPI::instPoint::FuncExit))
         {
           *entryExit = 1;
         }

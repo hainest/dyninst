@@ -365,8 +365,7 @@ bool operatorAST::generateCode_phase2(codeGen &gen, Dyninst::Address &retAddr,
       // because scanning for memory accesses is the only way to detect these
       // conditional instructions. The right way(TM) would be to attach that
       // info directly to the point...
-      // Okay. The info we need is stored in the BPatch_point. We have the instPoint.
-      // Yay.
+      // Okay. The info we need is stored in the BPatch_point.
 
       BPatch_addressSpace *bproc = (BPatch_addressSpace *)gen.addrSpace()->up_ptr();
       BPatch_point *bpoint = bproc->findOrCreateBPPoint(

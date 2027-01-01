@@ -41,7 +41,6 @@
 #include <vector>
 #include "codegen/codegen.h"
 #include "codeRange.h"
-
 #include "bitArray.h"
 
 #include "patching/patch_block.h"
@@ -68,7 +67,6 @@ class mapped_module;
 class mapped_object;
 
 class func_instance;
-class instPoint;
 
 typedef enum callType {
   unknown_call,
@@ -83,7 +81,6 @@ using Dyninst::PatchAPI::Point;
 class func_instance : public patchTarget, public Dyninst::PatchAPI::PatchFunction {
   friend class Dyninst::DyninstAPI::patch_block;
   friend class Dyninst::DyninstAPI::patch_edge;
-  friend class instPoint;
   public:
     // Almost everythcing gets filled in later.
     func_instance(parse_func *f,
@@ -270,22 +267,22 @@ class func_instance : public patchTarget, public Dyninst::PatchAPI::PatchFunctio
   bool consistency() const;
 
   // Wrappers for patchapi findPoints to find a single instPoint
-  instPoint *funcEntryPoint(bool create);
-  instPoint *funcExitPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
-  instPoint *preCallPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
-  instPoint *postCallPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
-  instPoint *blockEntryPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
-  instPoint *blockExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create);
-  instPoint *preInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
+  Dyninst::DyninstAPI::instPoint *funcEntryPoint(bool create);
+  Dyninst::DyninstAPI::instPoint *funcExitPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
+  Dyninst::DyninstAPI::instPoint *preCallPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
+  Dyninst::DyninstAPI::instPoint *postCallPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
+  Dyninst::DyninstAPI::instPoint *blockEntryPoint(Dyninst::DyninstAPI::patch_block* blk, bool create);
+  Dyninst::DyninstAPI::instPoint *blockExitPoint(Dyninst::DyninstAPI::patch_block* b, bool create);
+  Dyninst::DyninstAPI::instPoint *preInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
                           InstructionAPI::Instruction insn,
                           bool trusted, bool create);
-  instPoint *postInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
+  Dyninst::DyninstAPI::instPoint *postInsnPoint(Dyninst::DyninstAPI::patch_block *b, Address a,
                            InstructionAPI::Instruction insn,
                            bool trusted, bool create);
-  instPoint *edgePoint(Dyninst::DyninstAPI::patch_edge* eg, bool create);
+  Dyninst::DyninstAPI::instPoint *edgePoint(Dyninst::DyninstAPI::patch_edge* eg, bool create);
 
   // Wrappers for patchapi findPoints to find all instPoints w/ certain type
-  typedef std::vector<instPoint*> Points;
+  typedef std::vector<Dyninst::DyninstAPI::instPoint*> Points;
   void funcExitPoints(Points*);
   void callPoints(Points*);
   void blockInsnPoints(Dyninst::DyninstAPI::patch_block*, Points*);
@@ -445,8 +442,8 @@ void func_instance::getCallerBlocks(OutputIterator result)
   for (Dyninst::DyninstAPI::patch_block::edgelist::const_iterator iter = ins.begin();
        iter != ins.end(); ++iter) {
   */
-  const PatchBlock::edgelist &ins = entryBlock()->sources();
-  for (PatchBlock::edgelist::const_iterator iter = ins.begin();
+  const Dyninst::PatchAPI::PatchBlock::edgelist &ins = entryBlock()->sources();
+  for (Dyninst::PatchAPI::PatchBlock::edgelist::const_iterator iter = ins.begin();
        iter != ins.end(); ++iter) 
   {
       if ((*iter)->isCall()) {

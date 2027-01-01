@@ -51,6 +51,7 @@ namespace Dyninst {
   namespace DyninstAPI {
     class patch_edge;
     class patch_block;
+    class instPoint;
   }
 }
 
@@ -259,7 +260,7 @@ class mapped_object : public codeRange, public Dyninst::PatchAPI::DynObject {
     void removeProtectedPage(Address pageAddr);
     void removeEmptyPages();
     void remove(func_instance *func);
-    void remove(instPoint *p);
+    void remove(Dyninst::DyninstAPI::instPoint *p);
     void splitBlock(Dyninst::DyninstAPI::patch_block *first, Dyninst::DyninstAPI::patch_block *second);
     bool findBlocksByRange(Address startAddr,
                           Address endAddr,

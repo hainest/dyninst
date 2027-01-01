@@ -46,7 +46,7 @@
 #define SCAST_PB(b) static_cast<parse_block*>(b)
 #define SCAST_PF(f) static_cast<parse_func*>(f)
 #define SCAST_FI(f) static_cast<func_instance*>(f)
-
+#define IPCONV(p) (static_cast<Dyninst::DyninstAPI::instPoint *>(p))
 
 namespace Dyninst {
 namespace PatchAPI {

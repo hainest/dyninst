@@ -39,6 +39,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <stdlib.h>
+#include "patching/instPoint.h"
 
 void insnCodeGen::generateTrap(codeGen & /* gen */) {
   // BinaryEdit::addTrap calls this.
@@ -79,7 +80,7 @@ void insnCodeGen::generateBranch(codeGen &gen, Dyninst::Address from, Dyninst::A
     // The jump is placed at the start of the block, so its scratch registers must be dead
     // there. Registers that are live into the block but dead at its end (e.g. a workgroup ID
     // the block reads and then overwrites) must not be picked.
-    instPoint *blockEntryPoint = instPoint::blockEntry(funcInstance, blockInstance);
+    Dyninst::DyninstAPI::instPoint *blockEntryPoint = Dyninst::DyninstAPI::instPoint::blockEntry(funcInstance, blockInstance);
     assert(blockEntryPoint);
 
     registerSpace *regSpace = registerSpace::actualRegSpace(blockEntryPoint);

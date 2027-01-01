@@ -47,6 +47,7 @@
 #include "debug.h"
 #include "BPatch_point.h"
 #include "registers/x86_64_regs.h"
+#include "patching/instPoint.h"
 
 const Dyninst::Address BPatch_object::E_OUT_OF_BOUNDS((Dyninst::Address) -1);
 
@@ -171,7 +172,7 @@ bool BPatch_object::findPoints(Dyninst::Address addr,
       BPatch_module *bpmod = img->findOrCreateModule(funcs[i]->mod());
       BPatch_function *bpfunc = as()->findOrCreateBPFunc(funcs[i], bpmod);
       if (!bpfunc) continue;
-      instPoint *p = instPoint::preInsn(funcs[i], blk, addr);
+      Dyninst::DyninstAPI::instPoint *p = Dyninst::DyninstAPI::instPoint::preInsn(funcs[i], blk, addr);
       if (!p) continue;
       BPatch_point *pbp = as()->findOrCreateBPPoint(bpfunc, p, BPatch_locInstruction);
       if (pbp) points.push_back(pbp);

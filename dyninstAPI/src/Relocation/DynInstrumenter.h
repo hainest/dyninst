@@ -59,9 +59,9 @@ class DynInstrumenter : public Dyninst::PatchAPI::Instrumenter {
 /* Dyninst-specific Insert Snippet Command  */
 class DynInsertSnipCommand : public Command {
   public:
-    DynInsertSnipCommand(instPoint* pt, Dyninst::DyninstAPI::callOrder order,
+    DynInsertSnipCommand(DyninstAPI::instPoint* pt, Dyninst::DyninstAPI::callOrder order,
                          DyninstAPI::codeGenASTPtr ast, bool recursive);
-    static DynInsertSnipCommand* create(instPoint* pt, Dyninst::DyninstAPI::callOrder order,
+    static DynInsertSnipCommand* create(DyninstAPI::instPoint* pt, Dyninst::DyninstAPI::callOrder order,
                       DyninstAPI::codeGenASTPtr ast, bool recursive);
     virtual ~DynInsertSnipCommand() {}
 

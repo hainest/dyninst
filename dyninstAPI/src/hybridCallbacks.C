@@ -491,7 +491,7 @@ static int getPreCallPoints(ParseAPI::Block* blk,
             continue;
         }
         func_instance *iFunc = llproc->findFunction(pfunc);
-        instPoint *iPoint = instPoint::preCall(iFunc, iFunc->obj()->findBlock(blk));
+        Dyninst::DyninstAPI::instPoint *iPoint = Dyninst::DyninstAPI::instPoint::preCall(iFunc, iFunc->obj()->findBlock(blk));
         if (iPoint) {
             BPatch_function *bpFunc = proc->findOrCreateBPFunc(iFunc,NULL);
             BPatch_point *bpPoint = proc->findOrCreateBPPoint(

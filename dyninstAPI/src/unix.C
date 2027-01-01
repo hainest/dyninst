@@ -674,7 +674,6 @@ mapped_object *BinaryEdit::openResolvedLibraryName(std::string filename,
 
 #if defined(os_linux) || defined(os_freebsd)
 
-#include "patching/instPoint.h"
 #include "patching/function.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "symtabAPI/h/Symtab.h"

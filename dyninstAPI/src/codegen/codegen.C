@@ -41,10 +41,10 @@
 #include "compiler_annotations.h"
 #include "codegen/codegen.h"
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "registerSpace/registerSpace.h"
 #include "bitArray.h"
 #include "InstructionDecoder.h"
+#include "patching/instPoint.h"
 
 #if defined(DYNINST_CODEGEN_ARCH_I386) || defined(DYNINST_CODEGEN_ARCH_X86_64)
 #define CODE_GEN_OFFSET_SIZE 1U
@@ -406,7 +406,7 @@ AddressSpace *codeGen::addrSpace() const {
     return NULL;
 }
 
-instPoint *codeGen::point() const {
+Dyninst::DyninstAPI::instPoint *codeGen::point() const {
     return ip_;
 }
 

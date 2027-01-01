@@ -35,11 +35,12 @@
 #include "dyninstAPI/src/debug.h"
 #include "../Widgets/Widget.h"
 #include "../CFG/RelocTarget.h"
-#include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
 #include "../Widgets/InstWidget.h"
 #include "../Widgets/CFWidget.h"
 #include "../CFG/RelocGraph.h"
+#include "PatchCFG.h"
+#include "Relocation/DynCommon.h"
 
 using namespace std;
 using namespace Dyninst;
@@ -106,9 +107,9 @@ bool Instrumenter::insnInstrumentation(RelocBlock *trace) {
 
 
    if (trace->func()) {
-      instPre = trace->func()->findInsnPoints(instPoint::PreInsn, trace->block(),
+      instPre = trace->func()->findInsnPoints(Dyninst::DyninstAPI::instPoint::PreInsn, trace->block(),
                                               pre, preEnd);
-      instPost = trace->func()->findInsnPoints(instPoint::PostInsn, trace->block(),
+      instPost = trace->func()->findInsnPoints(Dyninst::DyninstAPI::instPoint::PostInsn, trace->block(),
                                                post, postEnd);
    }
    else {
@@ -184,7 +185,7 @@ bool Instrumenter::insnInstrumentation(RelocBlock *trace) {
 }
 
 bool Instrumenter::preCallInstrumentation(RelocBlock *trace) {
-   instPoint *call = NULL;
+   Dyninst::DyninstAPI::instPoint *call = NULL;
    if (trace->func()) {
      call = trace->func()->preCallPoint(trace->block(), false);
    }
@@ -235,7 +236,7 @@ bool Instrumenter::funcExitInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
    //   2) Create a new relocBlock with instWidget and ret/retcc
    //   3) Hook up edges so that jcc "taken" to the new relocBlock and "not taken" to ft. 
 
-   instPoint *exit = trace->func()->funcExitPoint(trace->block(), false);
+   Dyninst::DyninstAPI::instPoint *exit = trace->func()->funcExitPoint(trace->block(), false);
    if (!exit || exit->empty()) return true;
 
    // Let's see if this is easy or complicated. Woo complicated!
@@ -262,7 +263,7 @@ bool Instrumenter::funcExitInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
    }
 }
 
-bool Instrumenter::handleUnconditionalExitInstrumentation(RelocBlock *trace, RelocGraph *, instPoint *exit) {
+bool Instrumenter::handleUnconditionalExitInstrumentation(RelocBlock *trace, RelocGraph *, Dyninst::DyninstAPI::instPoint *exit) {
   // Easy
   RelocBlock::WidgetList &elements = trace->elements();
   // For now, we're inserting this instrumentation immediately before the last instruction
@@ -276,7 +277,7 @@ bool Instrumenter::handleUnconditionalExitInstrumentation(RelocBlock *trace, Rel
   return true;
 }
 
-bool Instrumenter::handleCondIndExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit) {
+bool Instrumenter::handleCondIndExits(RelocBlock *trace, RelocGraph *cfg, Dyninst::DyninstAPI::instPoint *exit) {
    // Let's see if this is easy or complicated. Woo complicated!
    CFWidget::Ptr retcc = trace->cfWidget();
    assert(retcc);
@@ -333,7 +334,7 @@ bool Instrumenter::handleCondIndExits(RelocBlock *trace, RelocGraph *cfg, instPo
    return true;
 }
 
-bool Instrumenter::handleCondDirExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit) {
+bool Instrumenter::handleCondDirExits(RelocBlock *trace, RelocGraph *cfg, Dyninst::DyninstAPI::instPoint *exit) {
    // Let's see if this is easy or complicated. Woo complicated!
    CFWidget::Ptr retcc = trace->cfWidget();
    assert(retcc);
@@ -394,7 +395,7 @@ bool Instrumenter::handleCondDirExits(RelocBlock *trace, RelocGraph *cfg, instPo
 
 // A conditional return (ppc beqlr, bdnzlr, ...): its taken side goes to the
 // caller, so the only out-edge is the not-taken one.
-bool Instrumenter::handleCondReturnExits(RelocBlock *trace, RelocGraph *cfg, instPoint *exit) {
+bool Instrumenter::handleCondReturnExits(RelocBlock *trace, RelocGraph *cfg, Dyninst::DyninstAPI::instPoint *exit) {
    CFWidget::Ptr retcc = trace->cfWidget();
    assert(retcc);
 
@@ -428,7 +429,7 @@ bool Instrumenter::handleCondReturnExits(RelocBlock *trace, RelocGraph *cfg, ins
 }
 
 bool Instrumenter::blockEntryInstrumentation(RelocBlock *trace) {
-   instPoint *entry = NULL;
+   Dyninst::DyninstAPI::instPoint *entry = NULL;
    if (trace->func()) {
      entry = trace->func()->blockEntryPoint(trace->block(), false);
    }
@@ -445,7 +446,7 @@ bool Instrumenter::blockEntryInstrumentation(RelocBlock *trace) {
 }
 
 bool Instrumenter::blockExitInstrumentation(RelocBlock *trace) {
-   instPoint *exit = NULL;
+   Dyninst::DyninstAPI::instPoint *exit = NULL;
    if (trace->func()) {
      exit = trace->func()->blockExitPoint(trace->block(), false);
    }
@@ -479,7 +480,7 @@ bool Instrumenter::postCallInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
    // unmodified. 
    // The way we do this is by redirecting the call fallthrough edge of
    // C (DEFENSIVE TODO) to a new RelocBlock. 
-   instPoint *post = NULL;
+   Dyninst::DyninstAPI::instPoint *post = NULL;
    if (trace->func()) {
      post = trace->func()->postCallPoint(trace->block(), false);
    }
@@ -510,7 +511,7 @@ bool Instrumenter::postCallInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
 
 
 bool Instrumenter::funcEntryInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
-   instPoint *entry = NULL;
+   Dyninst::DyninstAPI::instPoint *entry = NULL;
    if (trace->func() &&
        trace->func()->entryBlock() == trace->block()) {
      entry = trace->func()->funcEntryPoint(false);
@@ -548,10 +549,10 @@ bool Instrumenter::edgeInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
    assert(trace->type() == RelocBlock::Relocated);
    Dyninst::DyninstAPI::patch_block *block = trace->block();
    assert(block);
-   const PatchBlock::edgelist &targets = block->targets();
-   for (PatchBlock::edgelist::const_iterator iter = targets.begin();
+   const PatchAPI::PatchBlock::edgelist &targets = block->targets();
+   for (PatchAPI::PatchBlock::edgelist::const_iterator iter = targets.begin();
         iter != targets.end(); ++iter) {
-      instPoint *point = NULL;
+      Dyninst::DyninstAPI::instPoint *point = NULL;
       Dyninst::DyninstAPI::patch_edge* iedge = SCAST_EI(*iter);
       if (trace->func()) {
         // point = trace->func()->findPoint(instPoint::EdgeDuring, *iter, false);
@@ -571,7 +572,7 @@ bool Instrumenter::edgeInstrumentation(RelocBlock *trace, RelocGraph *cfg) {
 }
 
 Widget::Ptr Instrumenter::makeInstrumentation(PatchAPI::Point *p) {
-   instPoint *point = IPCONV(p);
+  Dyninst::DyninstAPI::instPoint *point = IPCONV(p);
    assert(!point->empty());
 
    InstWidget::Ptr inst = InstWidget::create(point);

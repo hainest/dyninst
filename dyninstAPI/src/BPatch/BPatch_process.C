@@ -700,7 +700,7 @@ BPatchSnippetHandle *BPatch_process::getInheritedSnippet(BPatchSnippetHandle &pa
 
    BPatchSnippetHandle *childSnippet = new BPatchSnippetHandle(this);
    for(unsigned i=0; i<instances.size(); i++) {
-      Dyninst::PatchAPI::Instance::Ptr child = getChildInstance(instances[0], llproc);
+      Dyninst::PatchAPI::Instance::Ptr child = Dyninst::DyninstAPI::getChildInstance(instances[0], llproc);
       if (child) childSnippet->addInstance(child);
    }
    return childSnippet;
@@ -1131,7 +1131,7 @@ void BPatch_process::triggerThreadCreate(PCThread *thread) {
  * Return Value: Will always be true if code unless an error occurs, a
  *    callback is triggered for every stopThread snippet instance.
  */
-bool BPatch_process::triggerStopThread(instPoint *intPoint,
+bool BPatch_process::triggerStopThread(Dyninst::DyninstAPI::instPoint *intPoint,
          func_instance *intFunc, int cb_ID, void *retVal)
 {
     // find the BPatch_point corresponding to the instrumentation point
@@ -1168,7 +1168,7 @@ bool BPatch_process::triggerStopThread(instPoint *intPoint,
  * Return Value: true if a matching callback was found and no error occurred
  *
  */
-bool BPatch_process::triggerSignalHandlerCB(instPoint *intPoint,
+bool BPatch_process::triggerSignalHandlerCB(Dyninst::DyninstAPI::instPoint *intPoint,
         func_instance *intFunc, long signum, BPatch_Vector<Address> *handlers)
 {
     // find the BPatch_point corresponding to the exception-raising instruction
@@ -1198,7 +1198,7 @@ bool BPatch_process::triggerSignalHandlerCB(instPoint *intPoint,
  *
  * Return Value: true if a matching callback was found and no error occurred
  */
-bool BPatch_process::triggerCodeOverwriteCB(instPoint *faultPoint,
+bool BPatch_process::triggerCodeOverwriteCB(Dyninst::DyninstAPI::instPoint *faultPoint,
                                             Address faultTarget)
 {
     BPatch_function *bpFunc = findOrCreateBPFunc

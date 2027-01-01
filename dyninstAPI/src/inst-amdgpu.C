@@ -72,7 +72,7 @@ codeBufIndex_t EmitterAmdgpu::emitA(opCode /* op */, Register /* src1 */, long /
 }
 
 Register EmitterAmdgpu::emitR(opCode /* op */, Register /* src1 */, Register /* src2 */, Register /* dest */,
-               codeGen & /* gen */, const instPoint *) {
+               codeGen & /* gen */, const Dyninst::DyninstAPI::instPoint *) {
   assert(!"Not implemented for AMDGPU");
   return 0;
 }

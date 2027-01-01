@@ -51,7 +51,6 @@
 #include "mapped_module.h"
 #include "ASTs/ast.h"
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "registerSpace/registerSpace.h"
 #include "debug.h"
 #include "dynproc/dynProcess.h"

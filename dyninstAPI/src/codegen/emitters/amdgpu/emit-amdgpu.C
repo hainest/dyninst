@@ -37,6 +37,7 @@
 #include "registerSpace/registerSpace.h"
 #include "arch-amdgpu.h"
 #include "mapped_object.h"
+#include "patching/instPoint.h"
 
 #include <cstdlib>
 
@@ -425,7 +426,7 @@ void EmitterAmdgpu::emitGetRetAddr(Register /* dest */, codeGen & /* gen */) {
 }
 
 void EmitterAmdgpu::emitGetParam(Register /* dest */, Register /* param_num */,
-                                       instPoint::Type /* pt_type */, opCode /* op */,
+                                       Dyninst::DyninstAPI::instPoint::Type /* pt_type */, opCode /* op */,
                                        bool /* addr_of */, codeGen & /* gen */) {
   assert(!"emitGetParam not implemented yet");
 }

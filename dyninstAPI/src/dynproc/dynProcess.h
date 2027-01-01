@@ -70,6 +70,12 @@
 class DynSymReaderFactory;
 class PCEventMuxer;
 
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
+
 class PCProcess : public AddressSpace {
     // Why PCEventHandler is a friend
     // 
@@ -264,7 +270,7 @@ public:
     };
     typedef std::list<ActiveDefensivePad> ADPList;
 
-    bool patchPostCallArea(instPoint *point);
+    bool patchPostCallArea(Dyninst::DyninstAPI::instPoint *point);
     func_instance *findActiveFuncByAddr(Address addr);
 
     /////////////////////////////////////////////
@@ -502,8 +508,8 @@ protected:
     
     // Hybrid Mode
     bool triggerStopThread(Address pointAddress, int callbackID, void *calculation);
-    Address stopThreadCtrlTransfer(instPoint *intPoint, Address target);
-    bool generateRequiredPatches(instPoint *callPt, AddrPairSet &);
+    Address stopThreadCtrlTransfer(Dyninst::DyninstAPI::instPoint *intPoint, Address target);
+    bool generateRequiredPatches(Dyninst::DyninstAPI::instPoint *callPt, AddrPairSet &);
     void generatePatchBranches(AddrPairSet &);
 
     // Event Handling

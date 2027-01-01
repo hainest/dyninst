@@ -134,7 +134,7 @@ BPatch_point *BPatch_addressSpace::findOrCreateBPPoint(BPatch_function *bpfunc,
                                                        Dyninst::PatchAPI::Point *p,
                                                        BPatch_procedureLocation pointType)
 {
-   instPoint *ip = static_cast<instPoint *>(p);
+   dapi::instPoint *ip = static_cast<dapi::instPoint *>(p);
    assert(ip);
    func_instance *fi = static_cast<func_instance *>(ip->func());
    if (!fi) return NULL; // PatchAPI can create function-less points, but we can't represent them as BPatch_points
@@ -156,7 +156,7 @@ BPatch_point *BPatch_addressSpace::findOrCreateBPPoint(BPatch_function *bpfunc,
       bpfunc = findOrCreateBPFunc(fi, mod);
 
    assert(bpfunc->func == ip->func());
-   std::pair<instPoint *, instPoint *> pointsToUse = instPoint::getInstpointPair(ip);
+   std::pair<dapi::instPoint *, dapi::instPoint *> pointsToUse = dapi::instPoint::getInstpointPair(ip);
 
    BPatch_point *pt = new BPatch_point(this, bpfunc,
                                        pointsToUse.first, pointsToUse.second,
@@ -231,7 +231,7 @@ BPatch_point *BPatch_addressSpace::createBPPointCB(AddressSpace *a,
                                                    Dyninst::PatchAPI::Point *p, int type)
 {
    func_instance *fi = static_cast<func_instance *>(pf);
-   instPoint *ip  = static_cast<instPoint *>(p);
+   dapi::instPoint *ip  = static_cast<dapi::instPoint *>(p);
    BPatch_addressSpace *aS = (BPatch_addressSpace *)a->up_ptr();
    assert(aS);
 
@@ -349,7 +349,7 @@ bool BPatch_addressSpace::deleteSnippet(BPatchSnippetHandle *handle)
 
    // if this is a process, check to see if the instrumentation is
    // executing on the call stack
-   instPoint *ip = static_cast<instPoint *>(handle->instances_[0]->point());
+   dapi::instPoint *ip = static_cast<dapi::instPoint *>(handle->instances_[0]->point());
 
    if ( handle->getProcess() && handle->instances_.size() > 0 &&
        BPatch_normalMode !=
@@ -982,7 +982,7 @@ BPatchSnippetHandle *BPatch_addressSpace::insertSnippet(const BPatch_snippet &ex
       }
 
       /* PatchAPI stuffs */
-      instPoint *ipoint = static_cast<instPoint *>(bppoint->getPoint(when));
+      dapi::instPoint *ipoint = static_cast<dapi::instPoint *>(bppoint->getPoint(when));
       Dyninst::PatchAPI::InstancePtr instance = (ipOrder == dapi::orderFirstAtPoint) ?
          ipoint->pushFront(expr.ast_wrapper) :
          ipoint->pushBack(expr.ast_wrapper);

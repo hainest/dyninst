@@ -37,6 +37,7 @@
 #include "common/src/dyninst_filesystem.h"
 #include "patching/instPoint.h"
 #include "debug.h"
+#include "Relocation/DynCommon.h"
 
 // Two-level codeRange structure
 #include "mapped_object.h"
@@ -1943,7 +1944,7 @@ void AddressSpace::getRelocAddrs(Address orig,
     if ((*iter)->origToReloc(orig, block, func, reloc)) {
       // Pick instrumentation if it's there, otherwise use the reloc instruction
        if (!reloc.instrumentation.empty() && getInstrumentationAddrs) {
-          for (std::map<instPoint *, Address>::iterator iter2 = reloc.instrumentation.begin();
+          for (std::map<Dyninst::DyninstAPI::instPoint *, Address>::iterator iter2 = reloc.instrumentation.begin();
                iter2 != reloc.instrumentation.end(); ++iter2) {
              relocs.push_back(iter2->second);
           }
@@ -2040,7 +2041,7 @@ void AddressSpace::addDefensivePad(Dyninst::DyninstAPI::patch_block *callBlock, 
   // We want to register these in terms of a Dyninst::DyninstAPI::patch_block that the pad ends, but 
   // the CFG can change out from under us; therefore, for lookup we use an instPoint
   // as they are invariant. 
-   instPoint *point = instPoint::preCall(callFunc, callBlock);
+   Dyninst::DyninstAPI::instPoint *point = Dyninst::DyninstAPI::instPoint::preCall(callFunc, callBlock);
    if (!point) {
       mal_printf("Error: no preCall point for %s\n",
                  callBlock->long_format().c_str());
@@ -2195,7 +2196,7 @@ void AddressSpace::addMappedObject(mapped_object* obj) {
 
 
 bool uninstrument(Dyninst::PatchAPI::Instance::Ptr inst) {
-   instPoint *point = IPCONV(inst->point());
+   Dyninst::DyninstAPI::instPoint *point = IPCONV(inst->point());
    bool ret = point->remove(inst);
    if (!ret) return false;
    point->markModified();

@@ -40,7 +40,6 @@
 #include <string>
 
 class AddressSpace;
-class instPoint;
 class func_instance;
 class int_variable;
 class codeGen;

@@ -33,6 +33,7 @@
 #include "patching/function.h"
 #include "patching/patch_block.h"
 #include "dyninstAPI/src/addressSpace.h"
+#include "trampolines/baseTramp.h"
 
 #include <iostream>
 

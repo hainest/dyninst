@@ -104,7 +104,7 @@ baseTramp *baseTramp::create() {
 #endif
 }
 
-baseTramp *baseTramp::create(instPoint *p) {
+baseTramp *baseTramp::create(Dyninst::DyninstAPI::instPoint *p) {
    baseTramp *bt = create();
    bt->point_ = p;
    return bt;
@@ -121,7 +121,7 @@ baseTramp *baseTramp::createForIRPC(AddressSpace *as) {
 
 baseTramp *baseTramp::fork(baseTramp *parent, AddressSpace *child) {
    if (parent->point()) {
-      instPoint *childPoint = instPoint::fork(parent->point(), child);
+      Dyninst::DyninstAPI::instPoint *childPoint = Dyninst::DyninstAPI::instPoint::fork(parent->point(), child);
       baseTramp *newBT = childPoint->tramp();
       return newBT;
    }
@@ -346,7 +346,7 @@ bool baseTramp::generateCodeInlined(codeGen &gen,
         return a->type() < b->type();
       });
 
-      for (instPoint::instance_iter iter = point_->begin(); 
+      for (Dyninst::DyninstAPI::instPoint::instance_iter iter = point_->begin();
            iter != point_->end(); ++iter) {
          codeGenASTPtr ast = DCAST_AST((*iter)->snippet());
          if (ast) 
@@ -441,7 +441,7 @@ bool baseTramp::checkForFuncCalls()
          if ((*iter)->ast()->containsFuncCall()) return true;
       }
 */
-      for (instPoint::instance_iter iter = point_->begin(); 
+      for (Dyninst::DyninstAPI::instPoint::instance_iter iter = point_->begin();
            iter != point_->end(); ++iter) {
          codeGenASTPtr ast = DCAST_AST((*iter)->snippet());
          if (!ast) continue;
@@ -470,7 +470,7 @@ bool baseTramp::doOptimizations()
       }
    }
    */
-   for (instPoint::instance_iter iter = point_->begin(); 
+   for (Dyninst::DyninstAPI::instPoint::instance_iter iter = point_->begin();
         iter != point_->end(); ++iter) {
       codeGenASTPtr ast = DCAST_AST((*iter)->snippet());
       if (!ast) continue;
@@ -535,10 +535,10 @@ bool baseTramp::saveFPRs() {
    }
 
    switch (point()->type()) {
-      case instPoint::FuncEntry:
-      case instPoint::FuncExit:
-      case instPoint::PreCall:
-      case instPoint::PostCall:
+      case Dyninst::DyninstAPI::instPoint::FuncEntry:
+      case Dyninst::DyninstAPI::instPoint::FuncExit:
+      case Dyninst::DyninstAPI::instPoint::PreCall:
+      case Dyninst::DyninstAPI::instPoint::PostCall:
          return false;
       default:
          return true;
@@ -562,7 +562,7 @@ bool baseTramp::guarded() const {
          guarded = true;
    }
    */
-   for (instPoint::instance_iter iter = point_->begin(); 
+   for (Dyninst::DyninstAPI::instPoint::instance_iter iter = point_->begin();
         iter != point_->end(); ++iter) {
       if ((*iter)->recursiveGuardEnabled()) {
          guarded = true;

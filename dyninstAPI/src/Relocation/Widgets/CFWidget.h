@@ -37,7 +37,6 @@
 #include "common/src/dyn_register.h"
 
 class func_instance;
-class instPoint;
 
 namespace NS_x86 {
    class instruction;

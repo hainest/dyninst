@@ -33,9 +33,6 @@
 #include "Point.h"
 #include "instructionAPI/h/Instruction.h"
 
-
-class instPoint;
-
 using Dyninst::PatchAPI::PatchBlock;
 using Dyninst::PatchAPI::PatchFunction;
 using Dyninst::PatchAPI::PatchEdge;

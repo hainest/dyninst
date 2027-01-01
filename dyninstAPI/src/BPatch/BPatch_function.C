@@ -37,7 +37,7 @@
 #include "patching/function.h"
 #include "ASTs/ast.h"
 #include "patching/instPoint.h"
-
+#include "PatchCFG.h"
 #include "BPatch.h"
 #include "BPatch_function.h"
 #include "BPatch_point.h"
@@ -319,7 +319,6 @@ bool BPatch_function::getMangledNames(BPatch_Vector<const char *> &names)
     for (auto i = func->symtab_names_begin(); i != func->symtab_names_end(); i++) {
         names.push_back(i->c_str());
     }
-
     return names.size() > pre_size;
 }
 
@@ -425,11 +424,11 @@ void BPatch_function::getUnresolvedControlTransfers
       // We want to instrument before the last instruction, since we can pull out
       // the target at that point. Technically, we want to instrument the sink edge;
       // but we can't do that yet. 
-      instPoint *point = NULL;
+      Dyninst::DyninstAPI::instPoint *point = NULL;
       if ((*iter)->containsCall()) {
-          point = instPoint::preCall(func, *iter);
+          point = Dyninst::DyninstAPI::instPoint::preCall(func, *iter);
       } else {
-          point = instPoint::preInsn(func, *iter, (*iter)->last());
+          point = Dyninst::DyninstAPI::instPoint::preInsn(func, *iter, (*iter)->last());
       }
       BPatch_procedureLocation ptType = 
          BPatch_point::convertInstPointType_t(point->type());
@@ -455,7 +454,7 @@ void BPatch_function::getAbruptEndPoints
    const func_instance::BlockSet &blocks = func->abruptEnds();
    for (func_instance::BlockSet::const_iterator iter = blocks.begin(); iter != blocks.end(); ++iter) {
       // We just want to know if this code is executed, so use a "start of block" point.
-      instPoint *point = instPoint::blockEntry(func, *iter);
+      Dyninst::DyninstAPI::instPoint *point = Dyninst::DyninstAPI::instPoint::blockEntry(func, *iter);
       BPatch_point *curPoint = addSpace->findOrCreateBPPoint
          (this, point, BPatch_locInstruction);
       abruptEnds.push_back(curPoint);
@@ -477,7 +476,7 @@ void BPatch_function::getCallerPoints(std::vector<BPatch_point*>& callerPoints)
            fit != callerFuncs.end();
            fit++)
       {
-          instPoint *point = instPoint::preCall(*fit, *iter);
+          Dyninst::DyninstAPI::instPoint *point = Dyninst::DyninstAPI::instPoint::preCall(*fit, *iter);
           BPatch_function *callerFunc = addSpace->findOrCreateBPFunc
              (*fit, NULL);
           BPatch_point *curPoint = addSpace->findOrCreateBPPoint
@@ -488,11 +487,11 @@ void BPatch_function::getCallerPoints(std::vector<BPatch_point*>& callerPoints)
 }
 
 void BPatch_function::getCallPoints(BPatch_Vector<BPatch_point *> &callPoints) {
-   const PatchFunction::Blockset &blocks = func->callBlocks();
-  for (PatchFunction::Blockset::const_iterator iter = blocks.begin();
+   const PatchAPI::PatchFunction::Blockset &blocks = func->callBlocks();
+  for (PatchAPI::PatchFunction::Blockset::const_iterator iter = blocks.begin();
        iter != blocks.end(); ++iter) {
     Dyninst::DyninstAPI::patch_block* iblk = SCAST_BI(*iter);
-    instPoint *point = instPoint::preCall(func, iblk);
+    Dyninst::DyninstAPI::instPoint *point = Dyninst::DyninstAPI::instPoint::preCall(func, iblk);
     BPatch_point *curPoint = addSpace->findOrCreateBPPoint(this, point,
                                                            BPatch_locSubroutine);
     callPoints.push_back(curPoint);
@@ -501,7 +500,7 @@ void BPatch_function::getCallPoints(BPatch_Vector<BPatch_point *> &callPoints) {
 
 void BPatch_function::getEntryPoints(BPatch_Vector<BPatch_point *> &entryPoints/*output*/) {
    BPatch_point *curPoint = addSpace->findOrCreateBPPoint(this,
-                                                          instPoint::funcEntry(func),
+                                                          Dyninst::DyninstAPI::instPoint::funcEntry(func),
                                                           BPatch_locEntry);
    entryPoints.push_back(curPoint);
 }
@@ -510,7 +509,7 @@ void BPatch_function::getExitPoints(BPatch_Vector<BPatch_point *> &exitPoints) {
   func_instance::Points pts;
   func->funcExitPoints(&pts);
   for (func_instance::Points::iterator i = pts.begin(); i != pts.end(); i++) {
-    instPoint *point = *i;
+    Dyninst::DyninstAPI::instPoint *point = *i;
     BPatch_point *curPoint = addSpace->findOrCreateBPPoint(this, point, BPatch_locExit);
     exitPoints.push_back(curPoint);
   }
@@ -675,7 +674,7 @@ BPatch_point *BPatch_function::findPoint(Dyninst::Address addr) {
    Dyninst::DyninstAPI::patch_block *llb = lowlevel_func()->getBlock(addr);
    if (!llb) return NULL;
    
-   instPoint *p = instPoint::preInsn(lowlevel_func(), llb, addr);
+   Dyninst::DyninstAPI::instPoint *p = Dyninst::DyninstAPI::instPoint::preInsn(lowlevel_func(), llb, addr);
    if (!p) return NULL;
    return getAddSpace()->findOrCreateBPPoint(this,
                                              p,
@@ -947,7 +946,7 @@ bool BPatch_function::getAddressRange(Dyninst::Address &start, Dyninst::Address 
    
    // end is a little tougher
    end = func->addr();
-   for (PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
+   for (PatchAPI::PatchFunction::Blockset::const_iterator iter = func->blocks().begin();
         iter != func->blocks().end(); ++iter) {
       end = (end < (*iter)->end()) ? (*iter)->end() : end;
    }

@@ -49,7 +49,7 @@
 #include "registerSpace/registerSpace.h"
 #include "arch-regs-x86.h"
 #include "dynproc/dynProcess.h"
-
+#include "patching/instPoint.h"
 #include "dyninstAPI/src/binaryEdit.h"
 #include "dyninstAPI/src/image.h"
 // get_index...
@@ -1164,7 +1164,7 @@ void EmitterAMD64::emitGetRetAddr(Register dest, codeGen &gen)
 }
 
 
-void EmitterAMD64::emitGetParam(Register dest, Register param_num, instPoint::Type pt_type, opCode op, bool addr_of, codeGen &gen)
+void EmitterAMD64::emitGetParam(Register dest, Register param_num, Dyninst::DyninstAPI::instPoint::Type pt_type, opCode op, bool addr_of, codeGen &gen)
 {
    if (!addr_of && param_num < 6) {
       emitLoadOrigRegister(amd64_arg_regs[param_num], dest, gen);
@@ -1192,7 +1192,7 @@ void EmitterAMD64::emitGetParam(Register dest, Register param_num, instPoint::Ty
 
    switch (op) {
       case getParamOp:
-         if (pt_type == instPoint::FuncEntry) {
+         if (pt_type == Dyninst::DyninstAPI::instPoint::FuncEntry) {
             //Return value before any parameters
             loc.offset += 8;
          }

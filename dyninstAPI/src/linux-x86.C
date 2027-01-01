@@ -43,7 +43,6 @@
 #include "trampolines/baseTramp.h"
 #include "dyninstAPI/src/image.h"
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "dyninstAPI/src/os.h"
 #include "common/src/stats.h"
 #include "dyninstAPI/src/debug.h"

@@ -16,6 +16,7 @@
 #include "registerSpace/registerSpace.h"
 #include "Symbol.h"
 #include "unaligned_memory_access.h"
+#include "patching/instPoint.h"
 
 #include <cassert>
 #include <cstdint>

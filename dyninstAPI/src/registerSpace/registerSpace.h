@@ -50,9 +50,14 @@
 #endif
 
 class codeGen;
-class instPoint;
 class AddressSpace;
 class baseTramp;
+
+namespace Dyninst {
+  namespace DyninstAPI {
+    class instPoint;
+  }
+}
 
 class registerSpace {
    friend class baseTramp;
@@ -71,7 +76,7 @@ class registerSpace {
     // IRPC-specific - everything live for now
     static registerSpace *irpcRegSpace(AddressSpace *proc);
     // Aaand instPoint-specific
-    static registerSpace *actualRegSpace(instPoint *iP);
+    static registerSpace *actualRegSpace(Dyninst::DyninstAPI::instPoint *iP);
 
     static registerSpace *getRegisterSpace(AddressSpace *proc);
     static registerSpace *getRegisterSpace(unsigned addr_width);

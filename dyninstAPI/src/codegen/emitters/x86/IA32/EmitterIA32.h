@@ -37,6 +37,7 @@
 
 #include "ASTs/codeGenAST.h"
 #include "codegen/emitters/x86/Emitterx86.h"
+#include "patching/instPoint.h"
 
 namespace Dyninst { namespace DyninstAPI {
 

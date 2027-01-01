@@ -94,7 +94,7 @@ BPatch_point *BPatch_instruction::getInstPoint()
    AddressSpace *proc = ifunc->proc();
    BPatch_addressSpace *bpproc = (BPatch_addressSpace *)proc->up_ptr();
    assert(bpproc);
-   instPoint *point = instPoint::preInsn(ifunc,
+   Dyninst::DyninstAPI::instPoint *point = Dyninst::DyninstAPI::instPoint::preInsn(ifunc,
                                          parent->block(),
                                          addr);
    

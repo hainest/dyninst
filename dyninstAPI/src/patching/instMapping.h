@@ -72,7 +72,7 @@ namespace Dyninst { namespace DyninstAPI {
         : func(parIM->func), inst(parIM->inst), where(parIM->where), args(parIM->args),
           useTrampGuard(parIM->useTrampGuard), allow_trap(parIM->allow_trap) {
       for(auto instance : parIM->instances) {
-        auto cMT = getChildInstance(instance, child);
+        auto cMT = Dyninst::DyninstAPI::getChildInstance(instance, child);
         assert(cMT);
         instances.push_back(cMT);
       }

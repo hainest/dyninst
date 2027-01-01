@@ -43,12 +43,12 @@
 #include "symtabAPI/h/Symtab.h" 
 #include "dyninstAPI/src/mapped_object.h"
 #include "instructionAPI/h/InstructionDecoder.h"
-#include "patching/instPoint.h"
 #include "registers/x86_regs.h"
 #include "dataflowAPI/h/slicing.h"
 #include "instructionAPI/h/syscalls.h"
 #include "../CFG/RelocBlock.h"
 #include "../CFG/RelocGraph.h"
+#include "PatchCFG.h"
 
 using namespace std;
 using namespace Dyninst;
@@ -655,8 +655,8 @@ void PCSensitiveTransformer::invalidateCache(func_instance *f) {
    // We want to invalidate any cache results for f directly,
    // as well as any for blocks that call f. 
 
-   const PatchFunction::Blockset &blocks = f->blocks();
-   for (PatchFunction::Blockset::const_iterator iter = blocks.begin();
+   const Dyninst::PatchAPI::PatchFunction::Blockset &blocks = f->blocks();
+   for (Dyninst::PatchAPI::PatchFunction::Blockset::const_iterator iter = blocks.begin();
         iter != blocks.end(); ++iter) {
       invalidateCache(SCAST_BI(*iter));
    }

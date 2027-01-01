@@ -32,14 +32,14 @@
 #include <iomanip>
 
 #include "dyninstAPI/src/debug.h"
-
+#include "patching/instPoint.h"
 #include "../Widgets/Widget.h"
 #include "../Widgets/InsnWidget.h" // Default Widget in each RelocBlock
 #include "../Widgets/InstWidget.h"
 #include "RelocBlock.h"
 #include "RelocTarget.h"
 #include "../Widgets/CFWidget.h"
-
+#include "PatchCFG.h"
 #include "../CodeTracker.h"
 #include "../CodeBuffer.h"
 #include "../Transformers/Transformer.h" // transformer class
@@ -104,7 +104,7 @@ RelocBlock *RelocBlock::createReloc(Dyninst::DyninstAPI::patch_block *block, fun
   return newRelocBlock;
 }
   
-RelocBlock *RelocBlock::createInst(instPoint *p, Address a, Dyninst::DyninstAPI::patch_block *block, func_instance *f) {
+RelocBlock *RelocBlock::createInst(Dyninst::DyninstAPI::instPoint *p, Address a, Dyninst::DyninstAPI::patch_block *block, func_instance *f) {
   if (!p) return NULL;
   if (p->empty()) return NULL;
 
@@ -147,15 +147,15 @@ void RelocBlock::getSuccessors(RelocGraph *cfg) {
    //   -- this last is a Defensive mode special.
   /*   const Dyninst::DyninstAPI::patch_block::edgelist &targets = block_->targets();
        for (Dyninst::DyninstAPI::patch_block::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {*/
-   const PatchBlock::edgelist &targets = block_->targets();
-   for (PatchBlock::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {
+   const Dyninst::PatchAPI::PatchBlock::edgelist &targets = block_->targets();
+   for (Dyninst::PatchAPI::PatchBlock::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {
      processEdge(OutEdge, SCAST_EI(*iter), cfg);
    }
 }
 
 void RelocBlock::getPredecessors(RelocGraph *cfg) {
-   const PatchBlock::edgelist &edges = block_->sources();
-   for (PatchBlock::edgelist::const_iterator iter = edges.begin(); iter != edges.end(); ++iter) {
+   const Dyninst::PatchAPI::PatchBlock::edgelist &edges = block_->sources();
+   for (Dyninst::PatchAPI::PatchBlock::edgelist::const_iterator iter = edges.begin(); iter != edges.end(); ++iter) {
      processEdge(InEdge, SCAST_EI(*iter), cfg);
    }
 
@@ -342,7 +342,7 @@ void RelocBlock::preserveBlockGap() {
   /*   const Dyninst::DyninstAPI::patch_block::edgelist &targets = block_->targets();
        for (Dyninst::DyninstAPI::patch_block::edgelist::const_iterator iter = targets.begin(); iter != targets.end(); ++iter) {*/
    if (block_->wasUserAdded()) return;
-   const PatchBlock::edgelist &targets = block_->targets();
+   const Dyninst::PatchAPI::PatchBlock::edgelist &targets = block_->targets();
    bool hasCall = false;
    bool hasFT = false;
    for (auto iter = targets.begin(); iter != targets.end(); ++iter) {

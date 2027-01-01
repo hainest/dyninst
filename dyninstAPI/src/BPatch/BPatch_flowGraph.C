@@ -241,7 +241,7 @@ BPatch_flowGraph::findLoopInstPoints(const BPatch_procedureLocation loc,
       Dyninst::DyninstAPI::patch_block *llHead = (*bit)->lowlevel_block();
 
       BPatch_point *p = getAddSpace()->findOrCreateBPPoint(func_,
-                                                           instPoint::blockEntry((*bit)->ifunc(),
+                                                           Dyninst::DyninstAPI::instPoint::blockEntry((*bit)->ifunc(),
                                                                                  llHead),
                                                            BPatch_locBasicBlockEntry);
       p->overrideType(BPatch_locLoopStartIter);

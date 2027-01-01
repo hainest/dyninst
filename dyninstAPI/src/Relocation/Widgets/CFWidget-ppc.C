@@ -34,7 +34,7 @@
 #include "../CFG/RelocTarget.h"
 #include "emitter.h"
 #include "instructionAPI/h/Instruction.h"
-
+#include "patching/instPoint.h"
 #include "dyninstAPI/src/debug.h"
 
 #include "../CodeTracker.h"
@@ -242,7 +242,7 @@ bool CFPatch::applyPLT(codeGen &gen, CodeBuffer *) {
    // we want to use the RegisterSpace corresponding to the
    // entry of the callee, as it doesn't matter what's live
    // here. 
-   instPoint *calleeEntry = instPoint::funcEntry(callee);
+   Dyninst::DyninstAPI::instPoint *calleeEntry = Dyninst::DyninstAPI::instPoint::funcEntry(callee);
    gen.setRegisterSpace(registerSpace::actualRegSpace(calleeEntry));
 
    if (type == Call) 

@@ -34,7 +34,6 @@
 
 #include "BPatch_thread.h"
 #include "BPatch.h"
-#include "patching/instPoint.h"
 #include "codeRange.h"
 #include "dynproc/frame.h"
 

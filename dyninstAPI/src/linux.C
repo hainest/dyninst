@@ -34,7 +34,6 @@
 #include "dynproc/dynProcess.h"
 #include "image.h"
 #include "patching/function.h"
-#include "patching/instPoint.h"
 #include "trampolines/baseTramp.h"
 #include "os.h"
 #include "debug.h"

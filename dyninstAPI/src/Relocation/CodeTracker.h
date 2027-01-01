@@ -49,12 +49,12 @@
 class baseTramp;
 class func_instance;
 class AddressSpace;
-class instPoint;
 
 namespace Dyninst {
 
   namespace DyninstAPI {
     class patch_block;
+    class instPoint;
   }
 
 namespace Relocation {
@@ -215,7 +215,7 @@ class CodeTracker {
  public:
   struct RelocatedElements {
      Address instruction;
-     std::map<instPoint *, Address> instrumentation;
+     std::map<Dyninst::DyninstAPI::instPoint *, Address> instrumentation;
      Address pad;
   RelocatedElements() : instruction(0), pad(0) {}
   };

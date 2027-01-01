@@ -595,7 +595,7 @@ bool BPatch_module::remove(BPatch_function *bpfunc)
     return true;
 }
 
-bool BPatch_module::remove(instPoint* point)
+bool BPatch_module::remove(Dyninst::DyninstAPI::instPoint* point)
 {
     BPatch_instpMap::iterator pit = instp_map.find(point);
     if (pit != instp_map.end()) {
@@ -932,7 +932,7 @@ bool BPatch_module::findPoints(Dyninst::Address addr,
       if (funcs[i]->mod() != mod) continue;
       BPatch_function *bpfunc = addSpace->findOrCreateBPFunc(funcs[i], this);
       if (!bpfunc) continue;
-      instPoint *p = instPoint::preInsn(funcs[i], blk, addr);
+      Dyninst::DyninstAPI::instPoint *p = Dyninst::DyninstAPI::instPoint::preInsn(funcs[i], blk, addr);
       if (!p) continue;
       BPatch_point *pbp = addSpace->findOrCreateBPPoint(bpfunc, p, BPatch_locInstruction);
       if (pbp) points.push_back(pbp);

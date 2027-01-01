@@ -37,6 +37,8 @@
 #include "dyninstAPI/src/debug.h"
 #include "dyninstAPI/src/addressSpace.h"
 #include "dynproc/dynProcess.h"
+#include "PatchCommon.h"
+
 #include <iomanip>
 #include <string>
 
@@ -291,9 +293,9 @@ void mapped_module::getAnalyzedCodePages(std::set<Address> & pages)
     int pageSize = proc()->proc()->getMemoryPageSize();
     const std::vector<func_instance *> funcs = getAllFunctions();
     for (unsigned fidx=0; fidx < funcs.size(); fidx++) {
-      const PatchFunction::Blockset&
+      const Dyninst::PatchAPI::PatchFunction::Blockset&
             blocks = funcs[fidx]->blocks();
-      PatchFunction::Blockset::const_iterator bIter;
+      Dyninst::PatchAPI::PatchFunction::Blockset::const_iterator bIter;
         for (bIter = blocks.begin(); 
             bIter != blocks.end(); 
             bIter++) 

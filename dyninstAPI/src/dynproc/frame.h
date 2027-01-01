@@ -89,7 +89,7 @@ class Frame {
   bool     isUppermost() const { return uppermost_; }
 
 
-  instPoint *getPoint();
+  Dyninst::DyninstAPI::instPoint *getPoint();
   baseTramp *getBaseTramp();
   func_instance *getFunc();
 

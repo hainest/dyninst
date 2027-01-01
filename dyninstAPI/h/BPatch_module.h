@@ -50,7 +50,6 @@ class BPatch_process;
 class BPatch_statement;
 class func_instance;
 class int_variable;
-class instPoint;
 class AddressSpace;
 class BPatch_snippet;
 class BPatchSnippetHandle;
@@ -66,6 +65,9 @@ namespace Dyninst {
    namespace PatchAPI {
 	   class PatchFunction;
 	   class Point;
+   }
+   namespace DyninstAPI {
+     class instPoint;
    }
 }
 
@@ -119,7 +121,7 @@ public:
     bool setAnalyzedCodeWriteable(bool writeable);//sets write perm's analyzed code pages
     bool isSystemLib();
     bool remove(BPatch_function*);
-    bool remove(instPoint*);
+    bool remove(Dyninst::DyninstAPI::instPoint*);
     // End functions for internal use only
   
     std::string getName() const;

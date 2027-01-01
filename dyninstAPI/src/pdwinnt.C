@@ -35,7 +35,6 @@
 #include "binaryEdit.h"
 #include "common/src/stats.h"
 #include "dyninstAPI/src/debug.h"
-#include "patching/instPoint.h"
 #include "common/src/ntHeaders.h"
 #include "dyninstAPI/src/mapped_object.h"
 #include "dyninstAPI/src/emit-x86.h"
