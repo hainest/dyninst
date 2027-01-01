@@ -118,7 +118,10 @@ namespace Dyninst { namespace DyninstAPI {
     // Preserving original behavior on sink edges only
     //
     patch_edge *e = getTarget();
-    if (e && e->sinkEdge()) {
+    if (!e)
+      return;
+
+    if (e->sinkEdge()) {
       PatchAPI::PatchModifier::redirect(e, func->entryBlock());
     } else {
       mal_printf("WARNING: tried to update the call target of a block "
